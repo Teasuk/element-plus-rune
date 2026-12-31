@@ -5,7 +5,7 @@ use rune::{Cursor, El, col, el, row, text};
 
 use crate::docs::{pill_badge, search_field};
 use crate::routes::{
-    ALL_ROUTES, COMPONENT_CATEGORIES, Wave, available_route_count, count_in_category,
+    ALL_ROUTES, COMPONENT_CATEGORIES, available_route_count, count_in_category,
     routes_in_category,
 };
 use crate::state::{GalleryChromeTokens, GalleryShellLocale, GalleryState};
@@ -160,7 +160,7 @@ pub fn render(s: &GalleryState, cx: &UiCtx) -> El {
             .gap(12.0)
             .children(items.into_iter().map(|route| {
                 let slug = route.slug;
-                let is_live = route.wave == Wave::Wave0;
+                let is_live = route.is_live();
                 let wave_bg = if is_live {
                     theme.success.light_9
                 } else {
@@ -228,7 +228,7 @@ pub fn render(s: &GalleryState, cx: &UiCtx) -> El {
                                     .min_w(0.0),
                             )
                             .child(
-                                text(route.wave.status_text(is_zh))
+                                text(route.live_status_text(is_zh))
                                     .font(theme.font_extra_small())
                                     .color(if is_live {
                                         theme.success.base

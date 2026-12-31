@@ -36,7 +36,6 @@ pub use crate::motion::{SLIDE_DURATION, SLIDE_EASING, slide_anim};
 #[allow(unused_imports)] // Empty until Waves 1–5
 pub use crate::navigation::*;
 #[cfg(feature = "others")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use crate::others::*;
 pub use crate::overlay::{OverlayCollector, OverlayLayer, OverlaySink, OverlaySlice, OverlayTier};
 pub use crate::primitives::*;

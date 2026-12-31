@@ -1,0 +1,6500 @@
+{
+  "official_version": "2.14.10",
+  "wave0_components": [
+    "button",
+    "config-provider"
+  ],
+  "p0_components": [
+    "button",
+    "config-provider",
+    "input",
+    "select",
+    "checkbox",
+    "radio",
+    "switch",
+    "tabs",
+    "menu",
+    "anchor",
+    "dropdown",
+    "dialog",
+    "tooltip",
+    "popover",
+    "splitter",
+    "color-picker",
+    "loading"
+  ],
+  "official_dirs": 81,
+  "official_total": 605,
+  "official_visible": 605,
+  "official_doc_referenced": 602,
+  "rune_total": 83,
+  "official": [
+    {
+      "component": "affix",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/affix/basic.vue"
+    },
+    {
+      "component": "affix",
+      "demo": "fixed",
+      "title": "fixed",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/affix/fixed.vue"
+    },
+    {
+      "component": "affix",
+      "demo": "target",
+      "title": "target",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/affix/target.vue"
+    },
+    {
+      "component": "alert",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/alert/basic.vue"
+    },
+    {
+      "component": "alert",
+      "demo": "center",
+      "title": "center",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/alert/center.vue"
+    },
+    {
+      "component": "alert",
+      "demo": "close-button",
+      "title": "close-button",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/alert/close-button.vue"
+    },
+    {
+      "component": "alert",
+      "demo": "description",
+      "title": "description",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/alert/description.vue"
+    },
+    {
+      "component": "alert",
+      "demo": "icon-description",
+      "title": "icon-description",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/alert/icon-description.vue"
+    },
+    {
+      "component": "alert",
+      "demo": "icon",
+      "title": "icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/alert/icon.vue"
+    },
+    {
+      "component": "alert",
+      "demo": "theme",
+      "title": "theme",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/alert/theme.vue"
+    },
+    {
+      "component": "anchor",
+      "demo": "affix",
+      "title": "affix",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/anchor/affix.vue"
+    },
+    {
+      "component": "anchor",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/anchor/basic.vue"
+    },
+    {
+      "component": "anchor",
+      "demo": "change",
+      "title": "change",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/anchor/change.vue"
+    },
+    {
+      "component": "anchor",
+      "demo": "horizontal",
+      "title": "horizontal",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/anchor/horizontal.vue"
+    },
+    {
+      "component": "anchor",
+      "demo": "scroll",
+      "title": "scroll",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/anchor/scroll.vue"
+    },
+    {
+      "component": "anchor",
+      "demo": "underline",
+      "title": "underline",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/anchor/underline.vue"
+    },
+    {
+      "component": "autocomplete",
+      "demo": "autocomplete-template",
+      "title": "autocomplete-template",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/autocomplete/autocomplete-template.vue"
+    },
+    {
+      "component": "autocomplete",
+      "demo": "autocomplete",
+      "title": "autocomplete",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/autocomplete/autocomplete.vue"
+    },
+    {
+      "component": "autocomplete",
+      "demo": "custom-header-footer",
+      "title": "custom-header-footer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/autocomplete/custom-header-footer.vue"
+    },
+    {
+      "component": "autocomplete",
+      "demo": "custom-loading",
+      "title": "custom-loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/autocomplete/custom-loading.vue"
+    },
+    {
+      "component": "autocomplete",
+      "demo": "remote-search",
+      "title": "remote-search",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/autocomplete/remote-search.vue"
+    },
+    {
+      "component": "avatar",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/avatar/basic.vue"
+    },
+    {
+      "component": "avatar",
+      "demo": "fallback",
+      "title": "fallback",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/avatar/fallback.vue"
+    },
+    {
+      "component": "avatar",
+      "demo": "fit",
+      "title": "fit",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/avatar/fit.vue"
+    },
+    {
+      "component": "avatar",
+      "demo": "group",
+      "title": "group",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/avatar/group.vue"
+    },
+    {
+      "component": "avatar",
+      "demo": "types",
+      "title": "types",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/avatar/types.vue"
+    },
+    {
+      "component": "backtop",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/backtop/basic.vue"
+    },
+    {
+      "component": "backtop",
+      "demo": "custom",
+      "title": "custom",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/backtop/custom.vue"
+    },
+    {
+      "component": "backtop",
+      "demo": "target-element",
+      "title": "target-element",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/backtop/target-element.vue"
+    },
+    {
+      "component": "badge",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/badge/basic.vue"
+    },
+    {
+      "component": "badge",
+      "demo": "customize",
+      "title": "customize",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/badge/customize.vue"
+    },
+    {
+      "component": "badge",
+      "demo": "dot",
+      "title": "dot",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/badge/dot.vue"
+    },
+    {
+      "component": "badge",
+      "demo": "max",
+      "title": "max",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/badge/max.vue"
+    },
+    {
+      "component": "badge",
+      "demo": "offset",
+      "title": "offset",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/badge/offset.vue"
+    },
+    {
+      "component": "border",
+      "demo": "border",
+      "title": "border",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/border/border.vue"
+    },
+    {
+      "component": "border",
+      "demo": "radius",
+      "title": "radius",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/border/radius.vue"
+    },
+    {
+      "component": "border",
+      "demo": "shadow",
+      "title": "shadow",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/border/shadow.vue"
+    },
+    {
+      "component": "breadcrumb",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/breadcrumb/basic.vue"
+    },
+    {
+      "component": "breadcrumb",
+      "demo": "icon",
+      "title": "icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/breadcrumb/icon.vue"
+    },
+    {
+      "component": "button",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/basic.vue"
+    },
+    {
+      "component": "button",
+      "demo": "custom",
+      "title": "custom",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/custom.vue"
+    },
+    {
+      "component": "button",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/disabled.vue"
+    },
+    {
+      "component": "button",
+      "demo": "group",
+      "title": "group",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/group.vue"
+    },
+    {
+      "component": "button",
+      "demo": "icon",
+      "title": "icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/icon.vue"
+    },
+    {
+      "component": "button",
+      "demo": "link",
+      "title": "link",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/link.vue"
+    },
+    {
+      "component": "button",
+      "demo": "loading",
+      "title": "loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/loading.vue"
+    },
+    {
+      "component": "button",
+      "demo": "size",
+      "title": "size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/size.vue"
+    },
+    {
+      "component": "button",
+      "demo": "tag",
+      "title": "tag",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/tag.vue"
+    },
+    {
+      "component": "button",
+      "demo": "text",
+      "title": "text",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/button/text.vue"
+    },
+    {
+      "component": "calendar",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/calendar/basic.vue"
+    },
+    {
+      "component": "calendar",
+      "demo": "controller-type",
+      "title": "controller-type",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/calendar/controller-type.vue"
+    },
+    {
+      "component": "calendar",
+      "demo": "customize",
+      "title": "customize",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/calendar/customize.vue"
+    },
+    {
+      "component": "calendar",
+      "demo": "header",
+      "title": "header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/calendar/header.vue"
+    },
+    {
+      "component": "calendar",
+      "demo": "range",
+      "title": "range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/calendar/range.vue"
+    },
+    {
+      "component": "card",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/card/basic.vue"
+    },
+    {
+      "component": "card",
+      "demo": "shadow",
+      "title": "shadow",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/card/shadow.vue"
+    },
+    {
+      "component": "card",
+      "demo": "simple",
+      "title": "simple",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/card/simple.vue"
+    },
+    {
+      "component": "card",
+      "demo": "with-images",
+      "title": "with-images",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/card/with-images.vue"
+    },
+    {
+      "component": "carousel",
+      "demo": "arrows",
+      "title": "arrows",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/carousel/arrows.vue"
+    },
+    {
+      "component": "carousel",
+      "demo": "auto-height",
+      "title": "auto-height",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/carousel/auto-height.vue"
+    },
+    {
+      "component": "carousel",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/carousel/basic.vue"
+    },
+    {
+      "component": "carousel",
+      "demo": "card",
+      "title": "card",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/carousel/card.vue"
+    },
+    {
+      "component": "carousel",
+      "demo": "indicator",
+      "title": "indicator",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/carousel/indicator.vue"
+    },
+    {
+      "component": "carousel",
+      "demo": "motion-blur",
+      "title": "motion-blur",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/carousel/motion-blur.vue"
+    },
+    {
+      "component": "carousel",
+      "demo": "vertical",
+      "title": "vertical",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/carousel/vertical.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "any-level",
+      "title": "any-level",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/any-level.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/basic.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "check-on-click-node",
+      "title": "check-on-click-node",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/check-on-click-node.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "clear-icon",
+      "title": "clear-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/clear-icon.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "clearable",
+      "title": "clearable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/clearable.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "custom-content",
+      "title": "custom-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/custom-content.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "custom-header-footer",
+      "title": "custom-header-footer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/custom-header-footer.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "custom-suggestion-item",
+      "title": "custom-suggestion-item",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/custom-suggestion-item.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "custom-tag",
+      "title": "custom-tag",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/custom-tag.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "dynamic-loading",
+      "title": "dynamic-loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/dynamic-loading.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "filterable",
+      "title": "filterable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/filterable.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "fit-input-width",
+      "title": "fit-input-width",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/fit-input-width.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "last-level",
+      "title": "last-level",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/last-level.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "multiple-selection",
+      "title": "multiple-selection",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/multiple-selection.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "option-disabling",
+      "title": "option-disabling",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/option-disabling.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "panel",
+      "title": "panel",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/panel.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "show-checked-strategy",
+      "title": "show-checked-strategy",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/show-checked-strategy.vue"
+    },
+    {
+      "component": "cascader",
+      "demo": "virtual-scroll",
+      "title": "virtual-scroll",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/cascader/virtual-scroll.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/basic.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "button-style",
+      "title": "button-style",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/button-style.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/disabled.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "grouping",
+      "title": "grouping",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/grouping.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "intermediate",
+      "title": "intermediate",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/intermediate.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "limitation",
+      "title": "limitation",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/limitation.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "options",
+      "title": "options",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/options.vue"
+    },
+    {
+      "component": "checkbox",
+      "demo": "with-border",
+      "title": "with-border",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/checkbox/with-border.vue"
+    },
+    {
+      "component": "collapse",
+      "demo": "accordion",
+      "title": "accordion",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/collapse/accordion.vue"
+    },
+    {
+      "component": "collapse",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/collapse/basic.vue"
+    },
+    {
+      "component": "collapse",
+      "demo": "custom-icon-position",
+      "title": "custom-icon-position",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/collapse/custom-icon-position.vue"
+    },
+    {
+      "component": "collapse",
+      "demo": "custom-icon",
+      "title": "custom-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/collapse/custom-icon.vue"
+    },
+    {
+      "component": "collapse",
+      "demo": "customization",
+      "title": "customization",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/collapse/customization.vue"
+    },
+    {
+      "component": "collapse",
+      "demo": "prevent-collapsing",
+      "title": "prevent-collapsing",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/collapse/prevent-collapsing.vue"
+    },
+    {
+      "component": "color-picker",
+      "demo": "alpha",
+      "title": "alpha",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker/alpha.vue"
+    },
+    {
+      "component": "color-picker",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker/basic.vue"
+    },
+    {
+      "component": "color-picker",
+      "demo": "predefined-color",
+      "title": "predefined-color",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker/predefined-color.vue"
+    },
+    {
+      "component": "color-picker",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker/sizes.vue"
+    },
+    {
+      "component": "color-picker-panel",
+      "demo": "alpha",
+      "title": "alpha",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker-panel/alpha.vue"
+    },
+    {
+      "component": "color-picker-panel",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker-panel/basic.vue"
+    },
+    {
+      "component": "color-picker-panel",
+      "demo": "border",
+      "title": "border",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker-panel/border.vue"
+    },
+    {
+      "component": "color-picker-panel",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker-panel/disabled.vue"
+    },
+    {
+      "component": "color-picker-panel",
+      "demo": "predefined-color",
+      "title": "predefined-color",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/color-picker-panel/predefined-color.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "button",
+      "title": "button",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/button.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "card",
+      "title": "card",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/card.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "dialog",
+      "title": "dialog",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/dialog.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "empty-values",
+      "title": "empty-values",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/empty-values.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "link",
+      "title": "link",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/link.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "message",
+      "title": "message",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/message.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "table",
+      "title": "table",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/table.vue"
+    },
+    {
+      "component": "config-provider",
+      "demo": "usage",
+      "title": "usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/config-provider/usage.vue"
+    },
+    {
+      "component": "container",
+      "demo": "example",
+      "title": "example",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/example.vue"
+    },
+    {
+      "component": "container",
+      "demo": "layout-ahm",
+      "title": "layout-ahm",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/layout-ahm.vue"
+    },
+    {
+      "component": "container",
+      "demo": "layout-ahmf",
+      "title": "layout-ahmf",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/layout-ahmf.vue"
+    },
+    {
+      "component": "container",
+      "demo": "layout-am",
+      "title": "layout-am",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/layout-am.vue"
+    },
+    {
+      "component": "container",
+      "demo": "layout-ham",
+      "title": "layout-ham",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/layout-ham.vue"
+    },
+    {
+      "component": "container",
+      "demo": "layout-hamf",
+      "title": "layout-hamf",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/layout-hamf.vue"
+    },
+    {
+      "component": "container",
+      "demo": "layout-hm",
+      "title": "layout-hm",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/layout-hm.vue"
+    },
+    {
+      "component": "container",
+      "demo": "layout-hmf",
+      "title": "layout-hmf",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/container/layout-hmf.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "custom-content",
+      "title": "custom-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/custom-content.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "custom-icon",
+      "title": "custom-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/custom-icon.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "custom-prefix-icon",
+      "title": "custom-prefix-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/custom-prefix-icon.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "date-formats",
+      "title": "date-formats",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/date-formats.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "date-range",
+      "title": "date-range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/date-range.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "default-time",
+      "title": "default-time",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/default-time.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "default-value",
+      "title": "default-value",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/default-value.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "enter-date",
+      "title": "enter-date",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/enter-date.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "month-range",
+      "title": "month-range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/month-range.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "other-measurements",
+      "title": "other-measurements",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/other-measurements.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "quarter-range",
+      "title": "quarter-range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/quarter-range.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "single-panel",
+      "title": "single-panel",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/single-panel.vue"
+    },
+    {
+      "component": "date-picker",
+      "demo": "year-range",
+      "title": "year-range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker/year-range.vue"
+    },
+    {
+      "component": "date-picker-panel",
+      "demo": "all-types",
+      "title": "all-types",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker-panel/all-types.vue"
+    },
+    {
+      "component": "date-picker-panel",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker-panel/basic.vue"
+    },
+    {
+      "component": "date-picker-panel",
+      "demo": "border",
+      "title": "border",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker-panel/border.vue"
+    },
+    {
+      "component": "date-picker-panel",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/date-picker-panel/disabled.vue"
+    },
+    {
+      "component": "datetime-picker",
+      "demo": "custom-icon",
+      "title": "custom-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/datetime-picker/custom-icon.vue"
+    },
+    {
+      "component": "datetime-picker",
+      "demo": "date-and-time-formats-panel",
+      "title": "date-and-time-formats-panel",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/datetime-picker/date-and-time-formats-panel.vue"
+    },
+    {
+      "component": "datetime-picker",
+      "demo": "date-and-time-formats",
+      "title": "date-and-time-formats",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/datetime-picker/date-and-time-formats.vue"
+    },
+    {
+      "component": "datetime-picker",
+      "demo": "date-and-time-range",
+      "title": "date-and-time-range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/datetime-picker/date-and-time-range.vue"
+    },
+    {
+      "component": "datetime-picker",
+      "demo": "date-and-time",
+      "title": "date-and-time",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/datetime-picker/date-and-time.vue"
+    },
+    {
+      "component": "datetime-picker",
+      "demo": "default-time",
+      "title": "default-time",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/datetime-picker/default-time.vue"
+    },
+    {
+      "component": "datetime-picker",
+      "demo": "single-panel",
+      "title": "single-panel",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/datetime-picker/single-panel.vue"
+    },
+    {
+      "component": "descriptions",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/descriptions/basic-usage.vue"
+    },
+    {
+      "component": "descriptions",
+      "demo": "customized-style",
+      "title": "customized-style",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/descriptions/customized-style.vue"
+    },
+    {
+      "component": "descriptions",
+      "demo": "rowspan",
+      "title": "rowspan",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/descriptions/rowspan.vue"
+    },
+    {
+      "component": "descriptions",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/descriptions/sizes.vue"
+    },
+    {
+      "component": "descriptions",
+      "demo": "vertical-list",
+      "title": "vertical-list",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/descriptions/vertical-list.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "align-center",
+      "title": "align-center",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/align-center.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/basic-usage.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "centered-content",
+      "title": "centered-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/centered-content.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "custom-animation",
+      "title": "custom-animation",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/custom-animation.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "customization-content",
+      "title": "customization-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/customization-content.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "customization-header",
+      "title": "customization-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/customization-header.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "destroy-on-close",
+      "title": "destroy-on-close",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/destroy-on-close.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "draggable-dialog",
+      "title": "draggable-dialog",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/draggable-dialog.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "events",
+      "title": "events",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/events.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "fullscreen",
+      "title": "fullscreen",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/fullscreen.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "modal",
+      "title": "modal",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/modal.vue"
+    },
+    {
+      "component": "dialog",
+      "demo": "nested-dialog",
+      "title": "nested-dialog",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dialog/nested-dialog.vue"
+    },
+    {
+      "component": "divider",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/divider/basic-usage.vue"
+    },
+    {
+      "component": "divider",
+      "demo": "custom-content",
+      "title": "custom-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/divider/custom-content.vue"
+    },
+    {
+      "component": "divider",
+      "demo": "line-dashed",
+      "title": "line-dashed",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/divider/line-dashed.vue"
+    },
+    {
+      "component": "divider",
+      "demo": "vertical-divider",
+      "title": "vertical-divider",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/divider/vertical-divider.vue"
+    },
+    {
+      "component": "drawer",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/drawer/basic-usage.vue"
+    },
+    {
+      "component": "drawer",
+      "demo": "customization-content",
+      "title": "customization-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/drawer/customization-content.vue"
+    },
+    {
+      "component": "drawer",
+      "demo": "customization-header",
+      "title": "customization-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/drawer/customization-header.vue"
+    },
+    {
+      "component": "drawer",
+      "demo": "modal",
+      "title": "modal",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/drawer/modal.vue"
+    },
+    {
+      "component": "drawer",
+      "demo": "nested-drawer",
+      "title": "nested-drawer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/drawer/nested-drawer.vue"
+    },
+    {
+      "component": "drawer",
+      "demo": "no-title",
+      "title": "no-title",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/drawer/no-title.vue"
+    },
+    {
+      "component": "drawer",
+      "demo": "resizable",
+      "title": "resizable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/drawer/resizable.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/basic-usage.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "command-event",
+      "title": "command-event",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/command-event.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "dropdown-methods",
+      "title": "dropdown-methods",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/dropdown-methods.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "how-to-trigger",
+      "title": "how-to-trigger",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/how-to-trigger.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "menu-hiding-behavior",
+      "title": "menu-hiding-behavior",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/menu-hiding-behavior.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "placements",
+      "title": "placements",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/placements.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/sizes.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "triggering-element",
+      "title": "triggering-element",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/triggering-element.vue"
+    },
+    {
+      "component": "dropdown",
+      "demo": "virtual-trigger",
+      "title": "virtual-trigger",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/dropdown/virtual-trigger.vue"
+    },
+    {
+      "component": "empty",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/empty/basic-usage.vue"
+    },
+    {
+      "component": "empty",
+      "demo": "bottom-content",
+      "title": "bottom-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/empty/bottom-content.vue"
+    },
+    {
+      "component": "empty",
+      "demo": "custom-image",
+      "title": "custom-image",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/empty/custom-image.vue"
+    },
+    {
+      "component": "empty",
+      "demo": "image-size",
+      "title": "image-size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/empty/image-size.vue"
+    },
+    {
+      "component": "form",
+      "demo": "accessibility",
+      "title": "accessibility",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/accessibility.vue"
+    },
+    {
+      "component": "form",
+      "demo": "alignment",
+      "title": "alignment",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/alignment.vue"
+    },
+    {
+      "component": "form",
+      "demo": "basic-form",
+      "title": "basic-form",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/basic-form.vue"
+    },
+    {
+      "component": "form",
+      "demo": "custom-validation",
+      "title": "custom-validation",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/custom-validation.vue"
+    },
+    {
+      "component": "form",
+      "demo": "form-items",
+      "title": "form-items",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/form-items.vue"
+    },
+    {
+      "component": "form",
+      "demo": "inline-form",
+      "title": "inline-form",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/inline-form.vue"
+    },
+    {
+      "component": "form",
+      "demo": "number-validate",
+      "title": "number-validate",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/number-validate.vue"
+    },
+    {
+      "component": "form",
+      "demo": "size-control",
+      "title": "size-control",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/size-control.vue"
+    },
+    {
+      "component": "form",
+      "demo": "validation",
+      "title": "validation",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/form/validation.vue"
+    },
+    {
+      "component": "image",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/basic-usage.vue"
+    },
+    {
+      "component": "image",
+      "demo": "custom-progress",
+      "title": "custom-progress",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/custom-progress.vue"
+    },
+    {
+      "component": "image",
+      "demo": "custom-toolbar",
+      "title": "custom-toolbar",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/custom-toolbar.vue"
+    },
+    {
+      "component": "image",
+      "demo": "image-preview",
+      "title": "image-preview",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/image-preview.vue"
+    },
+    {
+      "component": "image",
+      "demo": "lazy-load",
+      "title": "lazy-load",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/lazy-load.vue"
+    },
+    {
+      "component": "image",
+      "demo": "load-failed",
+      "title": "load-failed",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/load-failed.vue"
+    },
+    {
+      "component": "image",
+      "demo": "manually-preview",
+      "title": "manually-preview",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/manually-preview.vue"
+    },
+    {
+      "component": "image",
+      "demo": "placeholder",
+      "title": "placeholder",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/placeholder.vue"
+    },
+    {
+      "component": "image",
+      "demo": "viewer-placeholder",
+      "title": "viewer-placeholder",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/image/viewer-placeholder.vue"
+    },
+    {
+      "component": "infinite-scroll",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/infinite-scroll/basic.vue"
+    },
+    {
+      "component": "infinite-scroll",
+      "demo": "disable-loading",
+      "title": "disable-loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/infinite-scroll/disable-loading.vue"
+    },
+    {
+      "component": "input",
+      "demo": "auto-sizing-textarea",
+      "title": "auto-sizing-textarea",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/auto-sizing-textarea.vue"
+    },
+    {
+      "component": "input",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/basic.vue"
+    },
+    {
+      "component": "input",
+      "demo": "clear-icon",
+      "title": "clear-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/clear-icon.vue"
+    },
+    {
+      "component": "input",
+      "demo": "clearable",
+      "title": "clearable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/clearable.vue"
+    },
+    {
+      "component": "input",
+      "demo": "count-graphemes",
+      "title": "count-graphemes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/count-graphemes.vue"
+    },
+    {
+      "component": "input",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/disabled.vue"
+    },
+    {
+      "component": "input",
+      "demo": "formatter",
+      "title": "formatter",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/formatter.vue"
+    },
+    {
+      "component": "input",
+      "demo": "length-limiting",
+      "title": "length-limiting",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/length-limiting.vue"
+    },
+    {
+      "component": "input",
+      "demo": "mixed-input",
+      "title": "mixed-input",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/mixed-input.vue"
+    },
+    {
+      "component": "input",
+      "demo": "password",
+      "title": "password",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/password.vue"
+    },
+    {
+      "component": "input",
+      "demo": "textarea",
+      "title": "textarea",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/textarea.vue"
+    },
+    {
+      "component": "input",
+      "demo": "various-size",
+      "title": "various-size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/various-size.vue"
+    },
+    {
+      "component": "input",
+      "demo": "with-icon",
+      "title": "with-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input/with-icon.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/basic.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "controlled",
+      "title": "controlled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/controlled.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "custom",
+      "title": "custom",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/custom.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/disabled.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "formatter",
+      "title": "formatter",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/formatter.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "precision",
+      "title": "precision",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/precision.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "size",
+      "title": "size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/size.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "step-strictly",
+      "title": "step-strictly",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/step-strictly.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "steps",
+      "title": "steps",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/steps.vue"
+    },
+    {
+      "component": "input-number",
+      "demo": "with-prefix-suffix",
+      "title": "with-prefix-suffix",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-number/with-prefix-suffix.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/basic.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "custom-length",
+      "title": "custom-length",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/custom-length.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/disabled.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "mask",
+      "title": "mask",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/mask.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "separator",
+      "title": "separator",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/separator.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/sizes.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "types",
+      "title": "types",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/types.vue"
+    },
+    {
+      "component": "input-otp",
+      "demo": "validator",
+      "title": "validator",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-otp/validator.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/basic.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "clear-icon",
+      "title": "clear-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/clear-icon.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "clearable",
+      "title": "clearable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/clearable.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "collapse",
+      "title": "collapse",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/collapse.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "delimiter",
+      "title": "delimiter",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/delimiter.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/disabled.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "draggable",
+      "title": "draggable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/draggable.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "max",
+      "title": "max",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/max.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "prefix-suffix",
+      "title": "prefix-suffix",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/prefix-suffix.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "size",
+      "title": "size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/size.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "tag",
+      "title": "tag",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/tag.vue"
+    },
+    {
+      "component": "input-tag",
+      "demo": "trigger",
+      "title": "trigger",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/input-tag/trigger.vue"
+    },
+    {
+      "component": "layout",
+      "demo": "alignment",
+      "title": "alignment",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/layout/alignment.vue"
+    },
+    {
+      "component": "layout",
+      "demo": "basic-layout",
+      "title": "basic-layout",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/layout/basic-layout.vue"
+    },
+    {
+      "component": "layout",
+      "demo": "column-offset",
+      "title": "column-offset",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/layout/column-offset.vue"
+    },
+    {
+      "component": "layout",
+      "demo": "column-spacing",
+      "title": "column-spacing",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/layout/column-spacing.vue"
+    },
+    {
+      "component": "layout",
+      "demo": "hybrid-layout",
+      "title": "hybrid-layout",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/layout/hybrid-layout.vue"
+    },
+    {
+      "component": "layout",
+      "demo": "responsive-layout",
+      "title": "responsive-layout",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/layout/responsive-layout.vue"
+    },
+    {
+      "component": "link",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/link/basic.vue"
+    },
+    {
+      "component": "link",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/link/disabled.vue"
+    },
+    {
+      "component": "link",
+      "demo": "underline",
+      "title": "underline",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/link/underline.vue"
+    },
+    {
+      "component": "link",
+      "demo": "with-icon",
+      "title": "with-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/link/with-icon.vue"
+    },
+    {
+      "component": "loading",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/loading/basic.vue"
+    },
+    {
+      "component": "loading",
+      "demo": "customization",
+      "title": "customization",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/loading/customization.vue"
+    },
+    {
+      "component": "loading",
+      "demo": "fullscreen",
+      "title": "fullscreen",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/loading/fullscreen.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/basic.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "form",
+      "title": "form",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/form.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "label",
+      "title": "label",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/label.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "loading",
+      "title": "loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/loading.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "prefix",
+      "title": "prefix",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/prefix.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "props",
+      "title": "props",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/props.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "textarea",
+      "title": "textarea",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/textarea.vue"
+    },
+    {
+      "component": "mention",
+      "demo": "whole",
+      "title": "whole",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/mention/whole.vue"
+    },
+    {
+      "component": "menu",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/menu/basic.vue"
+    },
+    {
+      "component": "menu",
+      "demo": "collapse",
+      "title": "collapse",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/menu/collapse.vue"
+    },
+    {
+      "component": "menu",
+      "demo": "left-and-right",
+      "title": "left-and-right",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/menu/left-and-right.vue"
+    },
+    {
+      "component": "menu",
+      "demo": "popper-offset",
+      "title": "popper-offset",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/menu/popper-offset.vue"
+    },
+    {
+      "component": "menu",
+      "demo": "vertical",
+      "title": "vertical",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/menu/vertical.vue"
+    },
+    {
+      "component": "message",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message/basic.vue"
+    },
+    {
+      "component": "message",
+      "demo": "closable",
+      "title": "closable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message/closable.vue"
+    },
+    {
+      "component": "message",
+      "demo": "different-types",
+      "title": "different-types",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message/different-types.vue"
+    },
+    {
+      "component": "message",
+      "demo": "grouping",
+      "title": "grouping",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message/grouping.vue"
+    },
+    {
+      "component": "message",
+      "demo": "placement",
+      "title": "placement",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message/placement.vue"
+    },
+    {
+      "component": "message",
+      "demo": "plain",
+      "title": "plain",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message/plain.vue"
+    },
+    {
+      "component": "message",
+      "demo": "raw-html",
+      "title": "raw-html",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message/raw-html.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "alert",
+      "title": "alert",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/alert.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "centered-content",
+      "title": "centered-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/centered-content.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "confirm",
+      "title": "confirm",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/confirm.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "customization",
+      "title": "customization",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/customization.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "customized-icon",
+      "title": "customized-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/customized-icon.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "distinguishable-close-cancel",
+      "title": "distinguishable-close-cancel",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/distinguishable-close-cancel.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "draggable",
+      "title": "draggable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/draggable.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "prompt",
+      "title": "prompt",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/prompt.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "use-html",
+      "title": "use-html",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/use-html.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "use-vnode-with-action-handlers",
+      "title": "use-vnode-with-action-handlers",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/use-vnode-with-action-handlers.vue"
+    },
+    {
+      "component": "message-box",
+      "demo": "use-vnode",
+      "title": "use-vnode",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/message-box/use-vnode.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/basic.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "different-types",
+      "title": "different-types",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/different-types.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "no-close",
+      "title": "no-close",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/no-close.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "offsetting",
+      "title": "offsetting",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/offsetting.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "positioning",
+      "title": "positioning",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/positioning.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "progress-bar",
+      "title": "progress-bar",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/progress-bar.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "raw-html",
+      "title": "raw-html",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/raw-html.vue"
+    },
+    {
+      "component": "notification",
+      "demo": "use-vnode",
+      "title": "use-vnode",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/notification/use-vnode.vue"
+    },
+    {
+      "component": "page-header",
+      "demo": "additional-sections",
+      "title": "additional-sections",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/page-header/additional-sections.vue"
+    },
+    {
+      "component": "page-header",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/page-header/basic.vue"
+    },
+    {
+      "component": "page-header",
+      "demo": "breadcrumb",
+      "title": "breadcrumb",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/page-header/breadcrumb.vue"
+    },
+    {
+      "component": "page-header",
+      "demo": "complete",
+      "title": "complete",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/page-header/complete.vue"
+    },
+    {
+      "component": "page-header",
+      "demo": "custom-icon",
+      "title": "custom-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/page-header/custom-icon.vue"
+    },
+    {
+      "component": "page-header",
+      "demo": "main-content",
+      "title": "main-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/page-header/main-content.vue"
+    },
+    {
+      "component": "page-header",
+      "demo": "no-icon",
+      "title": "no-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/page-header/no-icon.vue"
+    },
+    {
+      "component": "pagination",
+      "demo": "auto-hide-pagination",
+      "title": "auto-hide-pagination",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/pagination/auto-hide-pagination.vue"
+    },
+    {
+      "component": "pagination",
+      "demo": "background-color",
+      "title": "background-color",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/pagination/background-color.vue"
+    },
+    {
+      "component": "pagination",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/pagination/basic-usage.vue"
+    },
+    {
+      "component": "pagination",
+      "demo": "more-elements",
+      "title": "more-elements",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/pagination/more-elements.vue"
+    },
+    {
+      "component": "pagination",
+      "demo": "number-of-pagers",
+      "title": "number-of-pagers",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/pagination/number-of-pagers.vue"
+    },
+    {
+      "component": "pagination",
+      "demo": "small-pagination",
+      "title": "small-pagination",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/pagination/small-pagination.vue"
+    },
+    {
+      "component": "popconfirm",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popconfirm/basic-usage.vue"
+    },
+    {
+      "component": "popconfirm",
+      "demo": "customize",
+      "title": "customize",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popconfirm/customize.vue"
+    },
+    {
+      "component": "popconfirm",
+      "demo": "placement",
+      "title": "placement",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popconfirm/placement.vue"
+    },
+    {
+      "component": "popconfirm",
+      "demo": "trigger-event",
+      "title": "trigger-event",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popconfirm/trigger-event.vue"
+    },
+    {
+      "component": "popover",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popover/basic-usage.vue"
+    },
+    {
+      "component": "popover",
+      "demo": "directive-usage",
+      "title": "directive-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popover/directive-usage.vue"
+    },
+    {
+      "component": "popover",
+      "demo": "nested-information",
+      "title": "nested-information",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popover/nested-information.vue"
+    },
+    {
+      "component": "popover",
+      "demo": "nested-operation",
+      "title": "nested-operation",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popover/nested-operation.vue"
+    },
+    {
+      "component": "popover",
+      "demo": "placement",
+      "title": "placement",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popover/placement.vue"
+    },
+    {
+      "component": "popover",
+      "demo": "virtual-triggering",
+      "title": "virtual-triggering",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/popover/virtual-triggering.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "circular-progress-bar",
+      "title": "circular-progress-bar",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/circular-progress-bar.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "custom-color",
+      "title": "custom-color",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/custom-color.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "customized-content",
+      "title": "customized-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/customized-content.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "dashboard-progress-bar",
+      "title": "dashboard-progress-bar",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/dashboard-progress-bar.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "indeterminate-progress",
+      "title": "indeterminate-progress",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/indeterminate-progress.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "internal-percentage",
+      "title": "internal-percentage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/internal-percentage.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "linear-progress-bar",
+      "title": "linear-progress-bar",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/linear-progress-bar.vue"
+    },
+    {
+      "component": "progress",
+      "demo": "striped-progress",
+      "title": "striped-progress",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/progress/striped-progress.vue"
+    },
+    {
+      "component": "radio",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/radio/basic-usage.vue"
+    },
+    {
+      "component": "radio",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/radio/disabled.vue"
+    },
+    {
+      "component": "radio",
+      "demo": "options",
+      "title": "options",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/radio/options.vue"
+    },
+    {
+      "component": "radio",
+      "demo": "radio-button",
+      "title": "radio-button",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/radio/radio-button.vue"
+    },
+    {
+      "component": "radio",
+      "demo": "radio-group",
+      "title": "radio-group",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/radio/radio-group.vue"
+    },
+    {
+      "component": "radio",
+      "demo": "with-borders",
+      "title": "with-borders",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/radio/with-borders.vue"
+    },
+    {
+      "component": "rate",
+      "demo": "allow-half",
+      "title": "allow-half",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/rate/allow-half.vue"
+    },
+    {
+      "component": "rate",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/rate/basic-usage.vue"
+    },
+    {
+      "component": "rate",
+      "demo": "clearable",
+      "title": "clearable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/rate/clearable.vue"
+    },
+    {
+      "component": "rate",
+      "demo": "more-icons",
+      "title": "more-icons",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/rate/more-icons.vue"
+    },
+    {
+      "component": "rate",
+      "demo": "readonly",
+      "title": "readonly",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/rate/readonly.vue"
+    },
+    {
+      "component": "rate",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/rate/sizes.vue"
+    },
+    {
+      "component": "rate",
+      "demo": "text",
+      "title": "text",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/rate/text.vue"
+    },
+    {
+      "component": "result",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/result/basic-usage.vue"
+    },
+    {
+      "component": "result",
+      "demo": "customized-content",
+      "title": "customized-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/result/customized-content.vue"
+    },
+    {
+      "component": "scrollbar",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/scrollbar/basic-usage.vue"
+    },
+    {
+      "component": "scrollbar",
+      "demo": "horizontal-scroll",
+      "title": "horizontal-scroll",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/scrollbar/horizontal-scroll.vue"
+    },
+    {
+      "component": "scrollbar",
+      "demo": "infinite-scroll",
+      "title": "infinite-scroll",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/scrollbar/infinite-scroll.vue"
+    },
+    {
+      "component": "scrollbar",
+      "demo": "manual-scroll",
+      "title": "manual-scroll",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/scrollbar/manual-scroll.vue"
+    },
+    {
+      "component": "scrollbar",
+      "demo": "max-height",
+      "title": "max-height",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/scrollbar/max-height.vue"
+    },
+    {
+      "component": "scrollbar",
+      "demo": "scroll-mask",
+      "title": "scroll-mask",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/scrollbar/scroll-mask.vue"
+    },
+    {
+      "component": "segmented",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/segmented/basic.vue"
+    },
+    {
+      "component": "segmented",
+      "demo": "block",
+      "title": "block",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/segmented/block.vue"
+    },
+    {
+      "component": "segmented",
+      "demo": "custom-content",
+      "title": "custom-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/segmented/custom-content.vue"
+    },
+    {
+      "component": "segmented",
+      "demo": "custom-direction",
+      "title": "custom-direction",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/segmented/custom-direction.vue"
+    },
+    {
+      "component": "segmented",
+      "demo": "custom-style",
+      "title": "custom-style",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/segmented/custom-style.vue"
+    },
+    {
+      "component": "segmented",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/segmented/disabled.vue"
+    },
+    {
+      "component": "segmented",
+      "demo": "props",
+      "title": "props",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/segmented/props.vue"
+    },
+    {
+      "component": "select",
+      "demo": "allow-create",
+      "title": "allow-create",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/allow-create.vue"
+    },
+    {
+      "component": "select",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/basic-usage.vue"
+    },
+    {
+      "component": "select",
+      "demo": "clearable",
+      "title": "clearable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/clearable.vue"
+    },
+    {
+      "component": "select",
+      "demo": "custom-footer",
+      "title": "custom-footer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/custom-footer.vue"
+    },
+    {
+      "component": "select",
+      "demo": "custom-header",
+      "title": "custom-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/custom-header.vue"
+    },
+    {
+      "component": "select",
+      "demo": "custom-label",
+      "title": "custom-label",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/custom-label.vue"
+    },
+    {
+      "component": "select",
+      "demo": "custom-loading",
+      "title": "custom-loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/custom-loading.vue"
+    },
+    {
+      "component": "select",
+      "demo": "custom-tag",
+      "title": "custom-tag",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/custom-tag.vue"
+    },
+    {
+      "component": "select",
+      "demo": "custom-template",
+      "title": "custom-template",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/custom-template.vue"
+    },
+    {
+      "component": "select",
+      "demo": "disabled-option",
+      "title": "disabled-option",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/disabled-option.vue"
+    },
+    {
+      "component": "select",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/disabled.vue"
+    },
+    {
+      "component": "select",
+      "demo": "empty-values",
+      "title": "empty-values",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/empty-values.vue"
+    },
+    {
+      "component": "select",
+      "demo": "filterable",
+      "title": "filterable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/filterable.vue"
+    },
+    {
+      "component": "select",
+      "demo": "grouping",
+      "title": "grouping",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/grouping.vue"
+    },
+    {
+      "component": "select",
+      "demo": "multiple",
+      "title": "multiple",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/multiple.vue"
+    },
+    {
+      "component": "select",
+      "demo": "options",
+      "title": "options",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/options.vue"
+    },
+    {
+      "component": "select",
+      "demo": "remote-search",
+      "title": "remote-search",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/remote-search.vue"
+    },
+    {
+      "component": "select",
+      "demo": "size",
+      "title": "size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/size.vue"
+    },
+    {
+      "component": "select",
+      "demo": "value-key",
+      "title": "value-key",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select/value-key.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "allow-create",
+      "title": "allow-create",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/allow-create.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/basic-usage.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "clearable",
+      "title": "clearable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/clearable.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "custom-footer",
+      "title": "custom-footer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/custom-footer.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "custom-header",
+      "title": "custom-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/custom-header.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "custom-label",
+      "title": "custom-label",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/custom-label.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "custom-loading",
+      "title": "custom-loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/custom-loading.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "custom-tag",
+      "title": "custom-tag",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/custom-tag.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "custom-width",
+      "title": "custom-width",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/custom-width.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "customized-option",
+      "title": "customized-option",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/customized-option.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/disabled.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "empty-values",
+      "title": "empty-values",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/empty-values.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "filterable",
+      "title": "filterable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/filterable.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "grouping",
+      "title": "grouping",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/grouping.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "hide-extra-tags",
+      "title": "hide-extra-tags",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/hide-extra-tags.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "multiple",
+      "title": "multiple",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/multiple.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "props",
+      "title": "props",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/props.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "remote-search",
+      "title": "remote-search",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/remote-search.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "size",
+      "title": "size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/size.vue"
+    },
+    {
+      "component": "select-v2",
+      "demo": "use-valueKey",
+      "title": "use-valueKey",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/select-v2/use-valueKey.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "animation",
+      "title": "animation",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/animation.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "avoiding-rendering-bouncing",
+      "title": "avoiding-rendering-bouncing",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/avoiding-rendering-bouncing.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/basic-usage.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "configurable-rows",
+      "title": "configurable-rows",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/configurable-rows.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "customized-template",
+      "title": "customized-template",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/customized-template.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "initial-rendering-loading",
+      "title": "initial-rendering-loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/initial-rendering-loading.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "leading-trailing-without-bouncing",
+      "title": "leading-trailing-without-bouncing",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/leading-trailing-without-bouncing.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "loading-state",
+      "title": "loading-state",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/loading-state.vue"
+    },
+    {
+      "component": "skeleton",
+      "demo": "rendering-with-data",
+      "title": "rendering-with-data",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/skeleton/rendering-with-data.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "basic-usage",
+      "title": "basic-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/basic-usage.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "discrete-values",
+      "title": "discrete-values",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/discrete-values.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "placement",
+      "title": "placement",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/placement.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "range-selection",
+      "title": "range-selection",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/range-selection.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "restrict-value",
+      "title": "restrict-value",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/restrict-value.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "show-marks",
+      "title": "show-marks",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/show-marks.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/sizes.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "slider-with-input-box",
+      "title": "slider-with-input-box",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/slider-with-input-box.vue"
+    },
+    {
+      "component": "slider",
+      "demo": "vertical-mode",
+      "title": "vertical-mode",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/slider/vertical-mode.vue"
+    },
+    {
+      "component": "space",
+      "demo": "alignment",
+      "title": "alignment",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/alignment.vue"
+    },
+    {
+      "component": "space",
+      "demo": "auto-wrapping",
+      "title": "auto-wrapping",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/auto-wrapping.vue"
+    },
+    {
+      "component": "space",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/basic.vue"
+    },
+    {
+      "component": "space",
+      "demo": "control-size",
+      "title": "control-size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/control-size.vue"
+    },
+    {
+      "component": "space",
+      "demo": "customized-size",
+      "title": "customized-size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/customized-size.vue"
+    },
+    {
+      "component": "space",
+      "demo": "fill-ratio",
+      "title": "fill-ratio",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/fill-ratio.vue"
+    },
+    {
+      "component": "space",
+      "demo": "fill",
+      "title": "fill",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/fill.vue"
+    },
+    {
+      "component": "space",
+      "demo": "literal-type-spacer",
+      "title": "literal-type-spacer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/literal-type-spacer.vue"
+    },
+    {
+      "component": "space",
+      "demo": "vertical-layout",
+      "title": "vertical-layout",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/vertical-layout.vue"
+    },
+    {
+      "component": "space",
+      "demo": "vnode-type-spacer",
+      "title": "vnode-type-spacer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/space/vnode-type-spacer.vue"
+    },
+    {
+      "component": "splitter",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/splitter/basic.vue"
+    },
+    {
+      "component": "splitter",
+      "demo": "collapsible",
+      "title": "collapsible",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/splitter/collapsible.vue"
+    },
+    {
+      "component": "splitter",
+      "demo": "disableDrag",
+      "title": "disableDrag",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/splitter/disableDrag.vue"
+    },
+    {
+      "component": "splitter",
+      "demo": "lazy",
+      "title": "lazy",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/splitter/lazy.vue"
+    },
+    {
+      "component": "splitter",
+      "demo": "size",
+      "title": "size",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/splitter/size.vue"
+    },
+    {
+      "component": "splitter",
+      "demo": "vertical",
+      "title": "vertical",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/splitter/vertical.vue"
+    },
+    {
+      "component": "statistic",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/statistic/basic.vue"
+    },
+    {
+      "component": "statistic",
+      "demo": "card",
+      "title": "card",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/statistic/card.vue"
+    },
+    {
+      "component": "statistic",
+      "demo": "countdown",
+      "title": "countdown",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/statistic/countdown.vue"
+    },
+    {
+      "component": "steps",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/steps/basic.vue"
+    },
+    {
+      "component": "steps",
+      "demo": "centered",
+      "title": "centered",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/steps/centered.vue"
+    },
+    {
+      "component": "steps",
+      "demo": "simple",
+      "title": "simple",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/steps/simple.vue"
+    },
+    {
+      "component": "steps",
+      "demo": "vertical",
+      "title": "vertical",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/steps/vertical.vue"
+    },
+    {
+      "component": "steps",
+      "demo": "with-description",
+      "title": "with-description",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/steps/with-description.vue"
+    },
+    {
+      "component": "steps",
+      "demo": "with-icon",
+      "title": "with-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/steps/with-icon.vue"
+    },
+    {
+      "component": "steps",
+      "demo": "with-status",
+      "title": "with-status",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/steps/with-status.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/basic.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "custom-action-icon",
+      "title": "custom-action-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/custom-action-icon.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "custom-action-slot",
+      "title": "custom-action-slot",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/custom-action-slot.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "custom-icons",
+      "title": "custom-icons",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/custom-icons.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/disabled.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "extended-value-types",
+      "title": "extended-value-types",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/extended-value-types.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "loading",
+      "title": "loading",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/loading.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "prevent-switching",
+      "title": "prevent-switching",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/prevent-switching.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/sizes.vue"
+    },
+    {
+      "component": "switch",
+      "demo": "text-description",
+      "title": "text-description",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/switch/text-description.vue"
+    },
+    {
+      "component": "table",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/basic.vue"
+    },
+    {
+      "component": "table",
+      "demo": "check-strictly",
+      "title": "check-strictly",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/check-strictly.vue"
+    },
+    {
+      "component": "table",
+      "demo": "custom-column",
+      "title": "custom-column",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/custom-column.vue"
+    },
+    {
+      "component": "table",
+      "demo": "custom-header",
+      "title": "custom-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/custom-header.vue"
+    },
+    {
+      "component": "table",
+      "demo": "custom-index",
+      "title": "custom-index",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/custom-index.vue"
+    },
+    {
+      "component": "table",
+      "demo": "expandable-row",
+      "title": "expandable-row",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/expandable-row.vue"
+    },
+    {
+      "component": "table",
+      "demo": "filter",
+      "title": "filter",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/filter.vue"
+    },
+    {
+      "component": "table",
+      "demo": "fixed-column-and-group-header",
+      "title": "fixed-column-and-group-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/fixed-column-and-group-header.vue"
+    },
+    {
+      "component": "table",
+      "demo": "fixed-column-and-header",
+      "title": "fixed-column-and-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/fixed-column-and-header.vue"
+    },
+    {
+      "component": "table",
+      "demo": "fixed-column",
+      "title": "fixed-column",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/fixed-column.vue"
+    },
+    {
+      "component": "table",
+      "demo": "fixed-header-with-fluid-header",
+      "title": "fixed-header-with-fluid-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/fixed-header-with-fluid-header.vue"
+    },
+    {
+      "component": "table",
+      "demo": "fixed-header",
+      "title": "fixed-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/fixed-header.vue"
+    },
+    {
+      "component": "table",
+      "demo": "grouping-header",
+      "title": "grouping-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/grouping-header.vue"
+    },
+    {
+      "component": "table",
+      "demo": "multi-select",
+      "title": "multi-select",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/multi-select.vue"
+    },
+    {
+      "component": "table",
+      "demo": "rowspan-and-colspan",
+      "title": "rowspan-and-colspan",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/rowspan-and-colspan.vue"
+    },
+    {
+      "component": "table",
+      "demo": "show-overflow-tooltip",
+      "title": "show-overflow-tooltip",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/show-overflow-tooltip.vue"
+    },
+    {
+      "component": "table",
+      "demo": "single-select",
+      "title": "single-select",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/single-select.vue"
+    },
+    {
+      "component": "table",
+      "demo": "sort",
+      "title": "sort",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/sort.vue"
+    },
+    {
+      "component": "table",
+      "demo": "striped",
+      "title": "striped",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/striped.vue"
+    },
+    {
+      "component": "table",
+      "demo": "summary",
+      "title": "summary",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/summary.vue"
+    },
+    {
+      "component": "table",
+      "demo": "table-layout",
+      "title": "table-layout",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/table-layout.vue"
+    },
+    {
+      "component": "table",
+      "demo": "tooltip-formatter",
+      "title": "tooltip-formatter",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/tooltip-formatter.vue"
+    },
+    {
+      "component": "table",
+      "demo": "tree-and-lazy",
+      "title": "tree-and-lazy",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/tree-and-lazy.vue"
+    },
+    {
+      "component": "table",
+      "demo": "with-border",
+      "title": "with-border",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/with-border.vue"
+    },
+    {
+      "component": "table",
+      "demo": "with-status",
+      "title": "with-status",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table/with-status.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "auto-resizer",
+      "title": "auto-resizer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/auto-resizer.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/basic.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "cell-templating",
+      "title": "cell-templating",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/cell-templating.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "colspan",
+      "title": "colspan",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/colspan.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "controlled-sort",
+      "title": "controlled-sort",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/controlled-sort.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "cross-hovering",
+      "title": "cross-hovering",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/cross-hovering.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "detailed-view",
+      "title": "detailed-view",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/detailed-view.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "dynamic-height",
+      "title": "dynamic-height",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/dynamic-height.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "empty",
+      "title": "empty",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/empty.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "filter",
+      "title": "filter",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/filter.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "fixed-columns",
+      "title": "fixed-columns",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/fixed-columns.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "footer",
+      "title": "footer",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/footer.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "grouping-header",
+      "title": "grouping-header",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/grouping-header.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "inline-editing",
+      "title": "inline-editing",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/inline-editing.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "manual-scroll",
+      "title": "manual-scroll",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/manual-scroll.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "overlay",
+      "title": "overlay",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/overlay.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "row-class",
+      "title": "row-class",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/row-class.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "rowspan",
+      "title": "rowspan",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/rowspan.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "selection",
+      "title": "selection",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/selection.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "sort",
+      "title": "sort",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/sort.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "spans",
+      "title": "spans",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/spans.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "sticky-rows",
+      "title": "sticky-rows",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/sticky-rows.vue"
+    },
+    {
+      "component": "table-v2",
+      "demo": "tree-data",
+      "title": "tree-data",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/table-v2/tree-data.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/basic.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "border-card",
+      "title": "border-card",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/border-card.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "card-style",
+      "title": "card-style",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/card-style.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "custom-tab",
+      "title": "custom-tab",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/custom-tab.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "customized-add-button-icon",
+      "title": "customized-add-button-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/customized-add-button-icon.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "customized-trigger",
+      "title": "customized-trigger",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/customized-trigger.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "default-value",
+      "title": "default-value",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/default-value.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "dynamic-tabs",
+      "title": "dynamic-tabs",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/dynamic-tabs.vue"
+    },
+    {
+      "component": "tabs",
+      "demo": "tab-position",
+      "title": "tab-position",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tabs/tab-position.vue"
+    },
+    {
+      "component": "tag",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tag/basic.vue"
+    },
+    {
+      "component": "tag",
+      "demo": "checkable",
+      "title": "checkable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tag/checkable.vue"
+    },
+    {
+      "component": "tag",
+      "demo": "editable",
+      "title": "editable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tag/editable.vue"
+    },
+    {
+      "component": "tag",
+      "demo": "removable",
+      "title": "removable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tag/removable.vue"
+    },
+    {
+      "component": "tag",
+      "demo": "rounded",
+      "title": "rounded",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tag/rounded.vue"
+    },
+    {
+      "component": "tag",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tag/sizes.vue"
+    },
+    {
+      "component": "tag",
+      "demo": "theme",
+      "title": "theme",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tag/theme.vue"
+    },
+    {
+      "component": "text",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/text/basic.vue"
+    },
+    {
+      "component": "text",
+      "demo": "mixed",
+      "title": "mixed",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/text/mixed.vue"
+    },
+    {
+      "component": "text",
+      "demo": "override",
+      "title": "override",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/text/override.vue"
+    },
+    {
+      "component": "text",
+      "demo": "sizes",
+      "title": "sizes",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/text/sizes.vue"
+    },
+    {
+      "component": "text",
+      "demo": "truncated",
+      "title": "truncated",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/text/truncated.vue"
+    },
+    {
+      "component": "time-picker",
+      "demo": "basic-range",
+      "title": "basic-range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/time-picker/basic-range.vue"
+    },
+    {
+      "component": "time-picker",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/time-picker/basic.vue"
+    },
+    {
+      "component": "time-picker",
+      "demo": "range",
+      "title": "range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/time-picker/range.vue"
+    },
+    {
+      "component": "time-select",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/time-select/basic.vue"
+    },
+    {
+      "component": "time-select",
+      "demo": "time-formats",
+      "title": "time-formats",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/time-select/time-formats.vue"
+    },
+    {
+      "component": "time-select",
+      "demo": "time-range",
+      "title": "time-range",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/time-select/time-range.vue"
+    },
+    {
+      "component": "timeline",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/timeline/basic.vue"
+    },
+    {
+      "component": "timeline",
+      "demo": "center",
+      "title": "center",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/timeline/center.vue"
+    },
+    {
+      "component": "timeline",
+      "demo": "custom-node",
+      "title": "custom-node",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/timeline/custom-node.vue"
+    },
+    {
+      "component": "timeline",
+      "demo": "custom-timestamp",
+      "title": "custom-timestamp",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/timeline/custom-timestamp.vue"
+    },
+    {
+      "component": "timeline",
+      "demo": "mode",
+      "title": "mode",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/timeline/mode.vue"
+    },
+    {
+      "component": "timeline",
+      "demo": "reverse",
+      "title": "reverse",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/timeline/reverse.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "advanced-usage",
+      "title": "advanced-usage",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/advanced-usage.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "animations",
+      "title": "animations",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/animations.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "append-to",
+      "title": "append-to",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/append-to.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/basic.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "controlled",
+      "title": "controlled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/controlled.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "html-content",
+      "title": "html-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/html-content.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "rich-content",
+      "title": "rich-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/rich-content.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "singleton",
+      "title": "singleton",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/singleton.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "theme",
+      "title": "theme",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/theme.vue"
+    },
+    {
+      "component": "tooltip",
+      "demo": "virtual-trigger",
+      "title": "virtual-trigger",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tooltip/virtual-trigger.vue"
+    },
+    {
+      "component": "tour",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tour/basic.vue"
+    },
+    {
+      "component": "tour",
+      "demo": "indicator",
+      "title": "indicator",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tour/indicator.vue"
+    },
+    {
+      "component": "tour",
+      "demo": "mask",
+      "title": "mask",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tour/mask.vue"
+    },
+    {
+      "component": "tour",
+      "demo": "non-modal",
+      "title": "non-modal",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tour/non-modal.vue"
+    },
+    {
+      "component": "tour",
+      "demo": "placement",
+      "title": "placement",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tour/placement.vue"
+    },
+    {
+      "component": "tour",
+      "demo": "target",
+      "title": "target",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tour/target.vue"
+    },
+    {
+      "component": "transfer",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/transfer/basic.vue"
+    },
+    {
+      "component": "transfer",
+      "demo": "customizable",
+      "title": "customizable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/transfer/customizable.vue"
+    },
+    {
+      "component": "transfer",
+      "demo": "empty-content",
+      "title": "empty-content",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/transfer/empty-content.vue"
+    },
+    {
+      "component": "transfer",
+      "demo": "filterable",
+      "title": "filterable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/transfer/filterable.vue"
+    },
+    {
+      "component": "transfer",
+      "demo": "prop-alias",
+      "title": "prop-alias",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/transfer/prop-alias.vue"
+    },
+    {
+      "component": "transfer",
+      "demo": "virtual-scroll",
+      "title": "virtual-scroll",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/transfer/virtual-scroll.vue"
+    },
+    {
+      "component": "transitions",
+      "demo": "collapse",
+      "title": "Collapse",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": false,
+      "source_file": "docs/examples/transitions/collapse.vue"
+    },
+    {
+      "component": "transitions",
+      "demo": "fade",
+      "title": "Fade",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": false,
+      "source_file": "docs/examples/transitions/fade.vue"
+    },
+    {
+      "component": "transitions",
+      "demo": "zoom",
+      "title": "Zoom",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": false,
+      "source_file": "docs/examples/transitions/zoom.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "accordion",
+      "title": "accordion",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/accordion.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/basic.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "checking-tree",
+      "title": "checking-tree",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/checking-tree.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "custom-leaf",
+      "title": "custom-leaf",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/custom-leaf.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "custom-node-class",
+      "title": "custom-node-class",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/custom-node-class.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "customized-node",
+      "title": "customized-node",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/customized-node.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "default-state",
+      "title": "default-state",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/default-state.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/disabled.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "draggable",
+      "title": "draggable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/draggable.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "filtering",
+      "title": "filtering",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/filtering.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "multiple-times-load",
+      "title": "multiple-times-load",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/multiple-times-load.vue"
+    },
+    {
+      "component": "tree",
+      "demo": "selectable",
+      "title": "selectable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree/selectable.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/basic.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "check-strictly",
+      "title": "check-strictly",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/check-strictly.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/disabled.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "filterable",
+      "title": "filterable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/filterable.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "lazy",
+      "title": "lazy",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/lazy.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "multiple",
+      "title": "multiple",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/multiple.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "node-key",
+      "title": "node-key",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/node-key.vue"
+    },
+    {
+      "component": "tree-select",
+      "demo": "slots",
+      "title": "slots",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-select/slots.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/basic.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "custom-icon",
+      "title": "custom-icon",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/custom-icon.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "custom-node-class",
+      "title": "custom-node-class",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/custom-node-class.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "custom-node",
+      "title": "custom-node",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/custom-node.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "default-state",
+      "title": "default-state",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/default-state.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "disabled",
+      "title": "disabled",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/disabled.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "filter",
+      "title": "filter",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/filter.vue"
+    },
+    {
+      "component": "tree-v2",
+      "demo": "selectable",
+      "title": "selectable",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/tree-v2/selectable.vue"
+    },
+    {
+      "component": "typography",
+      "demo": "convention",
+      "title": "convention",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/typography/convention.vue"
+    },
+    {
+      "component": "typography",
+      "demo": "font",
+      "title": "font",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/typography/font.vue"
+    },
+    {
+      "component": "typography",
+      "demo": "line-height",
+      "title": "line-height",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/typography/line-height.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "avatar",
+      "title": "avatar",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/avatar.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/basic.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "custom-thumbnail",
+      "title": "custom-thumbnail",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/custom-thumbnail.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "directory",
+      "title": "directory",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/directory.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "drag-and-drop",
+      "title": "drag-and-drop",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/drag-and-drop.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "file-list-with-thumbnail",
+      "title": "file-list-with-thumbnail",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/file-list-with-thumbnail.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "file-list",
+      "title": "file-list",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/file-list.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "limit-cover",
+      "title": "limit-cover",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/limit-cover.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "manual",
+      "title": "manual",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/manual.vue"
+    },
+    {
+      "component": "upload",
+      "demo": "photo-wall",
+      "title": "photo-wall",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/upload/photo-wall.vue"
+    },
+    {
+      "component": "watermark",
+      "demo": "basic",
+      "title": "basic",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/watermark/basic.vue"
+    },
+    {
+      "component": "watermark",
+      "demo": "custom",
+      "title": "custom",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/watermark/custom.vue"
+    },
+    {
+      "component": "watermark",
+      "demo": "image",
+      "title": "image",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/watermark/image.vue"
+    },
+    {
+      "component": "watermark",
+      "demo": "multi-line",
+      "title": "multi-line",
+      "iframe_height": null,
+      "version": null,
+      "debug": false,
+      "in_docs": true,
+      "source_file": "docs/examples/watermark/multi-line.vue"
+    }
+  ],
+  "rune": [
+    {
+      "slug": "button",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "button",
+      "id": "disabled",
+      "title": "Disabled state"
+    },
+    {
+      "slug": "button",
+      "id": "link",
+      "title": "Link button"
+    },
+    {
+      "slug": "button",
+      "id": "text",
+      "title": "Text button"
+    },
+    {
+      "slug": "button",
+      "id": "icon",
+      "title": "Icon button"
+    },
+    {
+      "slug": "button",
+      "id": "group",
+      "title": "Button Group"
+    },
+    {
+      "slug": "button",
+      "id": "loading",
+      "title": "Loading button"
+    },
+    {
+      "slug": "button",
+      "id": "size",
+      "title": "Sizes"
+    },
+    {
+      "slug": "button",
+      "id": "tag",
+      "title": "Tag & autoInsertSpace"
+    },
+    {
+      "slug": "button",
+      "id": "custom",
+      "title": "Custom Color"
+    },
+    {
+      "slug": "icon",
+      "id": "usage",
+      "title": "Icon sizing & spin"
+    },
+    {
+      "slug": "icon",
+      "id": "catalog",
+      "title": "Searchable icon catalog"
+    },
+    {
+      "slug": "config-provider",
+      "id": "usage",
+      "title": "Scoped Locale"
+    },
+    {
+      "slug": "config-provider",
+      "id": "theme",
+      "title": "Nested Theme & Primary Seed"
+    },
+    {
+      "slug": "config-provider",
+      "id": "size-density",
+      "title": "Size & DensityProfile"
+    },
+    {
+      "slug": "config-provider",
+      "id": "button-config",
+      "title": "Scoped Button Config"
+    },
+    {
+      "slug": "border",
+      "id": "border",
+      "title": "Border styles"
+    },
+    {
+      "slug": "border",
+      "id": "radius",
+      "title": "Border radius"
+    },
+    {
+      "slug": "border",
+      "id": "shadow",
+      "title": "Shadow"
+    },
+    {
+      "slug": "color",
+      "id": "main",
+      "title": "Main Color"
+    },
+    {
+      "slug": "color",
+      "id": "secondary",
+      "title": "Secondary Color"
+    },
+    {
+      "slug": "color",
+      "id": "neutral",
+      "title": "Neutral Color"
+    },
+    {
+      "slug": "typography",
+      "id": "font",
+      "title": "Font family"
+    },
+    {
+      "slug": "typography",
+      "id": "convention",
+      "title": "Font convention"
+    },
+    {
+      "slug": "typography",
+      "id": "weights",
+      "title": "Font weights"
+    },
+    {
+      "slug": "typography",
+      "id": "line-height",
+      "title": "Line height"
+    },
+    {
+      "slug": "typography",
+      "id": "tabular",
+      "title": "Tabular numerals"
+    },
+    {
+      "slug": "typography",
+      "id": "prose",
+      "title": "Selectable prose"
+    },
+    {
+      "slug": "container",
+      "id": "layout-hm",
+      "title": "Header + Main"
+    },
+    {
+      "slug": "container",
+      "id": "layout-hmf",
+      "title": "Header + Main + Footer"
+    },
+    {
+      "slug": "container",
+      "id": "layout-am",
+      "title": "Aside + Main"
+    },
+    {
+      "slug": "container",
+      "id": "layout-ham",
+      "title": "Header + Aside + Main"
+    },
+    {
+      "slug": "container",
+      "id": "layout-hamf",
+      "title": "Header + Aside + Main + Footer"
+    },
+    {
+      "slug": "container",
+      "id": "layout-ahm",
+      "title": "Aside + Header + Main"
+    },
+    {
+      "slug": "container",
+      "id": "layout-ahmf",
+      "title": "Aside + Header + Main + Footer"
+    },
+    {
+      "slug": "container",
+      "id": "example",
+      "title": "Example app shell"
+    },
+    {
+      "slug": "layout",
+      "id": "basic-layout",
+      "title": "Basic layout"
+    },
+    {
+      "slug": "layout",
+      "id": "column-spacing",
+      "title": "Column spacing"
+    },
+    {
+      "slug": "layout",
+      "id": "hybrid-layout",
+      "title": "Hybrid layout"
+    },
+    {
+      "slug": "layout",
+      "id": "column-offset",
+      "title": "Column offset"
+    },
+    {
+      "slug": "layout",
+      "id": "alignment",
+      "title": "Alignment"
+    },
+    {
+      "slug": "layout",
+      "id": "responsive-layout",
+      "title": "Responsive layout"
+    },
+    {
+      "slug": "link",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "link",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "link",
+      "id": "underline",
+      "title": "Underline"
+    },
+    {
+      "slug": "link",
+      "id": "with-icon",
+      "title": "With icon"
+    },
+    {
+      "slug": "text",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "text",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "text",
+      "id": "truncated",
+      "title": "Truncated"
+    },
+    {
+      "slug": "text",
+      "id": "line-clamp",
+      "title": "Line clamp"
+    },
+    {
+      "slug": "text",
+      "id": "override",
+      "title": "Override tag"
+    },
+    {
+      "slug": "text",
+      "id": "mixed",
+      "title": "Mixed content"
+    },
+    {
+      "slug": "scrollbar",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "scrollbar",
+      "id": "max-height",
+      "title": "Max height"
+    },
+    {
+      "slug": "scrollbar",
+      "id": "horizontal-scroll",
+      "title": "Horizontal scroll"
+    },
+    {
+      "slug": "scrollbar",
+      "id": "always",
+      "title": "Always show"
+    },
+    {
+      "slug": "scrollbar",
+      "id": "manual-scroll",
+      "title": "Manual scroll"
+    },
+    {
+      "slug": "scrollbar",
+      "id": "infinite-scroll",
+      "title": "Infinite scroll"
+    },
+    {
+      "slug": "scrollbar",
+      "id": "scroll-mask",
+      "title": "Scroll mask"
+    },
+    {
+      "slug": "space",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "space",
+      "id": "vertical-layout",
+      "title": "Vertical layout"
+    },
+    {
+      "slug": "space",
+      "id": "control-size",
+      "title": "Control the size"
+    },
+    {
+      "slug": "space",
+      "id": "customized-size",
+      "title": "Customized size"
+    },
+    {
+      "slug": "space",
+      "id": "auto-wrapping",
+      "title": "Auto wrapping"
+    },
+    {
+      "slug": "space",
+      "id": "literal-type-spacer",
+      "title": "Literal type spacer"
+    },
+    {
+      "slug": "space",
+      "id": "vnode-type-spacer",
+      "title": "VNode type spacer"
+    },
+    {
+      "slug": "space",
+      "id": "alignment",
+      "title": "Alignment"
+    },
+    {
+      "slug": "space",
+      "id": "fill",
+      "title": "Fill the container"
+    },
+    {
+      "slug": "space",
+      "id": "fill-ratio",
+      "title": "Fill ratio"
+    },
+    {
+      "slug": "splitter",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "splitter",
+      "id": "vertical",
+      "title": "Vertical layout"
+    },
+    {
+      "slug": "splitter",
+      "id": "collapsible",
+      "title": "Collapsible"
+    },
+    {
+      "slug": "splitter",
+      "id": "disable-drag",
+      "title": "Disable drag"
+    },
+    {
+      "slug": "splitter",
+      "id": "size",
+      "title": "Initial size"
+    },
+    {
+      "slug": "splitter",
+      "id": "nested",
+      "title": "Nested splitters"
+    },
+    {
+      "slug": "splitter",
+      "id": "lazy",
+      "title": "Lazy resize"
+    },
+    {
+      "slug": "divider",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "divider",
+      "id": "custom-content",
+      "title": "Custom content"
+    },
+    {
+      "slug": "divider",
+      "id": "line-dashed",
+      "title": "Dashed line"
+    },
+    {
+      "slug": "divider",
+      "id": "vertical-divider",
+      "title": "Vertical divider"
+    },
+    {
+      "slug": "watermark",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "watermark",
+      "id": "multi-line",
+      "title": "Multi-line watermark"
+    },
+    {
+      "slug": "watermark",
+      "id": "custom",
+      "title": "Custom configuration"
+    }
+  ]
+}

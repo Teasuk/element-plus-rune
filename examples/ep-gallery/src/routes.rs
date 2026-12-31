@@ -87,15 +87,15 @@ impl Wave {
 
     pub const fn status_text(self, is_zh: bool) -> &'static str {
         match (self, is_zh) {
-            (Self::Wave0, true) => "已完成",
-            (Self::Wave0, false) => "Available",
+            (Self::Wave0 | Self::Wave1, true) => "已完成",
+            (Self::Wave0 | Self::Wave1, false) => "Available",
             (_, true) => "规划中",
             (_, false) => "Planned",
         }
     }
 
     pub const fn is_available(self) -> bool {
-        matches!(self, Self::Wave0)
+        matches!(self, Self::Wave0 | Self::Wave1)
     }
 }
 
@@ -113,6 +113,40 @@ pub struct RouteMeta {
 impl RouteMeta {
     pub const fn title(self, is_zh: bool) -> &'static str {
         if is_zh { self.zh } else { self.en }
+    }
+
+    /// Returns `true` only when this route has a live interactive page implemented.
+    pub fn is_live(self) -> bool {
+        self.wave.is_available()
+            && matches!(
+                self.slug,
+                "overview"
+                    | "button"
+                    | "border"
+                    | "color"
+                    | "container"
+                    | "icon"
+                    | "layout"
+                    | "link"
+                    | "text"
+                    | "scrollbar"
+                    | "space"
+                    | "splitter"
+                    | "typography"
+                    | "config-provider"
+                    | "divider"
+                    | "watermark"
+            )
+    }
+
+    /// Display status label reflecting actual live implementation state.
+    pub fn live_status_text(self, is_zh: bool) -> &'static str {
+        match (self.is_live(), is_zh) {
+            (true, true) => "已完成",
+            (true, false) => "Available",
+            (false, true) => "规划中",
+            (false, false) => "Planned",
+        }
     }
 }
 
@@ -216,7 +250,7 @@ pub const ALL_ROUTES: &[RouteMeta] = &[
 
     // Others (2)
     RouteMeta { slug: "divider", en: "Divider", zh: "分割线", category: Category::Others, wave: Wave::Wave1, since: None },
-    RouteMeta { slug: "watermark", en: "Watermark", zh: "水印", category: Category::Others, wave: Wave::Wave5, since: Some("2.4.0") },
+    RouteMeta { slug: "watermark", en: "Watermark", zh: "水印", category: Category::Others, wave: Wave::Wave1, since: Some("2.4.0") },
 ];
 
 /// Looks up a route by slug (case-insensitive, trims leading `/`).
@@ -237,9 +271,9 @@ pub fn count_in_category(category: Category) -> usize {
     routes_in_category(category).count()
 }
 
-/// Counts routes currently available in Wave 0.
+/// Counts routes currently implemented and live in the gallery.
 pub fn available_route_count() -> usize {
-    ALL_ROUTES.iter().filter(|r| r.wave.is_available()).count()
+    ALL_ROUTES.iter().filter(|r| r.is_live()).count()
 }
 
 #[cfg(test)]
@@ -275,6 +309,26 @@ mod tests {
         for slug in ["overview", "button", "icon", "config-provider"] {
             let route = find_route(slug).expect("wave 0 route must exist");
             assert_eq!(route.wave, Wave::Wave0);
+            assert!(route.is_live());
         }
+        for slug in [
+            "border",
+            "color",
+            "container",
+            "layout",
+            "link",
+            "text",
+            "scrollbar",
+            "space",
+            "splitter",
+            "typography",
+            "divider",
+            "watermark",
+        ] {
+            let route = find_route(slug).expect("wave 1 route must exist");
+            assert_eq!(route.wave, Wave::Wave1);
+            assert!(route.is_live());
+        }
+        assert_eq!(available_route_count(), 16);
     }
 }

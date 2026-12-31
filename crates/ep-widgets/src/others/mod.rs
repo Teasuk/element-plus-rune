@@ -1,4 +1,12 @@
-//! Element Plus `Others` category widgets (Waves 1–5).
-//!
-//! Reserved for official Element Plus 2.14.10 miscellaneous components:
-//! - Divider, Watermark.
+//! Element Plus `Others` category components (`Divider`, `Watermark`).
+
+pub mod divider;
+pub mod watermark;
+
+pub use divider::{Divider, DividerBorderStyle, DividerContentPosition, DividerDirection};
+pub use watermark::{
+    DEFAULT_WATERMARK_FONT_GAP, DEFAULT_WATERMARK_FONT_SIZE, DEFAULT_WATERMARK_FONT_WEIGHT,
+    DEFAULT_WATERMARK_GAP, DEFAULT_WATERMARK_HEIGHT, DEFAULT_WATERMARK_ROTATE,
+    DEFAULT_WATERMARK_WIDTH, DEFAULT_WATERMARK_Z_INDEX, Watermark, WatermarkFont, WatermarkPart,
+    WatermarkTextAlign,
+};

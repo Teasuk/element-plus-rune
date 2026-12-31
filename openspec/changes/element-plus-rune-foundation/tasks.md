@@ -15,11 +15,11 @@
 
 ## Wave 1 — Basic, Configuration & Others (15 Docs Pages)
 
-- [ ] 1.1 Finalize `Button` / `ButtonGroup` (all types, `plain`/`text`/`bg`/`link`/`round`/`circle`/`loading`/`disabled`, `size`, `PartModifiers`) and `Icon` (official 293 synced icons, spinning loading, `IconSource`).
-- [ ] 1.2 Implement design token gallery pages: `Border`, `Color` (live `light-1..9` & `dark-2` swatches in light/dark), `Typography` (scale, CJK/Latin/emoji fallback, `font_tabular`).
-- [ ] 1.3 Implement `Container` (`Header`/`Aside`/`Main`/`Footer`), `Layout` (`Row`/`Col` 24-col responsive grid), `Space`, and `Scrollbar` (reusing `OverlayScrollbar`).
-- [ ] 1.4 Implement `Link`, `Text`, `Splitter` (`SplitterPanel`, zero-drift drag + Escape cancel + `.frame_motion(Anim::INSTANT)`), `ConfigProvider`, `Divider`, and `Watermark`.
-- [ ] 1.5 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests, DX12 `--snap` inspection (incl. `480px`/`720px`/`1024px` reflow), and `tools/parity` baselines for Wave 1.
+- [x] 1.1 Finalize `Button` / `ButtonGroup` (all types, `plain`/`text`/`bg`/`link`/`round`/`circle`/`loading`/`disabled`, `size`, `PartModifiers`) and `Icon` (official 293 synced icons, spinning loading, `IconSource`).
+- [x] 1.2 Implement design token gallery pages: `Border`, `Color` (live `light-1..9` & `dark-2` swatches in light/dark), `Typography` (scale, CJK/Latin/emoji fallback, `font_tabular`).
+- [x] 1.3 Implement `Container` (`Header`/`Aside`/`Main`/`Footer`), `Layout` (`Row`/`Col` 24-col responsive grid), `Space`, and `Scrollbar` (reusing `OverlayScrollbar`).
+- [x] 1.4 Implement `Link`, `Text`, `Splitter` (`SplitterPanel`, zero-drift drag + Escape cancel + `.frame_motion(Anim::INSTANT)`), `ConfigProvider`, `Divider`, and `Watermark`.
+- [x] 1.5 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests, DX12 `--snap` inspection (incl. `480px`/`720px`/`1024px` reflow), and `tools/parity` baselines for Wave 1.
 
 ## Wave 2 — Feedback & Navigation (19 Docs Pages)
 

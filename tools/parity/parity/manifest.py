@@ -39,9 +39,14 @@ VERSION_SUFFIX_RE = re.compile(r"\s*\^\([^)]+\)\s*")
 
 SKIP_SUFFIXES = ("_semantic", "style-class")
 
-# Curated Wave 0 mappings (`official_demo -> ep-gallery demo id`) matching
-# real `.ref/element-plus/docs/examples/{button,config-provider}/*.vue` files.
+# Curated Wave 0 + Wave 1 mappings (`official_demo -> ep-gallery demo id`) matching
+# real `.ref/element-plus/docs/examples/<slug>/*.vue` files verbatim.
 CURATED_MAPPINGS: dict[str, dict[str, str]] = {
+    "border": {
+        "border": "border",
+        "radius": "radius",
+        "shadow": "shadow",
+    },
     "button": {
         "basic": "basic",
         "custom": "custom",
@@ -57,6 +62,81 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
     "config-provider": {
         "usage": "usage",
         "button": "button-config",
+    },
+    "container": {
+        "example": "example",
+        "layout-ahm": "layout-ahm",
+        "layout-ahmf": "layout-ahmf",
+        "layout-am": "layout-am",
+        "layout-ham": "layout-ham",
+        "layout-hamf": "layout-hamf",
+        "layout-hm": "layout-hm",
+        "layout-hmf": "layout-hmf",
+    },
+    "divider": {
+        "basic-usage": "basic-usage",
+        "custom-content": "custom-content",
+        "line-dashed": "line-dashed",
+        "vertical-divider": "vertical-divider",
+    },
+    "layout": {
+        "alignment": "alignment",
+        "basic-layout": "basic-layout",
+        "column-offset": "column-offset",
+        "column-spacing": "column-spacing",
+        "hybrid-layout": "hybrid-layout",
+        "responsive-layout": "responsive-layout",
+    },
+    "link": {
+        "basic": "basic",
+        "disabled": "disabled",
+        "underline": "underline",
+        "with-icon": "with-icon",
+    },
+    "scrollbar": {
+        "basic-usage": "basic-usage",
+        "horizontal-scroll": "horizontal-scroll",
+        "infinite-scroll": "infinite-scroll",
+        "manual-scroll": "manual-scroll",
+        "max-height": "max-height",
+        "scroll-mask": "scroll-mask",
+    },
+    "space": {
+        "alignment": "alignment",
+        "auto-wrapping": "auto-wrapping",
+        "basic": "basic",
+        "control-size": "control-size",
+        "customized-size": "customized-size",
+        "fill": "fill",
+        "fill-ratio": "fill-ratio",
+        "literal-type-spacer": "literal-type-spacer",
+        "vertical-layout": "vertical-layout",
+        "vnode-type-spacer": "vnode-type-spacer",
+    },
+    "splitter": {
+        "basic": "basic",
+        "collapsible": "collapsible",
+        "disableDrag": "disable-drag",
+        "lazy": "lazy",
+        "size": "size",
+        "vertical": "vertical",
+    },
+    "text": {
+        "basic": "basic",
+        "mixed": "mixed",
+        "override": "override",
+        "sizes": "sizes",
+        "truncated": "truncated",
+    },
+    "typography": {
+        "convention": "convention",
+        "font": "font",
+        "line-height": "line-height",
+    },
+    "watermark": {
+        "basic": "basic",
+        "custom": "custom",
+        "multi-line": "multi-line",
     },
 }
 

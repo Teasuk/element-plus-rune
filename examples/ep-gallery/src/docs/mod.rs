@@ -1,13 +1,25 @@
 //! Documentation pages and shared doc chrome helpers for `ep-gallery`.
 
+pub mod border;
 pub mod button;
+pub mod color;
 pub mod config_provider;
+pub mod container;
+pub mod divider;
 pub mod icon;
+pub mod layout;
+pub mod link;
 pub mod overview;
+pub mod scrollbar;
+pub mod space;
+pub mod splitter;
+pub mod text;
+pub mod typography;
+pub mod watermark;
 
 use element_plus_rune::basic::Button;
 use element_plus_rune::prelude::*;
-use rune::{El, Family, TextStyle, col, el, row, text};
+use rune::{El, Family, TextStyle, col, el, row, text as rune_text};
 
 use crate::routes::{RouteMeta, find_route};
 use crate::state::{GalleryShellLocale, GalleryState};
@@ -35,10 +47,94 @@ pub const WAVE0_DEMOS: &[(&str, &str, &str)] = &[
     ("config-provider", "button-config", "Scoped Button Config"),
 ];
 
+/// Static list of Wave 1 interactive demos `(slug, demo_id, title)` for `--list-demos` & `--demo`.
+pub const WAVE1_DEMOS: &[(&str, &str, &str)] = &[
+    // Border (3 official Element Plus 2.14.10 examples)
+    ("border", "border", "Border styles"),
+    ("border", "radius", "Border radius"),
+    ("border", "shadow", "Shadow"),
+    // Color (design token showcase)
+    ("color", "main", "Main Color"),
+    ("color", "secondary", "Secondary Color"),
+    ("color", "neutral", "Neutral Color"),
+    // Typography (3 official + 3 extended token demos)
+    ("typography", "font", "Font family"),
+    ("typography", "convention", "Font convention"),
+    ("typography", "weights", "Font weights"),
+    ("typography", "line-height", "Line height"),
+    ("typography", "tabular", "Tabular numerals"),
+    ("typography", "prose", "Selectable prose"),
+    // Container (8 official Element Plus 2.14.10 examples)
+    ("container", "layout-hm", "Header + Main"),
+    ("container", "layout-hmf", "Header + Main + Footer"),
+    ("container", "layout-am", "Aside + Main"),
+    ("container", "layout-ham", "Header + Aside + Main"),
+    ("container", "layout-hamf", "Header + Aside + Main + Footer"),
+    ("container", "layout-ahm", "Aside + Header + Main"),
+    ("container", "layout-ahmf", "Aside + Header + Main + Footer"),
+    ("container", "example", "Example app shell"),
+    // Layout (6 official Element Plus 2.14.10 examples)
+    ("layout", "basic-layout", "Basic layout"),
+    ("layout", "column-spacing", "Column spacing"),
+    ("layout", "hybrid-layout", "Hybrid layout"),
+    ("layout", "column-offset", "Column offset"),
+    ("layout", "alignment", "Alignment"),
+    ("layout", "responsive-layout", "Responsive layout"),
+    // Link (4 official Element Plus 2.14.10 examples)
+    ("link", "basic", "Basic usage"),
+    ("link", "disabled", "Disabled"),
+    ("link", "underline", "Underline"),
+    ("link", "with-icon", "With icon"),
+    // Text (5 official + 1 extended demo)
+    ("text", "basic", "Basic usage"),
+    ("text", "sizes", "Sizes"),
+    ("text", "truncated", "Truncated"),
+    ("text", "line-clamp", "Line clamp"),
+    ("text", "override", "Override tag"),
+    ("text", "mixed", "Mixed content"),
+    // Scrollbar (6 official + 1 extended demo)
+    ("scrollbar", "basic-usage", "Basic usage"),
+    ("scrollbar", "max-height", "Max height"),
+    ("scrollbar", "horizontal-scroll", "Horizontal scroll"),
+    ("scrollbar", "always", "Always show"),
+    ("scrollbar", "manual-scroll", "Manual scroll"),
+    ("scrollbar", "infinite-scroll", "Infinite scroll"),
+    ("scrollbar", "scroll-mask", "Scroll mask"),
+    // Space (10 official Element Plus 2.14.10 examples)
+    ("space", "basic", "Basic usage"),
+    ("space", "vertical-layout", "Vertical layout"),
+    ("space", "control-size", "Control the size"),
+    ("space", "customized-size", "Customized size"),
+    ("space", "auto-wrapping", "Auto wrapping"),
+    ("space", "literal-type-spacer", "Literal type spacer"),
+    ("space", "vnode-type-spacer", "VNode type spacer"),
+    ("space", "alignment", "Alignment"),
+    ("space", "fill", "Fill the container"),
+    ("space", "fill-ratio", "Fill ratio"),
+    // Splitter (6 official + 1 extended demo)
+    ("splitter", "basic", "Basic usage"),
+    ("splitter", "vertical", "Vertical layout"),
+    ("splitter", "collapsible", "Collapsible"),
+    ("splitter", "disable-drag", "Disable drag"),
+    ("splitter", "size", "Initial size"),
+    ("splitter", "nested", "Nested splitters"),
+    ("splitter", "lazy", "Lazy resize"),
+    // Divider (4 official Element Plus 2.14.10 examples)
+    ("divider", "basic-usage", "Basic usage"),
+    ("divider", "custom-content", "Custom content"),
+    ("divider", "line-dashed", "Dashed line"),
+    ("divider", "vertical-divider", "Vertical divider"),
+    // Watermark (3 official demos implemented; image.vue missing in v1)
+    ("watermark", "basic", "Basic usage"),
+    ("watermark", "multi-line", "Multi-line watermark"),
+    ("watermark", "custom", "Custom configuration"),
+];
+
 /// Returns all `(slug, id, title)` demo descriptors.
 pub fn collect_all_demos() -> Vec<(String, String, String)> {
     WAVE0_DEMOS
         .iter()
+        .chain(WAVE1_DEMOS.iter())
         .map(|&(slug, id, title)| (slug.to_owned(), id.to_owned(), title.to_owned()))
         .collect()
 }
@@ -50,11 +146,12 @@ pub fn find_demo_slug(target_id: &str) -> Option<String> {
     }
     WAVE0_DEMOS
         .iter()
+        .chain(WAVE1_DEMOS.iter())
         .find(|&&(_, id, _)| id.eq_ignore_ascii_case(target_id))
         .map(|&(slug, _, _)| slug.to_owned())
 }
 
-/// Dispatches the active route to its interactive Wave 0 page or scheduled roadmap status card.
+/// Dispatches the active route to its interactive Wave 0/1 page or scheduled roadmap status card.
 pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
     let route = find_route(&s.active_route).unwrap_or(&crate::routes::ALL_ROUTES[0]);
     if let Some(target_id) = s.isolate_demo.as_deref() {
@@ -63,6 +160,18 @@ pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
     match route.slug {
         "overview" => overview::render(s, cx),
         "button" => button::render(route, s, cx),
+        "border" => border::render(route, s, cx),
+        "color" => color::render(route, s, cx),
+        "typography" => typography::render(route, s, cx),
+        "container" => container::render(route, s, cx),
+        "layout" => layout::render(route, s, cx),
+        "link" => link::render(route, s, cx),
+        "text" => text::render(route, s, cx),
+        "scrollbar" => scrollbar::render(route, s, cx),
+        "space" => space::render(route, s, cx),
+        "splitter" => splitter::render(route, s, cx),
+        "divider" => divider::render(route, s, cx),
+        "watermark" => watermark::render(route, s, cx),
         "icon" => icon::render(route, s, cx),
         "config-provider" => config_provider::render(route, s, cx),
         _ => render_planned_page(route, cx),
@@ -73,6 +182,18 @@ fn render_isolated_demo(route: &RouteMeta, demo_id: &str, s: &GalleryState, cx: 
     let theme = cx.theme();
     let content = match route.slug {
         "button" => button::render_demo(demo_id, s, cx),
+        "border" => border::render_demo(demo_id, s, cx),
+        "color" => color::render_demo(demo_id, s, cx),
+        "typography" => typography::render_demo(demo_id, s, cx),
+        "container" => container::render_demo(demo_id, s, cx),
+        "layout" => layout::render_demo(demo_id, s, cx),
+        "link" => link::render_demo(demo_id, s, cx),
+        "text" => text::render_demo(demo_id, s, cx),
+        "scrollbar" => scrollbar::render_demo(demo_id, s, cx),
+        "space" => space::render_demo(demo_id, s, cx),
+        "splitter" => splitter::render_demo(demo_id, s, cx),
+        "divider" => divider::render_demo(demo_id, s, cx),
+        "watermark" => watermark::render_demo(demo_id, s, cx),
         "icon" => icon::render_demo(demo_id, s, cx),
         "config-provider" => config_provider::render_demo(demo_id, s, cx),
         _ => None,
@@ -111,17 +232,17 @@ pub fn doc_header(route: &RouteMeta, subtitle: &str, cx: &UiCtx) -> El {
         ))
         .child(pill_badge(
             route.wave.label(),
-            if route.wave.is_available() {
+            if route.is_live() {
                 theme.success.light_9
             } else {
                 theme.info.light_9
             },
-            if route.wave.is_available() {
+            if route.is_live() {
                 theme.success.base
             } else {
                 theme.info.base
             },
-            Some(if route.wave.is_available() {
+            Some(if route.is_live() {
                 theme.success.light_5
             } else {
                 theme.info.light_5
@@ -151,7 +272,7 @@ pub fn doc_header(route: &RouteMeta, subtitle: &str, cx: &UiCtx) -> El {
                 .center_y()
                 .gap(8.0)
                 .child(
-                    text(title)
+                    rune_text(title)
                         .font(theme.heading(2))
                         .color(theme.text_color_primary)
                         .selectable(true)
@@ -160,7 +281,7 @@ pub fn doc_header(route: &RouteMeta, subtitle: &str, cx: &UiCtx) -> El {
                 .child(badges),
         )
         .child(
-            text(subtitle.to_owned())
+            rune_text(subtitle.to_owned())
                 .w_full()
                 .min_w(0.0)
                 .font(theme.font_base())
@@ -188,7 +309,7 @@ pub fn pill_badge(
         .radius(theme.border_radius_base)
         .fill(bg)
         .child(
-            text(label.to_owned())
+            rune_text(label.to_owned())
                 .font(theme.font_extra_small())
                 .color(fg),
         );
@@ -214,14 +335,14 @@ pub fn demo_card(key: &str, title: &str, description: &str, body: El, cx: &UiCtx
                 .gap(4.0)
                 .selection_group(true)
                 .child(
-                    text(title.to_owned())
+                    rune_text(title.to_owned())
                         .font(theme.heading(4))
                         .color(theme.text_color_primary)
                         .selectable(true)
                         .selection_color(sel_tint),
                 )
                 .child(
-                    text(description.to_owned())
+                    rune_text(description.to_owned())
                         .w_full()
                         .min_w(0.0)
                         .font(theme.font_sm())
@@ -276,28 +397,28 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
         .border_sides([0.0, 0.0, 1.0, 0.0], theme.border_color_lighter)
         .child(
             el().w(120.0).shrink_by(0.0).child(
-                text(headers[0])
+                rune_text(headers[0])
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
             ),
         )
         .child(
             el().grow(1.0).min_w(160.0).child(
-                text(headers[1])
+                rune_text(headers[1])
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
             ),
         )
         .child(
             el().w(140.0).shrink_by(0.0).child(
-                text(headers[2])
+                rune_text(headers[2])
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
             ),
         )
         .child(
             el().w(84.0).shrink_by(0.0).child(
-                text(headers[3])
+                rune_text(headers[3])
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
             ),
@@ -315,7 +436,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
             .border_sides([0.0, 0.0, 1.0, 0.0], theme.border_color_lighter)
             .child(
                 el().w(120.0).shrink_by(0.0).child(
-                    text(r.name)
+                    rune_text(r.name)
                         .font(code_style)
                         .color(theme.text_color_primary)
                         .selectable(true)
@@ -324,7 +445,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
             )
             .child(
                 el().grow(1.0).min_w(160.0).child(
-                    text(r.desc)
+                    rune_text(r.desc)
                         .w_full()
                         .min_w(0.0)
                         .font(cell_style)
@@ -336,7 +457,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
             )
             .child(
                 el().w(140.0).shrink_by(0.0).child(
-                    text(r.ty)
+                    rune_text(r.ty)
                         .w_full()
                         .min_w(0.0)
                         .font(code_style)
@@ -348,7 +469,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
             )
             .child(
                 el().w(84.0).shrink_by(0.0).child(
-                    text(r.default)
+                    rune_text(r.default)
                         .font(code_style)
                         .color(theme.text_color_secondary)
                         .selectable(true)
@@ -363,7 +484,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
         .gap(10.0)
         .selection_group(true)
         .child(
-            text(title.to_owned())
+            rune_text(title.to_owned())
                 .font(theme.heading(3))
                 .color(theme.text_color_primary)
                 .selectable(true)
@@ -431,7 +552,7 @@ pub fn render_planned_page(route: &RouteMeta, cx: &UiCtx) -> El {
                                 .build(cx),
                         )
                         .child(
-                            text(loc.planned_title)
+                            rune_text(loc.planned_title)
                                 .font(theme.heading(4))
                                 .color(theme.text_color_primary)
                                 .selectable(true)
@@ -439,7 +560,7 @@ pub fn render_planned_page(route: &RouteMeta, cx: &UiCtx) -> El {
                         ),
                 )
                 .child(
-                    text(loc.planned_hint)
+                    rune_text(loc.planned_hint)
                         .w_full()
                         .min_w(0.0)
                         .font(theme.font_base())
@@ -454,7 +575,7 @@ pub fn render_planned_page(route: &RouteMeta, cx: &UiCtx) -> El {
                         .gap(10.0)
                         .center_y()
                         .child(pill_badge(
-                            &format!("{} · {}", route.wave.label(), route.wave.status_text(is_zh)),
+                            &format!("{} · {}", route.wave.label(), route.live_status_text(is_zh)),
                             theme.info.light_9,
                             theme.info.base,
                             Some(theme.info.light_5),

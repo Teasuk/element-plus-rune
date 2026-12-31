@@ -7,7 +7,7 @@ use element_plus_rune::prelude::*;
 use element_plus_rune::theme::DensityProfile;
 use rune::{Anim, Cursor, El, ScrollSpec, col, el, row, text};
 
-use crate::routes::{COMPONENT_CATEGORIES, Wave, count_in_category, routes_in_category};
+use crate::routes::{COMPONENT_CATEGORIES, count_in_category, routes_in_category};
 use crate::state::{GalleryChromeTokens, GalleryShellLocale, GalleryState, PrimaryPreset};
 
 pub const HEADER_HEIGHT: f32 = 56.0;
@@ -343,9 +343,8 @@ fn render_nav_list(s: &GalleryState, cx: &UiCtx) -> El {
 
     // Overview link
     list = list.child(nav_item(
-        "overview",
+        &crate::routes::ALL_ROUTES[0],
         if is_zh { "总览 Overview" } else { "Overview" },
-        Wave::Wave0,
         s.active_route == "overview",
         cx,
     ));
@@ -379,9 +378,8 @@ fn render_nav_list(s: &GalleryState, cx: &UiCtx) -> El {
                 route.en.to_owned()
             };
             list = list.child(nav_item(
-                route.slug,
+                route,
                 &label,
-                route.wave,
                 s.active_route == route.slug,
                 cx,
             ));
@@ -391,9 +389,11 @@ fn render_nav_list(s: &GalleryState, cx: &UiCtx) -> El {
     list
 }
 
-fn nav_item(slug: &'static str, label: &str, wave: Wave, active: bool, cx: &UiCtx) -> El {
+fn nav_item(route: &crate::routes::RouteMeta, label: &str, active: bool, cx: &UiCtx) -> El {
     let theme = cx.theme();
-    let is_live = wave == Wave::Wave0;
+    let slug = route.slug;
+    let wave = route.wave;
+    let is_live = route.is_live();
     let bg = if active {
         theme.primary.light_9
     } else {

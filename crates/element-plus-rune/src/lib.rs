@@ -89,7 +89,6 @@ pub use motion::{SLIDE_DURATION, SLIDE_EASING, slide_anim};
 #[allow(unused_imports)] // Empty until Waves 1–5
 pub use navigation::*;
 #[cfg(feature = "others")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use others::*;
 pub use overlay::{OverlayCollector, OverlayLayer, OverlaySink, OverlaySlice, OverlayTier};
 pub use primitives::*;
