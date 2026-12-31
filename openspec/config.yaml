@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  Project: Element Plus Rune (`element-plus-rune`), a 100% Safe Rust native GPU port of Element Plus 2.14.10 on Rune.
+  Crate DAG (Scope A): `ep-tokens -> ep-primitives -> ep-widgets -> element-plus-rune` + `examples/ep-gallery` (reserving future optional `ep-desktop` and `ep-pro-kit` slots without stub crates).
+  Pinned runtime: `anomalyco/rune` rev `1bdd76cff6eb87317b854ca6e9db1b7e2a9671db`, Rust 2024 edition.
+  Hard lints & invariants: `#![forbid(unsafe_code)]`, `unused_must_use = "deny"`, 0 warnings, zero production `thread_local!` caches, single `pub fn build(self, cx: &UiCtx) -> El`, 0-FPS idle.
+  Ground-truth local references (gitignored): `.ref/element-plus` (tag `2.14.10`, commit `e81168f14443995ef5650c3163d7ccc4c7d686e3`, 81 example dirs / 605 `.vue` demos) and `.ref/element-plus-icons` (tag `v2.3.2`, commit `70f4518da60a339e142ce91440581a7868c48c41`, 293 `.svg` files).
+  Scope A prioritizes full official Element Plus standard components + interactive `ep-gallery` + dual-track `tools/parity`; native desktop-only heavy pillars (Blockly, FlowCanvas, Charts, Signal/DSP, SCADA, DevTools IDE, AI Workbench, Pro Kit) are out of scope for Scope A.
+  Never name a Rust struct `El` (conflicts with `rune::El`); use `ElSeedToken`, `ElTheme`, `ElLocale`, `ElIcon`, `ElApp`, `ElThemeExt`.
+  Shell: Windows PowerShell 5.1 (chain with `;` and check `$LASTEXITCODE`; never use `&&`/`||`; write BOM-free UTF-8 JSON for `--script`).
+
+rules:
+  proposal:
+    - Explicitly state what is out of scope (Scope A vs deferred `ep-desktop`/`ep-pro-kit`).
+    - Cite verified local `.ref/` versions and counts rather than estimates.
+  specs:
+    - Use RFC-2119 keywords (`MUST`, `SHALL`, `SHOULD`) and concrete `WHEN`/`THEN` scenarios.
+    - Keep delta specs aligned with `openspec validate` (`## ADDED Requirements`, `### Requirement:`, `#### Scenario:`).
+  tasks:
+    - Group tasks into verifiable build/test waves with concrete verification commands.
+    - Keep each wave independently compilable and testable under `--profile test-quick`.
+
+operations:
+  apply:
+    guidance:
+      - Audit `crates/ep-primitives/src/primitives/` before creating any widget shell, clear button, popup card, menu row, or dismissal handler.
+      - Verify interactive controls with headless `RuneTestHarness` tests and visual/motion changes with DX12 `--snap`/`--strip` captures.
+      - Keep compiler warnings at 0 across all Cargo feature subsets.
+  archive:
+    guidance:
+      - Summarize delivered waves, verified test/parity counts, and deferred items before archiving.
