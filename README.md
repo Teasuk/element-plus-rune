@@ -62,26 +62,35 @@ Experience the exact same 100% Safe Rust GPU codebase running in your browser vi
 
 ## ⚖️ Element Plus Rune vs Official Element Plus `2.14.10` (Vue 3)
 
-Measured on the same Windows 11 workstation (`AMD Ryzen 9 9950X3D`, `AMD Radeon RX 9070 XT`, `rustc 1.100.0`). Full methodology, Playwright baseline, and honest root-cause notes live in **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**.
+Measured on the same Windows 11 workstation (`AMD Ryzen 9 9950X3D`, `AMD Radeon RX 9070 XT`, `rustc 1.100.0`, `1280×820`). Every row compares **one identical metric on the exact same dataset** — full methodology, Playwright baseline, and `v0.1.0 → v0.1.1` internal optimization history live in **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**.
+
+### A. Architecture, Full OS Process-Tree Memory & Footprint (`MiB` vs `MiB`)
 
 | Dimension | Official Element Plus `2.14.10` (`vue@3.5.13`) | Element Plus Rune `v0.1.1` (Rust + Rune) |
 | --- | --- | --- |
-| **Rendering Stack** | Browser DOM + CSS + V8 GC (or Electron / WebView for desktop) | Native GPU (`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM), zero DOM, zero Electron, zero GC pauses |
+| **Rendering Stack** | Browser DOM + CSS + V8 GC (or Electron / WebView) | Native GPU (`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM), zero DOM, zero Electron |
 | **Memory Safety** | JS / TS runtime | 100% Safe Rust (`#![forbid(unsafe_code)]`, `unused_must_use = "deny"`) |
-| **Full OS Process Memory** | Chromium 4-process tree: **`227.43–308.06 MiB` WS / `98.81–171.53 MiB` Private** (just 1 official demo page) | **1 native process**: **`29.18 MiB` WS / `10.53 MiB` Private** (`overview`, **`7.8×–10.6×` lower WS**); **`88.42 MiB` WS / `53.28 MiB` Private** even after 249 route mounts + 20 toggles |
-| **Idle CPU / GPU Activity** | Browser compositor, CSS timers, GC sweeps | **Strict `0 FPS` idle** across all 75 static routes (`Non-idle static pages: []`) |
-| **Full 83-Route Switch** | Depends on async Vue chunk load + DOM/CSS recalc (~`570–610 ms` net Chromium load per demo page) | **4.739 ms P50 / 15.722 ms P95** cold, **4.075 ms P50 / 13.692 ms P95** hot |
-| **`TreeV2` Virtual Scroll** | `tree-v2/basic`: `308.06 MiB` Chromium WS (`29.23 MiB` JS heap), `181` CDP nodes | **`11,100` nodes**: **`1.394 ms`** mount, **`80` live elements**, **`0.823 ms P50 / 1.106 ms P95`** scroll |
-| **`SelectV2` Virtual Scroll** | `select-v2/basic-usage`: `237.66 MiB` Chromium WS, `187` CDP nodes | **`10,000` options (open)**: **`1.534 ms`** mount, **`55` live elements**, **`0.698 ms P50 / 0.935 ms P95`** scroll |
-| **`TableV2` Virtualization** | `table-v2/basic` (1,000 rows): `252.36 MiB` Chromium WS, `1,117` CDP nodes, `33.4 ms` double-rAF scroll | **`100,000 × 6` rows**: **`1.774 ms`** mount, **`184` live elements**, **`1.242 ms P50 / 1.527 ms P95`** scroll (`9.2%` of 16.6 ms budget) |
-| **Desktop Footprint** | Requires Electron / WebView (~`100–200+ MiB`) on top of `1.02 MiB` min JS + `0.35 MiB` CSS | Single slimmed `--release` binary `ep-gallery.exe`: **`56.43 MiB`** (`opt-level="s"`, `lto="thin"`, `strip="symbols"`, all 83 routes + fonts + shaders + 293 icons) |
-| **Density &amp; Desktop Host** | Standard `40 / 32 / 24 px` web sizes; needs Electron/Tauri IPC for OS dialogs | Adds `DensityProfile` (`Standard 32` / `Compact 28` / `DesktopCompact 26` / `IdeDense 24 px`) + pure-Rust `DesktopHost` |
+| **OS Process Count** | `4` Chromium processes | **`1` native process** |
+| **Baseline OS Memory (Working Set)** | `221.44 MiB` (`ElButton` group) | Live DX12: **`107.68–110.86 MiB`** (**`2.0×–2.1×` lower**) · Headless: **`29.21 MiB`** (**`7.6×` lower**) |
+| **Baseline OS Memory (Private Bytes)** | `95.11 MiB` *(JS heap only: `3.90 MiB`)* | Live DX12: `92.38–100.37 MiB` · Headless: **`10.42 MiB`** (**`9.1×` lower**) |
+| **`TableV2` 100k-Row OS Memory (WS / Priv)** | `307.08 MiB` WS / `165.84 MiB` Priv | Live DX12 doc: **`129.38 / 112.07 MiB`** (**`2.4×` lower WS**) · Headless: **`60.55 / 42.20 MiB`** (**`5.1×` lower WS**) |
+| **Idle Frame Rate** | Browser compositor, CSS timers, GC sweeps | **Strict `0 FPS` idle** across all 75 static routes (`Non-idle static pages: []`) |
+| **Desktop Footprint** | Browser / Electron (~`100–200+ MiB`) + `1.37 MiB` JS/CSS | **`56.43 MiB`** single slimmed `--release` binary (`opt-level="s"`, `lto="thin"`, `strip="symbols"`) |
+| **Density &amp; Desktop Host** | `40 / 32 / 24 px` web sizes + Electron/Tauri IPC | Adds `DensityProfile` (`32 / 28 / 26 / 24 px`) + pure-Rust `DesktopHost` |
 
-> Zero-copy `Rc` data sources (`TableV2Data<T>`, `SelectV2::options_shared`, `TreeV2::new(..., Rc<Vec<_>>)`) with `Weak`-guarded caches eliminated per-frame cloning across all three virtualized `V2` components — cutting `TableV2` 100k-row scroll from `38.8 ms` to **`1.24 ms`** (**31.3× faster**).
+### B. Same-Dataset Response Speed & Live Nodes (`ms` vs `ms`, `nodes` vs `nodes`)
+
+| Workload (Identical Dataset) | Official Element Plus `2.14.10` (`Mount` / `60f Scroll P50·P95·Max` / `DOM·CDP`) | Element Plus Rune `v0.1.1` (`Mount` / `60f Scroll P50·P95·Max` / `Elements`) | Comparison |
+| --- | --- | --- | --- |
+| **`TableV2`** (`100,000 × 6` rows) | `19.90 ms` / `1.40 · 2.90 · 4.90 ms` / `178 DOM (957 CDP)` | **`1.71 ms`** / **`1.15 · 1.48 · 1.51 ms`** / **`184`** | **Mount `11.7×` faster · Scroll P95 `2.0×` / Max `3.3×` lower** |
+| **`SelectV2`** (`10,000` options open) | `36.50 ms` / `0.60 · 1.00 · 1.80 ms` / `53 DOM (2,723 CDP)` | **`1.25 ms`** / **`0.66 · 0.77 · 1.01 ms`** / **`55`** | **Mount `29.2×` faster · P50 parity, P95 `1.3×` / Max `1.8×` lower** |
+| **`TreeV2`** (`11,100` nodes, ~2,200 expanded) | `19.60 ms` / `0.90 · 2.00 · 3.30 ms` / `107 DOM (5,440 CDP)` | **`1.27 ms`** / **`0.69 · 0.87 · 1.22 ms`** / **`80`** | **Mount `15.4×` faster · Scroll P95 `2.3×` / Max `2.7×` lower** |
+
+> Both sides measure mount/reconciliation + forced layout without a 60 Hz VSync floor, with verified row advancement (`Item #000000 → #000250`, `Option #00000 → #00315`, `Root 0 → Branch 3-3`). Official Element Plus ran production ESM bundles; Rune ran `--profile test-quick` (`debug_assertions = true`).
 
 **When to choose which:**
 - **Element Plus Rune** shines for native desktop apps, engineering tools, high-density consoles, Rust teams avoiding Electron/WebView overhead, and single-binary deployment with strict `0 FPS` idle.
-- **Official Element Plus `2.14.10` (Vue 3)** remains ideal for SEO-driven public websites, ultra-tiny initial browser downloads on slow mobile connections, and teams invested in the npm/Vue ecosystem.
+- **Official Element Plus `2.14.10` (Vue 3)** remains ideal for SEO-driven public websites, tiny initial browser downloads on slow mobile connections, and teams invested in the npm/Vue ecosystem.
 
 ---
 
@@ -119,10 +128,10 @@ Measured headlessly in `--profile test-quick` (`[optimized]`, `examples/ep-galle
 | Workload | P50 (ms) | P95 (ms) | Notes |
 | --- | ---: | ---: | --- |
 | **All 83 Routes — Cold Mount / Hot Revisit** | **4.739 / 4.075** | **15.722 / 13.692** | Full multi-demo doc pages (`test-quick`) |
-| **`TableV2` 100,000 × 6 rows scroll (60f)** | **1.242** | **1.527** | **184** live elements (`O(visible)`), zero-copy `Rc` |
-| **`TreeV2` 11,100 nodes (2,200+ expanded) scroll (60f)** | **0.823** | **1.106** | **80** live elements (`O(visible)`), `Weak` cache |
-| **`SelectV2` 10,000 options (open) scroll (60f)** | **0.698** | **0.935** | **55** live elements (`O(visible)`), `Weak` cache |
-| **Memory &amp; GC (isolated process, `83×3` + 20 toggles)** | — | — | Start **`29.18 MiB` WS / `10.53 MiB` Private**; `Non-idle static pages: []`; Store `0`, TextPool `0` |
+| **`TableV2` 100,000 × 6 rows scroll (60f)** | **1.145** | **1.484** | **184** live elements, `60.55 / 42.20 MiB` isolated |
+| **`TreeV2` 11,100 nodes (2,200+ expanded) scroll (60f)** | **0.690** | **0.868** | **80** live elements, `27.82 / 8.70 MiB` isolated |
+| **`SelectV2` 10,000 options (open) scroll (60f)** | **0.663** | **0.773** | **55** live elements, `31.40 / 12.28 MiB` isolated |
+| **Memory &amp; GC (isolated process, `83×3` + 20 toggles)** | — | — | Headless start **`29.21 MiB` WS / `10.42 MiB` Priv** · Live DX12 **`107.68–129.38 MiB` WS**; Store `0`, TextPool `0`, `0 FPS` idle |
 
 ---
 

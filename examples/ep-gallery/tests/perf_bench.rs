@@ -271,9 +271,11 @@ fn bench_02_table_v2_100k_rows_scroll() {
         samples.push(ms(t0.elapsed()));
     }
 
+    let (ws, priv_mb) = sample_process_memory_mib();
     println!("\n=== BENCH 02: TableV2 100,000 ROWS x 6 COLS ===");
     println!("First mount: {mount_ms:7.3} ms | Live Rune elements: {rendered_els} (O(visible))");
     print_stats("TableV2 100k scroll (60f)", compute_stats(&samples));
+    println!("Process memory (isolated): WS={ws:.2} MiB | Private={priv_mb:.2} MiB");
     assert!(rendered_els < 500, "expected O(visible) elements, got {rendered_els}");
 }
 
@@ -315,9 +317,11 @@ fn bench_03_select_v2_10k_options_scroll() {
         samples.push(ms(t0.elapsed()));
     }
 
+    let (ws, priv_mb) = sample_process_memory_mib();
     println!("\n=== BENCH 03: SelectV2 10,000 OPTIONS (OPEN) ===");
     println!("Open mount: {mount_ms:7.3} ms | Live Rune elements: {rendered_els} (O(visible))");
     print_stats("SelectV2 10k scroll (60f)", compute_stats(&samples));
+    println!("Process memory (isolated): WS={ws:.2} MiB | Private={priv_mb:.2} MiB");
     assert!(rendered_els < 400, "expected O(visible) elements, got {rendered_els}");
 }
 
@@ -375,9 +379,11 @@ fn bench_04_tree_v2_10k_nodes_scroll() {
         samples.push(ms(t0.elapsed()));
     }
 
+    let (ws, priv_mb) = sample_process_memory_mib();
     println!("\n=== BENCH 04: TreeV2 11,100 NODES (2,200+ EXPANDED) ===");
     println!("First mount: {mount_ms:7.3} ms | Live Rune elements: {rendered_els} (O(visible))");
     print_stats("TreeV2 11.1k scroll (60f)", compute_stats(&samples));
+    println!("Process memory (isolated): WS={ws:.2} MiB | Private={priv_mb:.2} MiB");
     assert!(rendered_els < 400, "expected O(visible) elements, got {rendered_els}");
 }
 

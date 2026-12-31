@@ -62,22 +62,31 @@
 
 ## ⚖️ 对比官方 Element Plus `2.14.10`（Vue 3）
 
-以下数据均在同一台 Windows 11 机器实测（`AMD Ryzen 9 9950X3D`、`AMD Radeon RX 9070 XT`、`rustc 1.100.0`）。完整测试方法、Playwright 基线与根因分析详见 **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**。
+以下数据均在同一台 Windows 11 机器实测（`AMD Ryzen 9 9950X3D`、`AMD Radeon RX 9070 XT`、`rustc 1.100.0`、`1280×820`）。每行严格对齐**同一指标、同一数据集** —— 完整测试方法、Playwright 基线与 `v0.1.0 → v0.1.1` 内部优化记录详见 **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**。
+
+### A. 架构、完整 OS 进程树内存与分发体积（`MiB` 对 `MiB`）
 
 | 对比维度 | 官方 Element Plus `2.14.10`（`vue@3.5.13`） | Element Plus Rune `v0.1.1`（Rust + Rune） |
 | --- | --- | --- |
-| **渲染架构** | 浏览器 DOM + CSS + V8 GC（桌面端通常依赖 Electron / WebView） | 原生 GPU（`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM），零 DOM、零 Electron、零 GC 停顿 |
+| **渲染架构** | 浏览器 DOM + CSS + V8 GC（桌面端依赖 Electron / WebView） | 原生 GPU（`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM），零 DOM、零 Electron |
 | **内存安全** | JS / TS 运行时 | 100% Safe Rust（`#![forbid(unsafe_code)]`、`unused_must_use = "deny"`） |
-| **完整 OS 进程树内存** | Chromium 4 进程树：**`227.43–308.06 MiB` WS / `98.81–171.53 MiB` Private**（仅单个官方示例页） | **单原生进程**：**`29.18 MiB` WS / `10.53 MiB` Private**（`overview`，**WS 低 `7.8×–10.6×`**）；遍历 249 次路由 + 20 次切换后仍为 **`88.42 MiB` WS / `53.28 MiB` Private** |
-| **静态空闲开销** | 依赖浏览器合成器、CSS 定时器与 GC 回收 | 全部 75 个静态路由严格 **`0 FPS` 休眠**（`Non-idle static pages: []`） |
-| **全量 83 路由切换** | 依赖 Vue 异步分片与 DOM/CSS 重排（本地 Chromium 净加载 ~`570–610 ms`/页） | 冷挂载 **4.739 ms P50 / 15.722 ms P95**，热切换 **4.075 ms P50 / 13.692 ms P95** |
-| **`TreeV2` 虚拟滚动** | `tree-v2/basic`：Chromium 总 WS `308.06 MiB`（JS 堆 `29.23 MiB`），`181` CDP 节点 | **`11,100` 节点**：挂载 **`1.394 ms`**，仅 **`80` 个活跃元素**，滚动 **`0.823 ms P50 / 1.106 ms P95`** |
-| **`SelectV2` 虚拟滚动** | `select-v2/basic-usage`：Chromium 总 WS `237.66 MiB`，`187` CDP 节点 | **`10,000` 选项（展开态）**：挂载 **`1.534 ms`**，仅 **`55` 个活跃元素**，滚动 **`0.698 ms P50 / 0.935 ms P95`** |
-| **`TableV2` 虚拟化** | `table-v2/basic`（1,000 行）：Chromium 总 WS `252.36 MiB`，`1,117` CDP 节点，双 rAF 滚动 `33.4 ms` | **`100,000 × 6` 行**：挂载 **`1.774 ms`**，仅 **`184` 个活跃元素**，滚动 **`1.242 ms P50 / 1.527 ms P95`**（占 16.6ms 预算 `9.2%`） |
-| **桌面分发体积** | `index.full.min.js` `1.02 MiB` + `index.css` `0.35 MiB`，但桌面端需捆绑 Electron / WebView（~`100–200+ MiB`） | 单个瘦身 `--release` 可执行文件 `ep-gallery.exe`：**`56.43 MiB`**（`opt-level="s"`、`lto="thin"`、`strip="symbols"`，内置 83 路由 + 字体 + 着色器 + 293 图标） |
-| **密度与宿主能力** | 标准 `40 / 32 / 24 px` Web 尺寸；桌面系统能力需 Electron/Tauri IPC | 新增 `DensityProfile`（`Standard 32` / `Compact 28` / `DesktopCompact 26` / `IdeDense 24 px`）+ 纯 Rust `DesktopHost` |
+| **OS 进程数** | `4` 个 Chromium 进程 | **`1` 个原生进程** |
+| **基线 OS 内存（Working Set）** | `221.44 MiB`（`ElButton` 组） | 实机 DX12：**`107.68–110.86 MiB`**（**低 `2.0×–2.1×`**）· 无头：**`29.21 MiB`**（**低 `7.6×`**） |
+| **基线 OS 内存（Private Bytes）** | `95.11 MiB`（*仅 JS 堆：`3.90 MiB`*） | 实机 DX12：`92.38–100.37 MiB` · 无头：**`10.42 MiB`**（**低 `9.1×`**） |
+| **`TableV2` 10 万行 OS 内存（WS / Priv）** | `307.08 MiB` WS / `165.84 MiB` Priv | 实机 DX12 文档页：**`129.38 / 112.07 MiB`**（**WS 低 `2.4×`**）· 无头：**`60.55 / 42.20 MiB`**（**WS 低 `5.1×`**） |
+| **静态空闲帧率** | 浏览器合成器、CSS 定时器与 GC 回收 | 全部 75 个静态路由严格 **`0 FPS` 静止**（`Non-idle static pages: []`） |
+| **桌面分发体积** | 浏览器 / Electron（~`100–200+ MiB`）+ `1.37 MiB` JS/CSS | **`56.43 MiB`** 单个瘦身 `--release` 二进制（`opt-level="s"`、`lto="thin"`、`strip="symbols"`） |
+| **密度与宿主能力** | `40 / 32 / 24 px` 标准尺寸 + Electron/Tauri IPC | 新增 `DensityProfile`（`32 / 28 / 26 / 24 px`）+ 纯 Rust `DesktopHost` |
 
-> 通过零拷贝 `Rc` 数据源（`TableV2Data<T>`、`SelectV2::options_shared`、`TreeV2::new(..., Rc<Vec<_>>)`）与 `Weak` 守护缓存，三大虚拟化 `V2` 组件彻底消除了每帧全量拷贝 —— `TableV2` 10 万行滚动耗时从 `38.8 ms` 骤降至 **`1.24 ms`**（**快 31.3 倍**）。
+### B. 同数据集响应速度与活跃节点对比（`ms` 对 `ms`，`节点` 对 `节点`）
+
+| 基准负载（完全相同的数据集） | 官方 Element Plus `2.14.10`（挂载 / 60f 滚动 `P50·P95·Max` / 节点） | Element Plus Rune `v0.1.1`（挂载 / 60f 滚动 `P50·P95·Max` / 元素） | 对比结论 |
+| --- | --- | --- | --- |
+| **`TableV2`**（`100,000 × 6` 行） | `19.90 ms` / `1.40 · 2.90 · 4.90 ms` / `178 DOM (957 CDP)` | **`1.71 ms`** / **`1.15 · 1.48 · 1.51 ms`** / **`184`** | **挂载快 `11.7×` · 滚动 P95 低 `2.0×` / Max 低 `3.3×`** |
+| **`SelectV2`**（`10,000` 选项展开态） | `36.50 ms` / `0.60 · 1.00 · 1.80 ms` / `53 DOM (2,723 CDP)` | **`1.25 ms`** / **`0.66 · 0.77 · 1.01 ms`** / **`55`** | **挂载快 `29.2×` · P50 持平，P95 低 `1.3×` / Max 低 `1.8×`** |
+| **`TreeV2`**（`11,100` 节点，约 2,200 展开） | `19.60 ms` / `0.90 · 2.00 · 3.30 ms` / `107 DOM (5,440 CDP)` | **`1.27 ms`** / **`0.69 · 0.87 · 1.22 ms`** / **`80`** | **挂载快 `15.4×` · 滚动 P95 低 `2.3×` / Max 低 `2.7×`** |
+
+> 双方均测量框架挂载/更新 + 强制布局（不含 60 Hz VSync 等待），并校验了虚拟滚动后首行文本真实前进（`Item #000000 → #000250`、`Option #00000 → #00315`、`Root 0 → Branch 3-3`）。官方 Element Plus 使用生产 ESM 包，Rune 使用 `--profile test-quick`（开启 `debug_assertions`）。
 
 **客观选型建议：**
 - **选 Element Plus Rune**：原生桌面工具、高密度控制台/IDE、需要零 Electron/WebView 与严格 `0 FPS` 休眠的 Rust 工程、单二进制安全分发场景。
@@ -119,10 +128,10 @@
 | 基准负载 | P50 (ms) | P95 (ms) | 说明 |
 | --- | ---: | ---: | --- |
 | **全部 83 路由 — 冷挂载 / 热切换** | **4.739 / 4.075** | **15.722 / 13.692** | 多示例完整文档页（`test-quick`） |
-| **`TableV2` 100,000 × 6 行滚动（60f）** | **1.242** | **1.527** | 仅 **184** 个活跃元素（`O(visible)`），零拷贝 `Rc` |
-| **`TreeV2` 11,100 节点（2,200+ 展开）滚动（60f）** | **0.823** | **1.106** | 仅 **80** 个活跃元素（`O(visible)`），`Weak` 缓存 |
-| **`SelectV2` 10,000 选项（展开态）滚动（60f）** | **0.698** | **0.935** | 仅 **55** 个活跃元素（`O(visible)`），`Weak` 缓存 |
-| **内存与 GC（独立干净进程，`83×3` + 20 切换）** | — | — | 启动 **`29.18 MiB` WS / `10.53 MiB` Private**；`Non-idle static pages: []`；Store `0`、TextPool `0` |
+| **`TableV2` 100,000 × 6 行滚动（60f）** | **1.145** | **1.484** | 仅 **184** 个活跃元素，隔离内存 `60.55 / 42.20 MiB` |
+| **`TreeV2` 11,100 节点（2,200+ 展开）滚动（60f）** | **0.690** | **0.868** | 仅 **80** 个活跃元素，隔离内存 `27.82 / 8.70 MiB` |
+| **`SelectV2` 10,000 选项（展开态）滚动（60f）** | **0.663** | **0.773** | 仅 **55** 个活跃元素，隔离内存 `31.40 / 12.28 MiB` |
+| **内存与 GC（独立干净进程，`83×3` + 20 切换）** | — | — | 无头启动 **`29.21 MiB` WS / `10.42 MiB` Priv** · 实机 DX12 **`107.68–129.38 MiB` WS**；Store `0`、TextPool `0`、`0 FPS` 静止 |
 
 ---
 
