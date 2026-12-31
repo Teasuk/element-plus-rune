@@ -1,0 +1,364 @@
+name: Release 4-Platform Demo
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0). Defaults to v<Cargo.toml version> when omitted.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset_platform: windows-x86_64
+            archive_ext: zip
+            bin_ext: ".exe"
+          - label: macOS aarch64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            asset_platform: macos-aarch64
+            archive_ext: tar.gz
+            bin_ext: ""
+          - label: Linux x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset_platform: linux-x86_64
+            archive_ext: tar.gz
+            bin_ext: ""
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            if [ "${{ github.ref_type }}" = "tag" ]; then
+              TAG="${{ github.ref_name }}"
+            else
+              VER="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1 | tr -d '\r')"
+              TAG="v${VER}"
+            fi
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "Resolved release tag: ${TAG}"
+
+      - name: Resolve release tag (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            if ("${{ github.ref_type }}" -eq "tag") {
+              $tag = "${{ github.ref_name }}"
+            } else {
+              $ver = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value.Trim()
+              $tag = "v$ver"
+            }
+          }
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Resolved release tag: $tag"
+
+      - name: Install Linux GUI/GPU build dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            pkg-config \
+            libx11-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            libxcb1-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libfontconfig1-dev \
+            libfreetype6-dev \
+            libvulkan-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-demo-${{ matrix.target }}
+
+      - name: Build release demo binary
+        run: cargo build --locked --release --target ${{ matrix.target }} -p ep-gallery
+
+      - name: Package archive (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PKG_NAME="element-plus-rune-demo-${RELEASE_TAG}-${{ matrix.asset_platform }}"
+          STAGE_DIR="stage/${PKG_NAME}"
+          mkdir -p "$STAGE_DIR" dist
+          cp "target/${{ matrix.target }}/release/ep-gallery${{ matrix.bin_ext }}" "$STAGE_DIR/"
+          chmod +x "$STAGE_DIR/ep-gallery"
+          for doc in README.md CHANGELOG.md LICENSE; do
+            if [ -f "$doc" ]; then
+              cp "$doc" "$STAGE_DIR/"
+            fi
+          done
+          tar -czf "dist/${PKG_NAME}.tar.gz" -C stage "${PKG_NAME}"
+          ls -lh "dist/${PKG_NAME}.tar.gz"
+
+      - name: Package archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $pkgName = "element-plus-rune-demo-$env:RELEASE_TAG-${{ matrix.asset_platform }}"
+          $stageDir = "stage\$pkgName"
+          New-Item -ItemType Directory -Force -Path $stageDir, "dist" | Out-Null
+          Copy-Item "target\${{ matrix.target }}\release\ep-gallery${{ matrix.bin_ext }}" "$stageDir\"
+          foreach ($doc in @("README.md", "CHANGELOG.md", "LICENSE")) {
+            if (Test-Path $doc) {
+              Copy-Item $doc "$stageDir\"
+            }
+          }
+          Compress-Archive -Path $stageDir -DestinationPath "dist\$pkgName.zip" -CompressionLevel Optimal
+          Get-Item "dist\$pkgName.zip" | Format-Table Name, Length
+
+      - name: Upload platform archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-${{ matrix.asset_platform }}
+          path: dist/element-plus-rune-demo-*.${{ matrix.archive_ext }}
+          if-no-files-found: error
+          retention-days: 7
+
+  build-web:
+    name: Build (Web wasm32)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            if [ "${{ github.ref_type }}" = "tag" ]; then
+              TAG="${{ github.ref_name }}"
+            else
+              VER="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1 | tr -d '\r')"
+              TAG="v${VER}"
+            fi
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "Resolved release tag: ${TAG}"
+
+      - name: Install Rust toolchain (wasm32-unknown-unknown)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-demo-wasm32
+
+      - name: Install matching wasm-bindgen-cli
+        shell: bash
+        run: |
+          set -euo pipefail
+          WB_VERSION="$(python3 -c 'import tomllib; lock=tomllib.load(open("Cargo.lock","rb")); print(next(p["version"] for p in lock["package"] if p["name"]=="wasm-bindgen"))')"
+          echo "Required wasm-bindgen-cli version: ${WB_VERSION}"
+          mkdir -p "$HOME/.cargo/bin"
+          TAR_URL="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WB_VERSION}/wasm-bindgen-${WB_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          TMP_DIR="$(mktemp -d)"
+          if curl -fsSL "$TAR_URL" -o "$TMP_DIR/wb.tar.gz"; then
+            tar -xzf "$TMP_DIR/wb.tar.gz" -C "$TMP_DIR"
+            cp "$TMP_DIR/wasm-bindgen-${WB_VERSION}-x86_64-unknown-linux-musl/wasm-bindgen" "$HOME/.cargo/bin/wasm-bindgen"
+            chmod +x "$HOME/.cargo/bin/wasm-bindgen"
+          else
+            echo "Prebuilt tarball unavailable; falling back to cargo install"
+            cargo install wasm-bindgen-cli --version "${WB_VERSION}" --locked
+          fi
+          rm -rf "$TMP_DIR"
+          wasm-bindgen --version
+
+      - name: Install binaryen (wasm-opt)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends binaryen || true
+
+      - name: Build release Web gallery
+        shell: bash
+        run: python3 tools/build_web.py --release --opt --locked --out target/web
+
+      - name: Verify staged Web bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in \
+            target/web/index.html \
+            target/web/app.js \
+            target/web/app_bg.wasm \
+            target/web/.nojekyll \
+            target/web/Inter-Regular.ttf; do
+            test -f "$f"
+          done
+          ls -lh target/web
+
+      - name: Package Web WASM archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          PKG_NAME="element-plus-rune-demo-${RELEASE_TAG}-web-wasm"
+          STAGE_DIR="stage/${PKG_NAME}"
+          mkdir -p "$STAGE_DIR" dist
+          cp -a target/web/. "$STAGE_DIR/"
+          for doc in README.md CHANGELOG.md LICENSE; do
+            if [ -f "$doc" ]; then
+              cp "$doc" "$STAGE_DIR/"
+            fi
+          done
+          python3 - "$PKG_NAME" <<'PY'
+          import pathlib, sys, zipfile
+          pkg = sys.argv[1]
+          stage_root = pathlib.Path("stage")
+          pkg_dir = stage_root / pkg
+          out_zip = pathlib.Path("dist") / f"{pkg}.zip"
+          with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+              for p in sorted(pkg_dir.rglob("*")):
+                  if p.is_file():
+                      zf.write(p, p.relative_to(stage_root).as_posix())
+          PY
+          ls -lh "dist/${PKG_NAME}.zip"
+
+      - name: Upload Web WASM archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-web-wasm
+          path: dist/element-plus-rune-demo-*-web-wasm.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    needs: [build, build-web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            if [ "${{ github.ref_type }}" = "tag" ]; then
+              TAG="${{ github.ref_name }}"
+            else
+              VER="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1 | tr -d '\r')"
+              TAG="v${VER}"
+            fi
+          fi
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag: ${TAG}"
+
+      - name: Download all platform archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: demo-*
+          path: dist
+          merge-multiple: true
+
+      - name: Verify archives and generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          test -s "element-plus-rune-demo-${RELEASE_TAG}-windows-x86_64.zip"
+          test -s "element-plus-rune-demo-${RELEASE_TAG}-macos-aarch64.tar.gz"
+          test -s "element-plus-rune-demo-${RELEASE_TAG}-linux-x86_64.tar.gz"
+          test -s "element-plus-rune-demo-${RELEASE_TAG}-web-wasm.zip"
+          sha256sum \
+            "element-plus-rune-demo-${RELEASE_TAG}-windows-x86_64.zip" \
+            "element-plus-rune-demo-${RELEASE_TAG}-macos-aarch64.tar.gz" \
+            "element-plus-rune-demo-${RELEASE_TAG}-linux-x86_64.tar.gz" \
+            "element-plus-rune-demo-${RELEASE_TAG}-web-wasm.zip" \
+            > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Generate release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat <<EOF > release-notes.md
+          ## Element Plus Rune ${RELEASE_TAG} — 4-Platform Native GPU & WebGPU Demo Binaries
+
+          Prebuilt \`--release\` binaries for **Windows (\`x86_64\`)**, **macOS (\`aarch64\` Apple Silicon)**, **Linux (\`x86_64\`)**, and **Web (\`wasm32-unknown-unknown\` / WebGPU)**, compiled directly from 100% Safe Rust (\`#![forbid(unsafe_code)]\`, zero production \`thread_local!\`, strict \`0 FPS\` idle) powered by Rune WGPU.
+
+          **Live Web Demo**: https://teasuk.github.io/element-plus-rune/
+
+          ### Included Artifacts
+          - **\`ep-gallery\`** — Interactive 83-route gallery covering all 79 official Element Plus \`2.14.10\` components, 3 design token pages, \`605/605\` mapped official demos, and \`293\` synced SVG icons
+          - **Web WASM Bundle** — Self-contained \`target/web\` static bundle (\`index.html\`, \`app.js\`, \`app_bg.wasm\`, \`Inter-*.ttf\`, \`.nojekyll\`) ready to host on any static HTTP server
+
+          ### Downloads & Verification
+          | Platform | Target / Architecture | Archive |
+          | --- | --- | --- |
+          | Windows | \`x86_64-pc-windows-msvc\` | \`element-plus-rune-demo-${RELEASE_TAG}-windows-x86_64.zip\` |
+          | macOS | \`aarch64-apple-darwin\` | \`element-plus-rune-demo-${RELEASE_TAG}-macos-aarch64.tar.gz\` |
+          | Linux | \`x86_64-unknown-linux-gnu\` | \`element-plus-rune-demo-${RELEASE_TAG}-linux-x86_64.tar.gz\` |
+          | Web (WASM / WebGPU) | \`wasm32-unknown-unknown\` | \`element-plus-rune-demo-${RELEASE_TAG}-web-wasm.zip\` |
+          | Checksums | SHA-256 | \`SHA256SUMS.txt\` |
+
+          > **Note (macOS)**: Binaries are unsigned. If Gatekeeper blocks first launch, clear quarantine on the extracted directory with \`xattr -cr element-plus-rune-demo-${RELEASE_TAG}-macos-aarch64\`.
+          > **Note (Web WASM)**: Extract \`element-plus-rune-demo-${RELEASE_TAG}-web-wasm.zip\` and serve the directory over HTTP (e.g. \`python3 -m http.server 8080\`) in a WebGPU-capable browser, or open the hosted GitHub Pages demo above.
+          EOF
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Element Plus Rune ${{ steps.meta.outputs.tag }}
+          body_path: release-notes.md
+          files: |
+            dist/element-plus-rune-demo-*.zip
+            dist/element-plus-rune-demo-*.tar.gz
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true

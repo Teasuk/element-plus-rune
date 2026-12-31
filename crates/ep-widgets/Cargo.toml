@@ -3,6 +3,10 @@ name = "ep-widgets"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
 description = "Official Element Plus 2.14.10 interactive components and synced SVG icon catalog for element-plus-rune"
 
 [features]

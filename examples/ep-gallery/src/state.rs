@@ -391,10 +391,16 @@ export function epGalleryQuery(name) {
     const v = new URLSearchParams(window.location.search).get(name);
     return v === null ? undefined : v;
 }
+export function epBrowserLang() {
+    if (typeof navigator === 'undefined') return '';
+    return navigator.language || '';
+}
 ")]
 extern "C" {
     #[wasm_bindgen(js_name = epGalleryQuery)]
     fn js_gallery_query(name: &str) -> Option<String>;
+    #[wasm_bindgen(js_name = epBrowserLang)]
+    fn js_browser_lang() -> String;
 }
 
 /// Initializes gallery state deterministically from CLI flags (`--scene`, `--component`, `--demo`,
@@ -500,6 +506,11 @@ pub fn init_state() -> GalleryState {
         }
         if let Some(v) = js_gallery_query("locale").filter(|v| !v.is_empty()) {
             locale_arg = Some(v);
+        } else {
+            let bl = js_browser_lang();
+            if !bl.is_empty() {
+                locale_arg = Some(bl);
+            }
         }
         if let Some(v) = js_gallery_query("dark") {
             s.dark = truthy(&v);

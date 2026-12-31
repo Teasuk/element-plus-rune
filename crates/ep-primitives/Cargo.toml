@@ -3,6 +3,10 @@ name = "ep-primitives"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
 description = "Core Rune UI context, 4-tier overlay collector, frame-GC WidgetStore, pure-Rust DesktopHost, motion, wave, IME, DnD, core icons, and reusable primitives for element-plus-rune"
 
 [features]

@@ -1,17 +1,953 @@
-# Element Plus Rune
+<p align="center"><a href="https://teasuk.github.io/element-plus-rune/?locale=zh-CN"><img src="docs/assets/social-preview.png" alt="Element Plus Rune — 100% Safe Rust 原生 GPU 渲染 Element Plus 2.14.10" width="100%" /></a></p>
 
-[English](README.md) | **简体中文**
+<h1 align="center">Element Plus Rune (<code>element-plus-rune</code>)</h1>
 
-基于 [Rune](https://github.com/anomalyco/rune) 构建的原生 GPU 渲染 **Element Plus** 组件库，采用纯 Rust 实现（`edition = "2024"`，`#![forbid(unsafe_code)]`）。
+<p align="center">
+  <strong>100% Safe Rust 原生 GPU 渲染 Element Plus <code>2.14.10</code> — 83 个画廊路由、605/605 官方示例全覆盖、293 枚同步图标与 81 份 1:1 冻结基线</strong><br />
+  <sub><code>v0.1.0</code> · ~20.3 万行 <code>#![forbid(unsafe_code)]</code> · 零 Electron / 零 DOM / 零 WebView · 严格 <code>0 FPS</code> 静止 · DX12 / Metal / Vulkan / WebGPU (WASM)</sub>
+</p>
 
-- **Crate 版本**：`v0.1.0`（源自 [`Cargo.toml`](Cargo.toml) 的 `workspace.package.version`）
-- **对标基准**：官方 **Element Plus `2.14.10`** 与 **`@element-plus/icons-vue` `v2.3.2`**
-- **开源协议**：MIT
-- **Scope A 范围**：83 个画廊路由（`Overview` + 79 个交互组件 + 3 个设计令牌页：`Border`、`Color`、`Typography`）、81 个上游示例目录（`tools/parity` 跟踪 `605` 个 `.vue` 示例），以及 `293` 个同步的官方 SVG 图标（其中 `98` 个核心图标内置于 `ep-primitives`）
+<p align="center">
+  <a href="README.md">English</a> ·
+  <strong>简体中文</strong> ·
+  <a href="https://teasuk.github.io/element-plus-rune/?locale=zh-CN"><strong>▶ 打开在线 WebGPU / WASM 演示</strong></a> ·
+  <a href="https://github.com/Teasuk/element-plus-rune/releases/latest"><strong>⬇ 下载三端原生二进制 (Win / Mac / Linux)</strong></a>
+</p>
 
-> 库与应用界面中展示的版本号统一来自 `env!("CARGO_PKG_VERSION")`（`0.1.0`）；上游 `2.14.10` 仅作为设计与交互对标基准，绝不冒用为本仓库 crate 版本号。
+<p align="center">
+  <a href="https://github.com/Teasuk/element-plus-rune/stargazers"><img src="https://img.shields.io/github/stars/Teasuk/element-plus-rune?style=flat-square&color=409EFF&logo=github" alt="GitHub Stars" /></a>
+  <a href="https://teasuk.github.io/element-plus-rune/?locale=zh-CN"><img src="https://img.shields.io/badge/在线体验-WebGPU%20%2F%20WASM-409EFF?style=flat-square&logo=webassembly&logoColor=white" alt="在线 Web Demo" /></a>
+  <a href="https://github.com/Teasuk/element-plus-rune/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.0-67C23A?style=flat-square" alt="Release v0.1.0" /></a>
+  <a href="#-一套代码跨平台交叉编译与原生-gpu-渲染"><img src="https://img.shields.io/badge/GPU-DX12%20%7C%20Metal%20%7C%20Vulkan%20%7C%20WebGPU-409EFF?style=flat-square" alt="原生 GPU 后端" /></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-2024%20Edition-DEA584?style=flat-square&logo=rust&logoColor=white" alt="Rust 2024" /></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/Safety-100%25%20Safe%20Rust-67C23A?style=flat-square" alt="100% Safe Rust" /></a>
+  <a href="#-完整组件矩阵v010"><img src="https://img.shields.io/badge/覆盖率-605%2F605%20官方示例%20(100%25)-E6A23C?style=flat-square" alt="605/605 官方示例" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F56C6C?style=flat-square" alt="MIT License" /></a>
+</p>
 
-## 工作区架构
+<p align="center">
+  <a href="#-零安装在线试玩浏览器直连-webgpu--wasm">在线试玩</a> ·
+  <a href="#-对比官方-element-plus-21410vue-3">对比原版</a> ·
+  <a href="#-一套代码跨平台交叉编译与原生-gpu-渲染">跨平台</a> ·
+  <a href="#-完整组件矩阵v010">组件矩阵</a> ·
+  <a href="#-性能与内存亮点">性能摘要</a> ·
+  <a href="#-应用与主题实机预览">实机预览</a> ·
+  <a href="#-全部-82-个官方组件与设计令牌页快照">82 个组件</a> ·
+  <a href="#-工作区架构">工作区架构</a> ·
+  <a href="#-快速开始web-预览基准与快照">快速开始</a> ·
+  <a href="CHANGELOG.md">更新日志</a>
+</p>
+
+> 库与应用界面展示的版本号统一来自 `env!("CARGO_PKG_VERSION")`（`0.1.0`）；上游 **Element Plus `2.14.10`** 与 **`@element-plus/icons-vue` `v2.3.2`** 仅作为设计与行为对标基准。
+
+---
+
+## ▶ 零安装在线试玩（浏览器直连 WebGPU / WASM）
+
+同一套 100% Safe Rust GPU 代码直接编译到浏览器 **WebGPU / WASM**（不支持 WebGPU 时自动无感回退 CPU），点击即可直达对应交互页面：
+
+| 画廊页面 | 核心亮点 | 一键在线体验 |
+| --- | --- | --- |
+| **83 路由完整画廊** | 79 个交互组件、3 个设计令牌页，实时切换明暗主题、主色、尺寸、密度与语言 | [**打开完整画廊 →**](https://teasuk.github.io/element-plus-rune/?locale=zh-CN) |
+| **暗色主题总览** | 原汁原味 `theme-chalk` 深色表面（基准 `#141414`、页面 `#0A0A0A`、浮层 `#1D1E1F`） | [**直达暗色模式 →**](https://teasuk.github.io/element-plus-rune/?scene=dark&locale=zh-CN) |
+| **ConfigProvider 实验室** | 嵌套主题、语言、密度、`auto_insert_space` 与 `ComponentConfig` 覆盖 | [**打开实验室 →**](https://teasuk.github.io/element-plus-rune/?component=config-provider&locale=zh-CN) |
+| **表单与校验 (Form)** | 规则校验、开关/单选、`InputOtp`、`InputTag`、`Mention`、`Cascader` 与 `Upload` | [**打开表单页 →**](https://teasuk.github.io/element-plus-rune/?component=form&dark=1&locale=zh-CN) |
+| **取色器面板 (ColorPickerPanel)** | 二维 SV 渐变、矩形滑块游标、Hex 自动聚焦与透明度棋盘格 | [**打开取色器 →**](https://teasuk.github.io/element-plus-rune/?component=color-picker-panel&dark=1&locale=zh-CN) |
+| **虚拟化表格 (`TableV2`)** | `AutoResizer`、固定列、动态行高、分组表头与 `O(可见行)` 虚拟滚动 | [**打开 TableV2 →**](https://teasuk.github.io/element-plus-rune/?component=table-v2&locale=zh-CN) |
+| **293 枚官方 SVG 图标** | 完整 `@element-plus/icons-vue` `v2.3.2` 目录，支持搜索与点击复制名称 | [**浏览图标 →**](https://teasuk.github.io/element-plus-rune/?component=icon&locale=zh-CN) |
+
+> 想体验满血原生帧率？前往 [**GitHub Releases**](https://github.com/Teasuk/element-plus-rune/releases/latest) 直接下载 **Windows (DX12)**、**macOS Apple Silicon (Metal)** 与 **Linux (Vulkan)** 预编译可执行文件。
+
+---
+
+## ⚖️ 对比官方 Element Plus `2.14.10`（Vue 3）
+
+以下数据均在同一台 Windows 11 机器实测（`AMD Ryzen 9 9950X3D`、`AMD Radeon RX 9070 XT`、`rustc 1.100.0`）。完整测试方法、Playwright 基线与根因分析详见 **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**。
+
+| 对比维度 | 官方 Element Plus `2.14.10`（`vue@3.5.13`） | Element Plus Rune `v0.1.0`（Rust + Rune） |
+| --- | --- | --- |
+| **渲染架构** | 浏览器 DOM + CSS + V8 GC（桌面端通常依赖 Electron / WebView） | 原生 GPU（`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM），零 DOM、零 Electron、零 GC 停顿 |
+| **内存安全** | JS / TS 运行时 | 100% Safe Rust（`#![forbid(unsafe_code)]`、`unused_must_use = "deny"`） |
+| **整应用基准内存** | 单标签页 JS 堆已占 `5.47–29.23 MiB`（总堆 `7.82–42.85 MiB`），**另加** Chromium/Electron 多进程开销 | **`overview`：57.17 MiB 工作集 / 16.53 MiB 私有内存**；遍历 249 次路由 + 20 次主题/密度/语言切换后仍为 **96.09 MiB WS / 56.33 MiB Private** |
+| **静态空闲开销** | 依赖浏览器合成器、CSS 定时器与 GC 回收 | 全部 75 个静态路由严格 **`0 FPS` 休眠**（`Non-idle static pages: []`） |
+| **全量 83 路由切换** | 依赖 Vue 异步分片与 DOM/CSS 重排（本地 Chromium 净加载 ~`570–610 ms`/页） | 冷挂载 **3.907 ms P50 / 14.738 ms P95**，热切换 **3.775 ms P50 / 13.031 ms P95** |
+| **`TreeV2` 虚拟滚动** | `tree-v2/basic`：JS 堆已用 `29.23 MiB`，`181` CDP 节点 | **`11,100` 节点**：挂载 `2.301 ms`，仅 **`80` 个活跃元素**，滚动 **`1.492 ms P50 / 1.812 ms P95`** |
+| **`SelectV2` 虚拟滚动** | `select-v2/basic-usage`：`187` CDP 节点 | **`10,000` 选项（展开态）**：挂载 `10.792 ms`，仅 **`55` 个活跃元素**，滚动 **`4.994 ms P50 / 5.608 ms P95`** |
+| **`TableV2` 虚拟化** | `table-v2/basic`（1,000 行）：`1,117` CDP 节点，双 rAF 滚动 `33.4 ms` | **`100,000 × 6` 行**：仅 **`184` 个活跃元素**（`O(可见行)`），首帧挂载 `41.751 ms`\* |
+| **桌面分发体积** | `index.full.min.js` `1.02 MiB` + `index.css` `0.35 MiB`，但桌面端需捆绑 Electron / WebView（~100–200+ MiB） | 单个自包含 `--release` 可执行文件 `ep-gallery.exe`：**`69.16 MiB`**（内置字体、着色器、293 图标与全部 83 路由，无需任何浏览器内核） |
+| **密度与宿主能力** | 标准 `40 / 32 / 24 px` Web 尺寸；桌面系统能力需 Electron/Tauri IPC | 新增 `DensityProfile`（`Standard 32` / `Compact 28` / `DesktopCompact 26` / `IdeDense 24 px`）+ 纯 Rust `DesktopHost` |
+
+> \* **坦诚说明**：在 `bench_02_table_v2_100k_rows_scroll` 中，`TableV2` 的渲染元素数量严格为 `O(可见行)`（仅 **184** 个）；当前滚动帧耗时 `38.8 ms` P50 / `41.3 ms` P95 是因为构建器当前接收拥有所有权的 `Vec<T>`，基准视图闭包每帧执行了 10 万行含 6 个 `String` 字段的深拷贝。后续引入 `Rc<[T]>` / `Arc<[T]>` 零拷贝数据源即可消除该开销（详见 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)）。
+
+**客观选型建议：**
+- **选 Element Plus Rune**：原生桌面工具、高密度控制台/IDE、需要零 Electron/WebView 与严格 `0 FPS` 休眠的 Rust 工程、单二进制安全分发场景。
+- **选官方 Element Plus `2.14.10`（Vue 3）**：需要 SEO 的公开网页、弱网移动浏览器超小首屏包体积、以及深度依赖 npm/Vue 生态的 Web 团队。
+
+---
+
+## 🌐 一套代码跨平台交叉编译与原生 GPU 渲染
+
+| 平台 | 目标三元组 | GPU 后端 | 分发方式 |
+| --- | --- | --- | --- |
+| **Windows** | `x86_64-pc-windows-msvc` | DirectX 12 | 原生 `.exe`（[GitHub Releases](https://github.com/Teasuk/element-plus-rune/releases)） |
+| **macOS** | `aarch64-apple-darwin` | Metal | 原生 Apple Silicon 二进制（[GitHub Releases](https://github.com/Teasuk/element-plus-rune/releases)） |
+| **Linux** | `x86_64-unknown-linux-gnu` | Vulkan | 原生 Wayland/X11 二进制（[GitHub Releases](https://github.com/Teasuk/element-plus-rune/releases)） |
+| **Web（浏览器）** | `wasm32-unknown-unknown` | WebGPU + 自动 CPU 回退 | 静态 WASM 产物（[GitHub Pages](https://teasuk.github.io/element-plus-rune/?locale=zh-CN)） |
+
+---
+
+## 📦 完整组件矩阵（`v0.1.0`）
+
+共 **83 个画廊路由**（`Overview` + **79** 个交互组件 + **3** 个设计令牌页：`Border`、`Color`、`Typography`）、**605/605（`100.0%`）** 官方 Element Plus `2.14.10` 可见示例完整映射（Rune 示例共 `622` 个，`missing = 0`、`skipped = 0`），以及 **293** 枚同步的官方 SVG 图标（`ep-primitives` 内置 `98` 个核心图标）：
+
+| 分类 | Feature Flag | 页面数 | 包含组件与设计令牌页 |
+| --- | :---: | :---: | --- |
+| [**基础组件 (Basic)**](#基础组件-12) | `basic` | **12** | `Button`, `Border`, `Color`, `Layout Container`, `Icon`, `Layout`, `Link`, `Text`, `Scrollbar`, `Space`, `Splitter`, `Typography` |
+| [**配置组件 (Configuration)**](#配置组件-1) | `configuration` | **1** | `Config Provider` |
+| [**表单组件 (Form)**](#表单组件-25) | `form` | **25** | `Autocomplete`, `Cascader`, `Checkbox`, `Color Picker Panel`, `Color Picker`, `Date Picker Panel`, `Date Picker`, `DateTime Picker`, `Form`, `Input`, `Input Number`, `Input Tag`, `Input OTP`, `Mention`, `Radio`, `Rate`, `Select`, `Virtualized Select`, `Slider`, `Switch`, `Time Picker`, `Time Select`, `Transfer`, `TreeSelect`, `Upload` |
+| [**数据展示 (Data)**](#数据展示-23) | `data` | **23** | `Avatar`, `Badge`, `Calendar`, `Card`, `Carousel`, `Collapse`, `Descriptions`, `Empty`, `Image`, `Infinite Scroll`, `Pagination`, `Progress`, `Result`, `Skeleton`, `Table`, `Virtualized Table`, `Tag`, `Timeline`, `Tour`, `Tree`, `Virtualized Tree`, `Statistic`, `Segmented` |
+| [**导航组件 (Navigation)**](#导航组件-9) | `navigation` | **9** | `Affix`, `Anchor`, `Backtop`, `Breadcrumb`, `Dropdown`, `Menu`, `Page Header`, `Steps`, `Tabs` |
+| [**反馈组件 (Feedback)**](#反馈组件-10) | `feedback` | **10** | `Alert`, `Dialog`, `Drawer`, `Loading`, `Message`, `Message Box`, `Notification`, `Popconfirm`, `Popover`, `Tooltip` |
+| [**其他组件 (Others)**](#其他组件-2) | `others` | **2** | `Divider`, `Watermark` |
+
+---
+
+## ⚡ 性能与内存亮点
+
+使用 `--profile test-quick`（`[optimized]`）在 `examples/ep-gallery/tests/perf_bench.rs` 中无头实测，完整报告见 **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**：
+
+| 基准负载 | P50 (ms) | P95 (ms) | 说明 |
+| --- | ---: | ---: | --- |
+| **全部 83 路由 — 冷挂载 / 热切换** | **3.907 / 3.775** | **14.738 / 13.031** | 最慢页 `table-v2`（`36.0 ms`） |
+| **`TreeV2` 11,100 节点（2,200+ 展开）滚动（60f）** | **1.492** | **1.812** | 仅 **80** 个活跃元素（`O(visible)`） |
+| **`SelectV2` 10,000 选项（展开态）滚动（60f）** | **4.994** | **5.608** | 仅 **55** 个活跃元素（`O(visible)`） |
+| **6 个复杂页明暗/密度/语言实时切换（24f）** | 3.401–11.022 | **8.721–16.544** | 全部满足 `< 16.6 ms` 60 FPS P95 |
+| **3 轮内存 &amp; `WidgetStore` GC（`83×3` + 20 切换）** | — | — | `Non-idle static pages: []`；Store 归 `0`（峰值 `256`）；R1→R3 **`+8.52 MiB` WS** |
+
+---
+
+## ✨ 核心特性与 1:1 自动化对照
+
+- **原汁原味 `theme-chalk` 明暗生成引擎**：语义色（`#409EFF`、`#67C23A`、`#E6A23C`、`#F56C6C`、`#909399`）、精确 sRGB `color-mix` `light-1..9` / `dark-2` 色阶、暗色 `mix_overlay_color` 扁平化（`#141414` / `#0A0A0A` / `#1D1E1F`）、`ComponentSize`（`40 / 32 / 24 px`）、`DensityProfile`（`Standard 32` / `Compact 28` / `DesktopCompact 26` / `IdeDense 24 px`）、`CustomToken` 与等宽数字 `theme.font_tabular(size)`。
+- **统一 `&UiCtx` + 零 `thread_local!` `WidgetStore`**：全组件统一 `pub fn build(self, cx: &UiCtx) -> El`，四层 `OverlayCollector`（`popups -> modals -> notifications -> messages`），4 帧宽限期 Epoch GC，纯 Rust `DesktopHost`（原生 OS 能力置于可选 `native-host`）。
+- **惰性双语 `ElLocale`（`en-US` / `zh-CN`）+ `CustomLocale`**：默认文案在 `.build(cx)` 时从 `cx.locale()` 惰性解析（含日历星期/月份与 `first_day_of_week`）；WASM 版在未传 `?locale=` 时自动识别浏览器语言 `navigator.language`。
+- **GPU 原生抗锯齿与原语复用**：等奇偶同心圆环 `ConcentricRing`、WGSL 4× RGSS `CircularArc`（`clock = false`），统一复用 `FieldChrome`、`FieldClearButton`、`PopperFrame`、`PopupDismiss`、`MenuSurfaceCard` / `MenuRow`、`CheckIndicator`、`OverlayScrollbar`、`SelectionModel` 与 `DragSession`。
+- **双轨一致性治理（`tools/parity`）**：已完成全部 **81 个官方目录**的 Playwright（Element Plus `2.14.10`）vs Rune DX12 真实对照扫描并在 [`tools/parity/baselines/`](tools/parity/baselines/) 冻结 **81 份基线**：
+  - **`605/605`（`100.0%`）** 官方示例映射（`Wave 0`: `18/18`、`P0`: `144/144`、`missing = 0`、`skipped = 0`）
+  - **`overflow:` 警告**：`97 -> 0` · **`interaction-broken`**：`0` · 零问题通过场景：`2/605 -> 53/605` · `avg_pct_delta_e_gt_8`：`2.207% -> 1.943%`
+  - **`parity check`**：PASSED（`81 baselined component(s)`），**`pytest`**：`43/43` 通过。
+
+---
+
+## 🖼️ 应用与主题实机预览
+
+以下画面均由 Windows DX12 后端通过 `tools/capture_readme_snaps.py` 无头实机渲染截取：
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/overview-light.png">
+        <img src="docs/assets/showcase/overview-light.png" alt="组件总览 · 浅色主题" width="100%" />
+      </a><br />
+      <strong>组件总览 · 浅色主题 (Light)</strong><br />
+      <sub>覆盖 7 大官方分类共 83 个路由，支持实时搜索与顶部全局主题切换</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/overview-dark.png">
+        <img src="docs/assets/showcase/overview-dark.png" alt="组件总览 · 深色主题" width="100%" />
+      </a><br />
+      <strong>组件总览 · 深色主题 (Dark)</strong><br />
+      <sub>精确复刻 <code>theme-chalk</code> 暗色表面（<code>#141414</code> / <code>#0A0A0A</code> / <code>#1D1E1F</code>）</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/overview-zh.png">
+        <img src="docs/assets/showcase/overview-zh.png" alt="组件总览 · 简体中文" width="100%" />
+      </a><br />
+      <strong>双语国际化 · <code>zh-CN</code> 界面</strong><br />
+      <sub>基于 <code>ElLocale::zh_cn()</code> 的惰性文案切换，覆盖壳层、表单与日历规则</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/overview-mobile.png">
+        <img src="docs/assets/showcase/overview-mobile.png" alt="响应式窄屏视图 480x820" width="100%" />
+      </a><br />
+      <strong>响应式窄屏重构 (480×820)</strong><br />
+      <sub>低于 <code>768px</code> 时侧边导航自动折叠为 <code>Drawer</code> 抽屉</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/color-tokens.png">
+        <img src="docs/assets/showcase/color-tokens.png" alt="色彩设计令牌页" width="100%" />
+      </a><br />
+      <strong>设计令牌 · Color 色彩梯度</strong><br />
+      <sub>纯 Rust IEC 61966-2-1 sRGB <code>color-mix</code> 明暗色阶实时生成</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/form-dark.png">
+        <img src="docs/assets/showcase/form-dark.png" alt="Form 表单 · 暗色主题" width="100%" />
+      </a><br />
+      <strong>表单与校验 (Form) · 深色主题</strong><br />
+      <sub>完整交互表单、对齐布局、开关/单选与校验提示</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/table-v2-light.png">
+        <img src="docs/assets/showcase/table-v2-light.png" alt="TableV2 虚拟化表格" width="100%" />
+      </a><br />
+      <strong>虚拟化表格 <code>TableV2</code> + <code>AutoResizer</code></strong><br />
+      <sub><code>O(visible)</code> 行渲染、固定列、分组表头与悬浮滚动条</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/showcase/color-picker-dark.png">
+        <img src="docs/assets/showcase/color-picker-dark.png" alt="ColorPickerPanel · 暗色主题" width="100%" />
+      </a><br />
+      <strong>取色器面板 <code>ColorPickerPanel</code> · 深色主题</strong><br />
+      <sub>二维 SV 渐变、矩形滑块游标、透明度棋盘格与实时 Hex 编辑</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🧩 全部 82 个官方组件与设计令牌页快照
+
+收录全部 79 个 Element Plus `2.14.10` 官方交互组件与 3 个设计令牌页的 Windows DX12 实机渲染快照（加 `Overview` 共 **`83` 个路由**）。
+
+<details>
+<summary><strong>点击展开全部 82 张 DX12 组件与设计令牌快照（基础 · 配置 · 表单 · 数据 · 导航 · 反馈 · 其他）</strong></summary>
+
+### 基础组件 (12)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/button.png">
+        <img src="docs/assets/components/button.png" alt="Button (button)" width="100%" />
+      </a><br />
+      <strong>按钮</strong><br />
+      <sub>Button · <code>button</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/border.png">
+        <img src="docs/assets/components/border.png" alt="Border (border)" width="100%" />
+      </a><br />
+      <strong>边框</strong><br />
+      <sub>Border · <code>border</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/color.png">
+        <img src="docs/assets/components/color.png" alt="Color (color)" width="100%" />
+      </a><br />
+      <strong>色彩</strong><br />
+      <sub>Color · <code>color</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/container.png">
+        <img src="docs/assets/components/container.png" alt="Layout Container (container)" width="100%" />
+      </a><br />
+      <strong>布局容器</strong><br />
+      <sub>Layout Container · <code>container</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/icon.png">
+        <img src="docs/assets/components/icon.png" alt="Icon (icon)" width="100%" />
+      </a><br />
+      <strong>图标</strong><br />
+      <sub>Icon · <code>icon</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/layout.png">
+        <img src="docs/assets/components/layout.png" alt="Layout (layout)" width="100%" />
+      </a><br />
+      <strong>布局</strong><br />
+      <sub>Layout · <code>layout</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/link.png">
+        <img src="docs/assets/components/link.png" alt="Link (link)" width="100%" />
+      </a><br />
+      <strong>链接</strong><br />
+      <sub>Link · <code>link</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/text.png">
+        <img src="docs/assets/components/text.png" alt="Text (text)" width="100%" />
+      </a><br />
+      <strong>文本</strong><br />
+      <sub>Text · <code>text</code> · <code>since 2.3.0</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/scrollbar.png">
+        <img src="docs/assets/components/scrollbar.png" alt="Scrollbar (scrollbar)" width="100%" />
+      </a><br />
+      <strong>滚动条</strong><br />
+      <sub>Scrollbar · <code>scrollbar</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/space.png">
+        <img src="docs/assets/components/space.png" alt="Space (space)" width="100%" />
+      </a><br />
+      <strong>间距</strong><br />
+      <sub>Space · <code>space</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/splitter.png">
+        <img src="docs/assets/components/splitter.png" alt="Splitter (splitter)" width="100%" />
+      </a><br />
+      <strong>分隔面板</strong><br />
+      <sub>Splitter · <code>splitter</code> · <code>since 2.10.0</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/typography.png">
+        <img src="docs/assets/components/typography.png" alt="Typography (typography)" width="100%" />
+      </a><br />
+      <strong>排版</strong><br />
+      <sub>Typography · <code>typography</code></sub>
+    </td>
+  </tr>
+</table>
+
+### 配置组件 (1)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/config-provider.png">
+        <img src="docs/assets/components/config-provider.png" alt="Config Provider (config-provider)" width="100%" />
+      </a><br />
+      <strong>全局配置</strong><br />
+      <sub>Config Provider · <code>config-provider</code></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### 表单组件 (25)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/autocomplete.png">
+        <img src="docs/assets/components/autocomplete.png" alt="Autocomplete (autocomplete)" width="100%" />
+      </a><br />
+      <strong>自动补全</strong><br />
+      <sub>Autocomplete · <code>autocomplete</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/cascader.png">
+        <img src="docs/assets/components/cascader.png" alt="Cascader (cascader)" width="100%" />
+      </a><br />
+      <strong>级联选择器</strong><br />
+      <sub>Cascader · <code>cascader</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/checkbox.png">
+        <img src="docs/assets/components/checkbox.png" alt="Checkbox (checkbox)" width="100%" />
+      </a><br />
+      <strong>多选框</strong><br />
+      <sub>Checkbox · <code>checkbox</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/color-picker-panel.png">
+        <img src="docs/assets/components/color-picker-panel.png" alt="Color Picker Panel (color-picker-panel)" width="100%" />
+      </a><br />
+      <strong>取色器面板</strong><br />
+      <sub>Color Picker Panel · <code>color-picker-panel</code> · <code>since 2.11.0</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/color-picker.png">
+        <img src="docs/assets/components/color-picker.png" alt="Color Picker (color-picker)" width="100%" />
+      </a><br />
+      <strong>取色器</strong><br />
+      <sub>Color Picker · <code>color-picker</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/date-picker-panel.png">
+        <img src="docs/assets/components/date-picker-panel.png" alt="Date Picker Panel (date-picker-panel)" width="100%" />
+      </a><br />
+      <strong>日期选择器面板</strong><br />
+      <sub>Date Picker Panel · <code>date-picker-panel</code> · <code>since 2.11.0</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/date-picker.png">
+        <img src="docs/assets/components/date-picker.png" alt="Date Picker (date-picker)" width="100%" />
+      </a><br />
+      <strong>日期选择器</strong><br />
+      <sub>Date Picker · <code>date-picker</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/datetime-picker.png">
+        <img src="docs/assets/components/datetime-picker.png" alt="DateTime Picker (datetime-picker)" width="100%" />
+      </a><br />
+      <strong>日期时间选择器</strong><br />
+      <sub>DateTime Picker · <code>datetime-picker</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/form.png">
+        <img src="docs/assets/components/form.png" alt="Form (form)" width="100%" />
+      </a><br />
+      <strong>表单</strong><br />
+      <sub>Form · <code>form</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/input.png">
+        <img src="docs/assets/components/input.png" alt="Input (input)" width="100%" />
+      </a><br />
+      <strong>输入框</strong><br />
+      <sub>Input · <code>input</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/input-number.png">
+        <img src="docs/assets/components/input-number.png" alt="Input Number (input-number)" width="100%" />
+      </a><br />
+      <strong>数字输入框</strong><br />
+      <sub>Input Number · <code>input-number</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/input-tag.png">
+        <img src="docs/assets/components/input-tag.png" alt="Input Tag (input-tag)" width="100%" />
+      </a><br />
+      <strong>标签输入框</strong><br />
+      <sub>Input Tag · <code>input-tag</code> · <code>since 2.9.0</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/input-otp.png">
+        <img src="docs/assets/components/input-otp.png" alt="Input OTP (input-otp)" width="100%" />
+      </a><br />
+      <strong>验证码输入框</strong><br />
+      <sub>Input OTP · <code>input-otp</code> · <code>since 2.14.0</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/mention.png">
+        <img src="docs/assets/components/mention.png" alt="Mention (mention)" width="100%" />
+      </a><br />
+      <strong>提及</strong><br />
+      <sub>Mention · <code>mention</code> · <code>since 2.8.0</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/radio.png">
+        <img src="docs/assets/components/radio.png" alt="Radio (radio)" width="100%" />
+      </a><br />
+      <strong>单选框</strong><br />
+      <sub>Radio · <code>radio</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/rate.png">
+        <img src="docs/assets/components/rate.png" alt="Rate (rate)" width="100%" />
+      </a><br />
+      <strong>评分</strong><br />
+      <sub>Rate · <code>rate</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/select.png">
+        <img src="docs/assets/components/select.png" alt="Select (select)" width="100%" />
+      </a><br />
+      <strong>选择器</strong><br />
+      <sub>Select · <code>select</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/select-v2.png">
+        <img src="docs/assets/components/select-v2.png" alt="Virtualized Select (select-v2)" width="100%" />
+      </a><br />
+      <strong>虚拟化选择器</strong><br />
+      <sub>Virtualized Select · <code>select-v2</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/slider.png">
+        <img src="docs/assets/components/slider.png" alt="Slider (slider)" width="100%" />
+      </a><br />
+      <strong>滑块</strong><br />
+      <sub>Slider · <code>slider</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/switch.png">
+        <img src="docs/assets/components/switch.png" alt="Switch (switch)" width="100%" />
+      </a><br />
+      <strong>开关</strong><br />
+      <sub>Switch · <code>switch</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/time-picker.png">
+        <img src="docs/assets/components/time-picker.png" alt="Time Picker (time-picker)" width="100%" />
+      </a><br />
+      <strong>时间选择器</strong><br />
+      <sub>Time Picker · <code>time-picker</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/time-select.png">
+        <img src="docs/assets/components/time-select.png" alt="Time Select (time-select)" width="100%" />
+      </a><br />
+      <strong>时间选择</strong><br />
+      <sub>Time Select · <code>time-select</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/transfer.png">
+        <img src="docs/assets/components/transfer.png" alt="Transfer (transfer)" width="100%" />
+      </a><br />
+      <strong>穿梭框</strong><br />
+      <sub>Transfer · <code>transfer</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/tree-select.png">
+        <img src="docs/assets/components/tree-select.png" alt="TreeSelect (tree-select)" width="100%" />
+      </a><br />
+      <strong>树形选择</strong><br />
+      <sub>TreeSelect · <code>tree-select</code> · <code>since 2.1.8</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/upload.png">
+        <img src="docs/assets/components/upload.png" alt="Upload (upload)" width="100%" />
+      </a><br />
+      <strong>上传</strong><br />
+      <sub>Upload · <code>upload</code></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### 数据展示 (23)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/avatar.png">
+        <img src="docs/assets/components/avatar.png" alt="Avatar (avatar)" width="100%" />
+      </a><br />
+      <strong>头像</strong><br />
+      <sub>Avatar · <code>avatar</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/badge.png">
+        <img src="docs/assets/components/badge.png" alt="Badge (badge)" width="100%" />
+      </a><br />
+      <strong>徽章</strong><br />
+      <sub>Badge · <code>badge</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/calendar.png">
+        <img src="docs/assets/components/calendar.png" alt="Calendar (calendar)" width="100%" />
+      </a><br />
+      <strong>日历</strong><br />
+      <sub>Calendar · <code>calendar</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/card.png">
+        <img src="docs/assets/components/card.png" alt="Card (card)" width="100%" />
+      </a><br />
+      <strong>卡片</strong><br />
+      <sub>Card · <code>card</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/carousel.png">
+        <img src="docs/assets/components/carousel.png" alt="Carousel (carousel)" width="100%" />
+      </a><br />
+      <strong>走马灯</strong><br />
+      <sub>Carousel · <code>carousel</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/collapse.png">
+        <img src="docs/assets/components/collapse.png" alt="Collapse (collapse)" width="100%" />
+      </a><br />
+      <strong>折叠面板</strong><br />
+      <sub>Collapse · <code>collapse</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/descriptions.png">
+        <img src="docs/assets/components/descriptions.png" alt="Descriptions (descriptions)" width="100%" />
+      </a><br />
+      <strong>描述列表</strong><br />
+      <sub>Descriptions · <code>descriptions</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/empty.png">
+        <img src="docs/assets/components/empty.png" alt="Empty (empty)" width="100%" />
+      </a><br />
+      <strong>空状态</strong><br />
+      <sub>Empty · <code>empty</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/image.png">
+        <img src="docs/assets/components/image.png" alt="Image (image)" width="100%" />
+      </a><br />
+      <strong>图片</strong><br />
+      <sub>Image · <code>image</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/infinite-scroll.png">
+        <img src="docs/assets/components/infinite-scroll.png" alt="Infinite Scroll (infinite-scroll)" width="100%" />
+      </a><br />
+      <strong>无限滚动</strong><br />
+      <sub>Infinite Scroll · <code>infinite-scroll</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/pagination.png">
+        <img src="docs/assets/components/pagination.png" alt="Pagination (pagination)" width="100%" />
+      </a><br />
+      <strong>分页</strong><br />
+      <sub>Pagination · <code>pagination</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/progress.png">
+        <img src="docs/assets/components/progress.png" alt="Progress (progress)" width="100%" />
+      </a><br />
+      <strong>进度条</strong><br />
+      <sub>Progress · <code>progress</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/result.png">
+        <img src="docs/assets/components/result.png" alt="Result (result)" width="100%" />
+      </a><br />
+      <strong>结果</strong><br />
+      <sub>Result · <code>result</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/skeleton.png">
+        <img src="docs/assets/components/skeleton.png" alt="Skeleton (skeleton)" width="100%" />
+      </a><br />
+      <strong>骨架屏</strong><br />
+      <sub>Skeleton · <code>skeleton</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/table.png">
+        <img src="docs/assets/components/table.png" alt="Table (table)" width="100%" />
+      </a><br />
+      <strong>表格</strong><br />
+      <sub>Table · <code>table</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/table-v2.png">
+        <img src="docs/assets/components/table-v2.png" alt="Virtualized Table (table-v2)" width="100%" />
+      </a><br />
+      <strong>虚拟化表格</strong><br />
+      <sub>Virtualized Table · <code>table-v2</code> · <code>since 2.2.0</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/tag.png">
+        <img src="docs/assets/components/tag.png" alt="Tag (tag)" width="100%" />
+      </a><br />
+      <strong>标签</strong><br />
+      <sub>Tag · <code>tag</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/timeline.png">
+        <img src="docs/assets/components/timeline.png" alt="Timeline (timeline)" width="100%" />
+      </a><br />
+      <strong>时间线</strong><br />
+      <sub>Timeline · <code>timeline</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/tour.png">
+        <img src="docs/assets/components/tour.png" alt="Tour (tour)" width="100%" />
+      </a><br />
+      <strong>漫游式引导</strong><br />
+      <sub>Tour · <code>tour</code> · <code>since 2.5.0</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/tree.png">
+        <img src="docs/assets/components/tree.png" alt="Tree (tree)" width="100%" />
+      </a><br />
+      <strong>树形控件</strong><br />
+      <sub>Tree · <code>tree</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/tree-v2.png">
+        <img src="docs/assets/components/tree-v2.png" alt="Virtualized Tree (tree-v2)" width="100%" />
+      </a><br />
+      <strong>虚拟化树形控件</strong><br />
+      <sub>Virtualized Tree · <code>tree-v2</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/statistic.png">
+        <img src="docs/assets/components/statistic.png" alt="Statistic (statistic)" width="100%" />
+      </a><br />
+      <strong>统计数值</strong><br />
+      <sub>Statistic · <code>statistic</code> · <code>since 2.2.30</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/segmented.png">
+        <img src="docs/assets/components/segmented.png" alt="Segmented (segmented)" width="100%" />
+      </a><br />
+      <strong>分段控制器</strong><br />
+      <sub>Segmented · <code>segmented</code> · <code>since 2.7.0</code></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### 导航组件 (9)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/affix.png">
+        <img src="docs/assets/components/affix.png" alt="Affix (affix)" width="100%" />
+      </a><br />
+      <strong>固钉</strong><br />
+      <sub>Affix · <code>affix</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/anchor.png">
+        <img src="docs/assets/components/anchor.png" alt="Anchor (anchor)" width="100%" />
+      </a><br />
+      <strong>锚点</strong><br />
+      <sub>Anchor · <code>anchor</code> · <code>since 2.6.0</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/backtop.png">
+        <img src="docs/assets/components/backtop.png" alt="Backtop (backtop)" width="100%" />
+      </a><br />
+      <strong>回到顶部</strong><br />
+      <sub>Backtop · <code>backtop</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/breadcrumb.png">
+        <img src="docs/assets/components/breadcrumb.png" alt="Breadcrumb (breadcrumb)" width="100%" />
+      </a><br />
+      <strong>面包屑</strong><br />
+      <sub>Breadcrumb · <code>breadcrumb</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/dropdown.png">
+        <img src="docs/assets/components/dropdown.png" alt="Dropdown (dropdown)" width="100%" />
+      </a><br />
+      <strong>下拉菜单</strong><br />
+      <sub>Dropdown · <code>dropdown</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/menu.png">
+        <img src="docs/assets/components/menu.png" alt="Menu (menu)" width="100%" />
+      </a><br />
+      <strong>菜单</strong><br />
+      <sub>Menu · <code>menu</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/page-header.png">
+        <img src="docs/assets/components/page-header.png" alt="Page Header (page-header)" width="100%" />
+      </a><br />
+      <strong>页头</strong><br />
+      <sub>Page Header · <code>page-header</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/steps.png">
+        <img src="docs/assets/components/steps.png" alt="Steps (steps)" width="100%" />
+      </a><br />
+      <strong>步骤条</strong><br />
+      <sub>Steps · <code>steps</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/tabs.png">
+        <img src="docs/assets/components/tabs.png" alt="Tabs (tabs)" width="100%" />
+      </a><br />
+      <strong>标签页</strong><br />
+      <sub>Tabs · <code>tabs</code></sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+### 反馈组件 (10)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/alert.png">
+        <img src="docs/assets/components/alert.png" alt="Alert (alert)" width="100%" />
+      </a><br />
+      <strong>提示</strong><br />
+      <sub>Alert · <code>alert</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/dialog.png">
+        <img src="docs/assets/components/dialog.png" alt="Dialog (dialog)" width="100%" />
+      </a><br />
+      <strong>对话框</strong><br />
+      <sub>Dialog · <code>dialog</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/drawer.png">
+        <img src="docs/assets/components/drawer.png" alt="Drawer (drawer)" width="100%" />
+      </a><br />
+      <strong>抽屉</strong><br />
+      <sub>Drawer · <code>drawer</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/loading.png">
+        <img src="docs/assets/components/loading.png" alt="Loading (loading)" width="100%" />
+      </a><br />
+      <strong>加载</strong><br />
+      <sub>Loading · <code>loading</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/message.png">
+        <img src="docs/assets/components/message.png" alt="Message (message)" width="100%" />
+      </a><br />
+      <strong>消息提示</strong><br />
+      <sub>Message · <code>message</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/message-box.png">
+        <img src="docs/assets/components/message-box.png" alt="Message Box (message-box)" width="100%" />
+      </a><br />
+      <strong>消息弹出框</strong><br />
+      <sub>Message Box · <code>message-box</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/notification.png">
+        <img src="docs/assets/components/notification.png" alt="Notification (notification)" width="100%" />
+      </a><br />
+      <strong>通知</strong><br />
+      <sub>Notification · <code>notification</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/popconfirm.png">
+        <img src="docs/assets/components/popconfirm.png" alt="Popconfirm (popconfirm)" width="100%" />
+      </a><br />
+      <strong>气泡确认框</strong><br />
+      <sub>Popconfirm · <code>popconfirm</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/popover.png">
+        <img src="docs/assets/components/popover.png" alt="Popover (popover)" width="100%" />
+      </a><br />
+      <strong>气泡卡片</strong><br />
+      <sub>Popover · <code>popover</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/tooltip.png">
+        <img src="docs/assets/components/tooltip.png" alt="Tooltip (tooltip)" width="100%" />
+      </a><br />
+      <strong>文字提示</strong><br />
+      <sub>Tooltip · <code>tooltip</code></sub>
+    </td>
+  </tr>
+</table>
+
+### 其他组件 (2)
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/divider.png">
+        <img src="docs/assets/components/divider.png" alt="Divider (divider)" width="100%" />
+      </a><br />
+      <strong>分割线</strong><br />
+      <sub>Divider · <code>divider</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/components/watermark.png">
+        <img src="docs/assets/components/watermark.png" alt="Watermark (watermark)" width="100%" />
+      </a><br />
+      <strong>水印</strong><br />
+      <sub>Watermark · <code>watermark</code> · <code>since 2.4.0</code></sub>
+    </td>
+  </tr>
+</table>
+
+</details>
+
+---
+
+## 🎨 Design Token 与快速示例
+
+```rust
+use std::rc::Rc;
+use element_plus_rune::prelude::*;
+
+let theme = ConfigProvider::new()
+    .primary(hex(0x409EFF))
+    .dark(false)
+    .density(DensityProfile::Standard)
+    .border_radius(4.0)
+    .component_size(ComponentSize::Default)
+    .resolve();
+
+let ui = UiCtx::new(theme, ElLocale::zh_cn(), store.clone(), Rc::new(NoopHost));
+let body = Button::new("主要按钮")
+    .primary()
+    .on_press(|st: &mut AppState| st.clicked += 1)
+    .build(&ui);
+
+ElApp::new(body).build(&ui)
+```
+
+---
+
+## 📦 工作区架构
 
 严格无环的 4-crate DAG 加上交互式画廊应用：
 
@@ -19,127 +955,79 @@
 ep-tokens ──► ep-primitives ──► ep-widgets ──► element-plus-rune ──► examples/ep-gallery
 ```
 
-| Crate / 应用 | 职责 |
+| Crate / 路径 | 职责 |
 | --- | --- |
-| [`crates/ep-tokens`](crates/ep-tokens) | 纯 Rust Element Plus `2.14.10` 设计令牌、IEC 61966-2-1 sRGB 查找表与 `color-mix` 明暗色阶生成器、`ElSeedToken`、`ElTheme`、`ComponentSize`、`DensityProfile`、`CustomToken`、惰性 `ElLocale`（`en-US` / `zh-CN`）+ `CustomLocale`、断点与日历/时间值类型。 |
-| [`crates/ep-primitives`](crates/ep-primitives) | 统一 `&UiCtx`、四层 `OverlayCollector`、`ElApp`、零 `thread_local!` 的帧级 Epoch GC `WidgetStore`、`DesktopHost`（`NoopHost` / `HeadlessHost`，可选 `native-host`）、`98` 个核心官方图标（`core_icons`）、`ime`、`motion`、`dnd`、WGSL `CircularArc`、可复用 `primitives/*` 以及 `testing`（`RuneTestHarness`）。 |
-| [`crates/ep-widgets`](crates/ep-widgets) | 按分类 feature 门控的 Element Plus `2.14.10` 交互组件（`basic`、`configuration`、`form`、`data`、`navigation`、`feedback`、`others`），以及通过 `tools/sync_ep_icons.py` 从 `@element-plus/icons-vue` `v2.3.2` 同步的可选 `293` 图标目录（`full-icons`）。 |
-| [`crates/element-plus-rune`](crates/element-plus-rune) | 对外聚合门面（umbrella facade）、`prelude`、统一 `icons` 模块、`builtin_shaders()` 及完整 feature 矩阵重导出。 |
-| [`examples/ep-gallery`](examples/ep-gallery) | 83 路由交互式组件画廊（`cdylib` + `rlib`，支持桌面 DX12 与 `wasm32` 目标），内置明暗主题、主色、尺寸、密度与语言实时切换，文档文本可选中复制，宽度低于 `768px` 时侧边栏自动折叠为 `Drawer`。 |
+| [`crates/ep-tokens`](crates/ep-tokens) | 纯 Rust Element Plus `2.14.10` 令牌、IEC 61966-2-1 sRGB `color-mix` 明暗生成器、`ElSeedToken`、`ElTheme`、`ComponentSize`、`DensityProfile`、`CustomToken`、惰性 `ElLocale`（`en-US` / `zh-CN`）+ `CustomLocale`、断点与日历/时间值类型。 |
+| [`crates/ep-primitives`](crates/ep-primitives) | 统一 `&UiCtx`、四层 `OverlayCollector`、`ElApp`、零 `thread_local!` 的帧级 GC `WidgetStore`、`DesktopHost`（`NoopHost` / `HeadlessHost`，可选 `native-host`）、`98` 核心图标、`ime`、`motion`、`dnd`、WGSL `CircularArc`、可复用 `primitives/*` 与 `testing`（`RuneTestHarness`）。 |
+| [`crates/ep-widgets`](crates/ep-widgets) | 按分类 feature 门控的 Element Plus `2.14.10` 组件（`basic`、`configuration`、`form`、`data`、`navigation`、`feedback`、`others`）与通过 `tools/sync_ep_icons.py` 同步的 `293` 图标目录（`full-icons`）。 |
+| [`crates/element-plus-rune`](crates/element-plus-rune) | 对外聚合门面、`prelude`、统一 `icons` 模块、`builtin_shaders()` 及 feature 矩阵重导出。 |
+| [`examples/ep-gallery`](examples/ep-gallery) | 83 路由交互式组件画廊（`cdylib` + `rlib`，支持桌面与 `wasm32`），内置主题/尺寸/密度/语言控制、`dev-knobs`、响应式 `Drawer` 与 `perf_bench.rs`。 |
+| [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | 对比官方 Element Plus `2.14.10`（Vue 3 / Playwright）的量化性能与内存实测报告。 |
+| [`tools/parity`](tools/parity/pyproject.toml) | Playwright vs DX12 1:1 自动化对照套件，含 **81 份冻结基线**。 |
 
-## 核心架构亮点
-
-- **内存安全与严格 Lint**：工作区强制 `#![forbid(unsafe_code)]` 与 `unused_must_use = "deny"`，并固定 `anomalyco/rune` 提交版本（`1bdd76cff6eb87317b854ca6e9db1b7e2a9671db`）。
-- **统一 `&UiCtx` + 四层 `OverlayCollector`**：所有组件遵循单一签名 `pub fn build(self, cx: &UiCtx) -> El`。浮层通过 `cx.push_popup` / `cx.push_modal` / `cx.push_notification` / `cx.push_message` 发射，由 `ElApp::new(body).build(&cx)` 按 `popups -> modals -> notifications -> messages` 的 z-order 统一排空。子树可通过 `cx.with_theme(...)`、`cx.with_locale(...)`、`cx.with_host(...)` 与 `cx.with_scope(...)` 派生局部覆盖。
-- **零 `thread_local!` 的 `WidgetStore`（Epoch GC）**：生产代码不使用 `thread_local!` 组件缓存。`WidgetStore` 句柄存放在应用状态 `S` 中，以 `(cx.scope(), key, TypeId)` 为键隔离实例；`ElApp::build(&cx)` / `cx.finish_frame()` 推进帧代次，在 4 帧宽限期后回收未挂载条目（保活容器可使用 `preserve_scope` / `release_scope`）。
-- **纯 Rust `DesktopHost`（可选 `native-host`）**：文件/目录选择、剪贴板与窗口动作全部经由 `cx.host()` 调度。默认构建使用 `NoopHost` 或可脚本化的 `HeadlessHost`，不链接阻塞式 OS 对话框库；原生系统适配（`NativeHost` / `RuneNativeHost`）置于可选 `native-host` feature 后（`rune/native-file-dialog`）。
-- **原汁原味的 `theme-chalk` 明暗生成 + `DensityProfile`**：
-  - 语义基准色：primary `#409EFF`、success `#67C23A`、warning `#E6A23C`、danger/error `#F56C6C`、info `#909399`。
-  - 浅色模式：`light-1..9` 混向 `#FFFFFF`，`dark-2` 混向 `#000000`；深色模式（基准 `#141414`、页面 `#0A0A0A`、浮层 `#1D1E1F`）：`light-1..9` 混向 `#141414`，`dark-2` 混向 `#FFFFFF`，中性半透明色阶经 `mix_overlay_color` 扁平化。
-  - 支持 `ComponentSize`（`Large 40px`、`Default 32px`、`Small 24px`）与桌面端 `DensityProfile`（`Standard 32px`、`Compact 28px`、`DesktopCompact 26px`、`IdeDense 24px`），等宽数字通过 `theme.font_tabular(size)`（`'tnum' 1`）渲染。
-- **惰性 `ElLocale`（`en-US` / `zh-CN`）+ `CustomLocale`**：组件默认文案保存为 `Option<String>`，在 `.build(cx)` 时按 `cx.locale()` 惰性解析（含日历星期/月份与 `first_day_of_week` 规则）。业务扩展实现 `CustomLocale::for_locale(lang_tag)` 并通过 `cx.locale_ext::<T>()` 读取。
-- **GPU 原生抗锯齿圆形与圆弧**：圆形描边/选中态（`Radio`、`Slider`、`ColorPicker`、`Timeline`、色块）采用等奇偶同心无边框圆盘（`ConcentricRing`）。圆形进度/加载/倒计时圆弧复用 `CircularArc`（WGSL 4x RGSS `sd_arc` 着色器，`clock = false`，静态 0 FPS 待机）。
-- **`O(visible)` 虚拟化 `V2` 组件**：`SelectV2`、`TreeV2` 与 `TableV2`（配合 `AutoResizer`）按可见行复杂度渲染，配备双轴 `OverlayScrollbar`，静态保持 0 FPS 空闲。
-- **原语复用与零漂移交互**：组件统一复用 `FieldChrome`、`FieldClearButton`、`PopperFrame`、`PopupDismiss`、`PopupTriggerController`、`MenuSurfaceCard` / `MenuRow` / `MenuRowPalette` / `MenuFocusState`、`CheckIndicator`、`OverlayScrollbar`、`SelectionModel`、`DragSession`、`IconSource`、`Slot` 与 `PartModifiers<P>`。所有拖拽在 `Phase::Down` 保存起始态并支持 Escape 回滚；静态页面保持 0 FPS 待机。
-
-## Cargo Feature 矩阵（`element-plus-rune`）
+### Cargo Feature 矩阵（`element-plus-rune`）
 
 | Feature | 启用内容 | 说明 |
 | --- | --- | --- |
-| `default` | `widgets-full`, `full-icons` | 全量组件库与全部 `293` 个同步官方图标。 |
-| `widgets-full` | `basic`, `configuration`, `form`, `data`, `navigation`, `feedback`, `others`, `ep-widgets/widgets-full` | 启用全部 7 个官方组件分类。 |
-| `basic` | `__widgets`, `ep-widgets/basic` | 基础布局、按钮、图标、链接、滚动条、间距、分隔面板、文本与排版辅助组件。 |
-| `configuration` | `__widgets`, `ep-widgets/configuration` | `ConfigProvider` 及配置相关组件。 |
-| `form` | `basic`, `feedback`, `ep-widgets/form` | 输入框、选择器、表单控件、`Form`、`Upload`、`Transfer`、`Cascader`、`SelectV2`。 |
-| `data` | `basic`, `ep-widgets/data` | `Table`/`TableV2`、`Tree`/`TreeV2`、`Calendar`、`Pagination`、`Progress`、`Image` 等。 |
-| `navigation` | `basic`, `ep-widgets/navigation` | `Affix`、`Anchor`、`Backtop`、`Breadcrumb`、`Dropdown`、`Menu`、`PageHeader`、`Steps`、`Tabs`。 |
-| `feedback` | `basic`, `ep-widgets/feedback` | `Alert`、`Dialog`、`Drawer`、`Loading`、`Message`、`MessageBox`、`Notification`、`Popconfirm`、`Popover`、`Tooltip`。 |
-| `others` | `basic`, `ep-widgets/others` | `Divider`、`Watermark`。 |
-| `full-icons` | `__widgets`, `ep-widgets/full-icons` | 编译完整 `293` 图标目录（`ALL_ICONS`、`find_icon`）；关闭时仍可使用 `ep-primitives::core_icons` 中的 `98` 个核心图标。 |
-| `native-host` | `ep-primitives/native-host`, `ep-widgets?/native-host` | 通过 `rune/native-file-dialog` 启用 `NativeHost` / `RuneNativeHost`（保持 `#![forbid(unsafe_code)]`）。 |
+| `default` | `widgets-full`, `full-icons` | 全量组件库与全部 `293` 枚同步官方图标。 |
+| `widgets-full` | `basic`, `configuration`, `form`, `data`, `navigation`, `feedback`, `others` | 启用全部 7 个官方组件分类。 |
+| `basic` / `configuration` / `others` | 独立最小子集 | 按需裁剪依赖。 |
+| `form` | `basic`, `feedback`, `ep-widgets/form` | 全部 25 个表单与选择器控件（含 `SelectV2`）。 |
+| `data` | `basic`, `ep-widgets/data` | 全部 23 个数据展示控件（含 `Table`/`TableV2`、`Tree`/`TreeV2`、`Calendar`）。 |
+| `navigation` | `basic`, `ep-widgets/navigation` | 全部 9 个导航组件（`Menu`、`Tabs`、`Steps`、`Dropdown` 等）。 |
+| `feedback` | `basic`, `ep-widgets/feedback` | 全部 10 个反馈组件（`Dialog`、`Drawer`、`Message`、`Popover` 等）。 |
+| `full-icons` | `ep-widgets/full-icons` | 完整 `293` 图标目录（关闭时仍内置 `98` 核心图标于 `ep-primitives`）。 |
+| `native-host` | `ep-primitives/native-host`, `ep-widgets?/native-host` | 可选原生文件对话框/剪贴板适配器（`rune/native-file-dialog`，`#![forbid(unsafe_code)]`）。 |
 | `testing` | `ep-primitives/testing`, `ep-widgets?/testing` | 导出 `element_plus_rune::testing`（`RuneTestHarness`、交互驱动、断言、8 向 `run_matrix`、`ScriptBuilder`）。 |
 
-`examples/ep-gallery` 另提供 `dev-knobs`（启用 `rune-knobs/panel`）与 `frame-profile`（`rune/frame-profile`），并在非 `wasm32` 目标上自动启用 `element-plus-rune/native-host`。
+```toml
+# Cargo.toml — 上游 `rune` 固定 Git 提交期间通过 Git 引入
+element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0" }
 
-> 使用 `--no-default-features` 时仅编译 `ep-tokens`、`ep-primitives` 与 `98` 个核心图标，保持 0 警告。
+# 按需裁剪（如仅启用 Form + Data，不带 full-icons）
+element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0", default-features = false, features = ["form", "data"] }
+```
 
-## 快速开始（PowerShell 5.1）
+> **终版验证状态**：`cargo check --workspace --all-targets`、全部 `12/12` Cargo feature 矩阵与 `wasm32-unknown-unknown` 均为 **`0` 警告**；**579/579** Rust 测试通过（`ep-tokens` `33` + `1` doctest、`ep-primitives` `90` + `7` `custom_widget_contract` + `5` `dnd_kit_contract` + `4` doctests、`ep-widgets --all-features` `432`、`ep-gallery` `2` + `route_sweep` `5`），另有 **43/43** `tools/parity` `pytest` 测试与 `openspec validate --specs`（**8/8**）全部通过。
 
-以下命令遵循 Windows PowerShell 5.1 语法（使用 `;` 与 `$LASTEXITCODE`）。
+---
+
+## 🚀 快速开始、Web 预览、基准与快照
 
 ```powershell
-# 全工作区类型检查（含全部目标）
+# 1. 检查工作区、feature 矩阵与 WASM 目标
 cargo check --workspace --all-targets; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-# 运行工作区快测（使用 [profile.test-quick] 降低 Windows 调试符号与链接开销）
-cargo test --profile test-quick --workspace; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-# Cargo feature 矩阵检查
 cargo check -p element-plus-rune --no-default-features; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 cargo check -p element-plus-rune --all-features; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-cargo check -p element-plus-rune --no-default-features --features form; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+cargo check -p ep-gallery --target wasm32-unknown-unknown; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 启动交互式画廊（含实时 dev-knobs 面板）
+# 2. 运行无头测试集（579/579）
+cargo test --profile test-quick --workspace; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+# 3. 运行量化性能与内存基准
+cargo test --profile test-quick -p ep-gallery --test perf_bench -- --ignored --nocapture --test-threads=1
+
+# 4. 启动 83 路由交互画廊（含实时 dev-knobs 面板）
 cargo run --profile test-quick -p ep-gallery --features dev-knobs
-```
 
-### 画廊 CLI 参数与快照截取
+# 5. 本地构建并预览 Web（WASM / WebGPU）版（需安装 wasm-bindgen-cli 0.2.131）
+python tools/build_web.py --dev --serve
 
-`ep-gallery` 提供确定性状态参数（`--scene`、`--component` / `--page`、`--demo`、`--dark`、`--locale`、`--zh`、`--en`、`--compact`、`--ide-dense`、`--component-size`、`--knobs`、`--list-demos`），并保留 Rune 内置截图与脚本参数（`--size`、`--snap`、`--script`、`--strip`、`--crop`）：
-
-```powershell
-# 使用 test-quick + dev-knobs 构建画廊可执行文件
+# 6. 重新截取 8 张预览图、全部 82 张组件快照与顶部 Banner
 cargo build --profile test-quick -p ep-gallery --features dev-knobs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+.\tools\parity\.venv\Scripts\python.exe tools/capture_readme_snaps.py --jobs 4
 
-# 截取深色模式下指定组件示例的 DX12 快照
-.\target\test-quick\ep-gallery.exe --component button --demo basic --dark --snap button-dark.png
-
-# 执行无 BOM UTF-8 JSON 交互脚本并截图
-.\target\test-quick\ep-gallery.exe --component select --script interaction.json --snap select-open.png
-
-# 以 JSON 列出全部交互式示例
-.\target\test-quick\ep-gallery.exe --list-demos
-```
-
-*（若设置了 `$env:CARGO_TARGET_DIR`，请改从 `$env:CARGO_TARGET_DIR\test-quick\` 启动 `ep-gallery.exe`。）*
-
-## 使用 `RuneTestHarness` 进行测试
-
-启用 `testing` feature 后可使用 `element_plus_rune::testing`（`ep_primitives::testing`）：
-
-- **`RuneTestHarness<S>`**：无头多帧 Rune 运行时封装，集成 `UiCtx`、`WidgetStore` 与可脚本化的 `HeadlessHost`。
-- **交互 `drivers`**：如 `press_hold_release`、`drag_and_cancel_with_escape`、`hover_bridge`。
-- **不变量 `assertions`**：`assert_no_duplicate_keys`、`assert_no_sticky_mouse_focus`、`assert_focus_returned`、`assert_motion_curve_and_zero_fps_idle`、`assert_motion_and_reduced_motion`、`assert_store_gc_clean`。
-- **8 向矩阵 `run_matrix`**：通过 `MatrixVariant::all_eight()` 遍历 `(Light / Dark) x (Standard / IdeDense) x (en-US / zh-CN)`。
-- **`ScriptBuilder`**：生成供 `--script` 回放的无 BOM UTF-8 JSON 事件脚本。
-
-```powershell
-# 运行依赖 `testing` feature 的契约测试
-cargo test --profile test-quick -p ep-primitives --features testing --test custom_widget_contract
-cargo test --profile test-quick -p ep-primitives --features testing --test dnd_kit_contract
-```
-
-## 双轨一致性验证（`tools/parity`）
-
-`tools/parity` 将 `element-plus-rune` 与官方 Element Plus `2.14.10` 示例（Vue 3 + Playwright）进行对照校验，并执行双轨治理：
-
-- **`tier1-official`**：全部 79 个官方 Element Plus `2.14.10` 交互组件与 3 个设计令牌页。`mapping.toml` 中的每条上游示例必须归类为 `mapped`、`missing` 或 `skip = "no-css-class-model"`，严禁将 Tier-1 条目标记为 `tier2-desktop`。
-- **`tier2-desktop`**：严格限定用于未来的原生桌面专属扩展（如 `IdeDense` / `DesktopCompact` 展示页或后续同级 crate），通过 `RuneTestHarness` 与 DX12 `--snap` 验收，不污染 Tier-1 覆盖率指标。
-
-```powershell
-# 使用本地 parity 虚拟环境（若已安装 uv，也可改为：uv run --project tools/parity parity <cmd>）
+# 7. 运行官方 Element Plus 2.14.10 对照校验（81 份冻结基线）
 .\tools\parity\.venv\Scripts\python.exe -m parity manifest
-.\tools\parity\.venv\Scripts\python.exe -m parity run
-.\tools\parity\.venv\Scripts\python.exe -m parity baseline
 .\tools\parity\.venv\Scripts\python.exe -m parity check
 ```
 
-如需重新同步官方 SVG 图标（禁止手写近似 SVG 路径），请运行 `tools/sync_ep_icons.py` 从 `.ref/element-plus-icons/packages/svg/` 更新。
+---
 
-## 项目状态
+## 📄 开源协议、参与贡献与致谢
 
-Scope A（`element-plus-rune` `v0.1.0`）已**全部完成**，对应 OpenSpec 变更已归档至 [`openspec/changes/archive/2026-12-31-element-plus-rune-foundation/`](openspec/changes/archive/2026-12-31-element-plus-rune-foundation/)，全部 8 份主规格已同步至 [`openspec/specs/`](openspec/specs/)。
-
-- **组件与示例覆盖**：83/83 实时画廊路由、**605/605（`100.0%`）** 官方 Element Plus `2.14.10` 可见示例完整映射（`missing = 0`、`skipped = 0`，Rune 示例共 `622` 个；Wave 0 `18/18`、P0 `144/144`），以及 `293` 个同步的官方 SVG 图标（`ep-primitives` 内置 `98` 个核心图标）。
-- **构建与测试验证**：`cargo check --workspace --all-targets`、全部 `12/12` `element-plus-rune` Cargo feature 矩阵组合与 `wasm32-unknown-unknown`（`ep-gallery`）均为 `0` 警告；**579/579** Rust 测试通过（`ep-tokens` `33` + doctest `1`、`ep-primitives` `90` + `custom_widget_contract` `7` + `dnd_kit_contract` `5` + doctests `4`、`ep-widgets --all-features` `432`、`ep-gallery` `2` + `route_sweep` `5`）；**43/43** `tools/parity` `pytest` 测试通过。
-- **1:1 样式对齐**：已完成全部 `81` 个官方目录的 Playwright（Element Plus `2.14.10`）vs Rune DX12 真实对照扫描，并在 [`tools/parity/baselines/`](tools/parity/baselines/) 冻结 **81 份基线**（`parity check` 通过，`0` `overflow:`、`0` `interaction-broken`，`53/605` 零问题通过场景，`avg_pct_delta_e_gt_8 = 1.943%`）。
+- 本项目基于 [MIT License](LICENSE) 开源。
+- 欢迎提交 Issue 与 Pull Request — 详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 设计语言、SCSS 令牌公式与官方 SVG 图标对齐 [Element Plus `2.14.10`](https://element-plus.org) 与 [`@element-plus/icons-vue` `v2.3.2`](https://github.com/element-plus/element-plus-icons)；原生 WGPU 渲染与运行时由 [Rune](https://github.com/anomalyco/rune) 驱动。
+- OpenSpec 设计与验收规格见 [`openspec/specs/`](openspec/specs/) 与归档目录 [`openspec/changes/archive/2026-12-31-element-plus-rune-foundation/`](openspec/changes/archive/2026-12-31-element-plus-rune-foundation/)。
+- 如果 `element-plus-rune` 对你有帮助，欢迎点亮一个 **Star**！

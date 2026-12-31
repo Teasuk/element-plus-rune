@@ -1,0 +1,113 @@
+name: Deploy Web Demo (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'crates/**'
+      - 'examples/ep-gallery/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'tools/build_web.py'
+      - 'docs/assets/social-preview.png'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  build:
+    name: Build WASM Web Gallery
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (wasm32-unknown-unknown)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: pages-wasm32
+
+      - name: Install matching wasm-bindgen-cli
+        shell: bash
+        run: |
+          set -euo pipefail
+          WB_VERSION="$(python3 -c 'import tomllib; lock=tomllib.load(open("Cargo.lock","rb")); print(next(p["version"] for p in lock["package"] if p["name"]=="wasm-bindgen"))')"
+          echo "Required wasm-bindgen-cli version: ${WB_VERSION}"
+          mkdir -p "$HOME/.cargo/bin"
+          TAR_URL="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WB_VERSION}/wasm-bindgen-${WB_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          TMP_DIR="$(mktemp -d)"
+          if curl -fsSL "$TAR_URL" -o "$TMP_DIR/wb.tar.gz"; then
+            tar -xzf "$TMP_DIR/wb.tar.gz" -C "$TMP_DIR"
+            cp "$TMP_DIR/wasm-bindgen-${WB_VERSION}-x86_64-unknown-linux-musl/wasm-bindgen" "$HOME/.cargo/bin/wasm-bindgen"
+            chmod +x "$HOME/.cargo/bin/wasm-bindgen"
+          else
+            echo "Prebuilt tarball unavailable; falling back to cargo install"
+            cargo install wasm-bindgen-cli --version "${WB_VERSION}" --locked
+          fi
+          rm -rf "$TMP_DIR"
+          wasm-bindgen --version
+
+      - name: Install binaryen (wasm-opt)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends binaryen || true
+
+      - name: Build release Web gallery
+        shell: bash
+        run: python3 tools/build_web.py --release --opt --out target/web
+
+      - name: Verify staged Pages bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in \
+            target/web/index.html \
+            target/web/app.js \
+            target/web/app_bg.wasm \
+            target/web/.nojekyll \
+            target/web/Inter-Regular.ttf; do
+            test -f "$f"
+          done
+          ls -lh target/web
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/web
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
