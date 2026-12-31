@@ -915,8 +915,13 @@ fn build_link_item(
     let mut link_el = row()
         .key(link_key)
         .role("link")
-        .label(label_text)
-        .w_fit()
+        .label(label_text);
+    link_el = if is_horizontal {
+        link_el.w_fit()
+    } else {
+        link_el.w_full().min_w(0.0)
+    };
+    link_el = link_el
         .py(ANCHOR_LINK_PADDING_Y)
         .clip_x()
         .shrink_by(0.0)
@@ -1043,10 +1048,13 @@ fn build_link_item(
     }
 
     if is_horizontal || link.sub_links.is_empty() {
-        return col()
-            .key(item_key.to_owned())
-            .w_fit()
-            .child(link_el);
+        let item_col = col().key(item_key.to_owned());
+        let item_col = if is_horizontal {
+            item_col.w_fit()
+        } else {
+            item_col.w_full().min_w(0.0)
+        };
+        return item_col.child(link_el);
     }
 
     let mut sub_els = Vec::with_capacity(link.sub_links.len());

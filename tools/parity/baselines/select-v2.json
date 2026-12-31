@@ -1,0 +1,16 @@
+{
+  "component": "select-v2",
+  "mapped_demos": 20,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 20,
+  "total_findings": 153,
+  "findings_by_category": {
+    "layout-minor": 15,
+    "layout-major": 44,
+    "color": 22,
+    "typography": 10,
+    "missing-element": 25,
+    "extra-element": 37
+  }
+}

@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 use element_plus_rune::form::{TreeSelect, TreeSelectNode};
 use element_plus_rune::prelude::*;
-use rune::{El, TextStyle, col, row, text};
+use rune::{El, TextStyle, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, pill_badge};
 
@@ -311,12 +311,27 @@ fn build_basic(cx: &UiCtx) -> El {
 }
 
 fn build_check_strictly(cx: &UiCtx) -> El {
-    row()
+    let theme = cx.theme();
+    let divider = || el().w_full().h(1.0).fill(theme.border_color);
+    let inline_row = |label: &'static str, field: El| {
+        row()
+            .w_full()
+            .min_w(0.0)
+            .flex_wrap()
+            .center_y()
+            .gap(8.0)
+            .child(
+                text(label)
+                    .font(theme.font_base())
+                    .color(theme.text_color_regular),
+            )
+            .child(field)
+    };
+    col()
         .w_full()
-        .flex_wrap()
-        .gap(20.0)
-        .child(labeled_item(
-            "check-strictly",
+        .min_w(0.0)
+        .gap(24.0)
+        .child(
             TreeSelect::new("ts-strict-plain")
                 .width(240.0)
                 .data(sample_data())
@@ -324,10 +339,10 @@ fn build_check_strictly(cx: &UiCtx) -> El {
                 .render_after_expand(false)
                 .on_change_any(record_single(cx))
                 .build(cx),
-            cx,
-        ))
-        .child(labeled_item(
-            "show checkbox",
+        )
+        .child(divider())
+        .child(inline_row(
+            "show checkbox:",
             TreeSelect::new("ts-strict-cb")
                 .width(240.0)
                 .data(sample_data())
@@ -336,10 +351,10 @@ fn build_check_strictly(cx: &UiCtx) -> El {
                 .show_checkbox(true)
                 .on_change_any(record_single(cx))
                 .build(cx),
-            cx,
         ))
-        .child(labeled_item(
-            "show checkbox + check-on-click-node",
+        .child(divider())
+        .child(inline_row(
+            "show checkbox with `check-on-click-node`:",
             TreeSelect::new("ts-strict-click")
                 .width(240.0)
                 .data(sample_data())
@@ -349,7 +364,6 @@ fn build_check_strictly(cx: &UiCtx) -> El {
                 .check_on_click_node(true)
                 .on_change_any(record_single(cx))
                 .build(cx),
-            cx,
         ))
 }
 

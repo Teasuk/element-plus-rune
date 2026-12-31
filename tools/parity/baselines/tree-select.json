@@ -1,0 +1,16 @@
+{
+  "component": "tree-select",
+  "mapped_demos": 8,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 8,
+  "total_findings": 104,
+  "findings_by_category": {
+    "layout-major": 51,
+    "layout-minor": 18,
+    "color": 18,
+    "extra-element": 15,
+    "typography": 1,
+    "missing-element": 1
+  }
+}

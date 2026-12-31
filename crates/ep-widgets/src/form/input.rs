@@ -672,6 +672,7 @@ impl Input {
             pwd_visible,
             render_clear,
             show_clear,
+            render_password,
             show_pwd_visible,
             show_word_limit,
             text_len,
@@ -740,7 +741,7 @@ impl Input {
         let has_suffix = self.suffix.is_some()
             || self.suffix_icon.is_some()
             || fc.show_clear
-            || fc.show_pwd_visible
+            || fc.render_password
             || (fc.show_word_limit && self.word_limit_position == WordLimitPosition::Inside);
 
         let mut content_row = row()
@@ -787,7 +788,7 @@ impl Input {
             if let Some(icon) = &self.suffix_icon {
                 suf = suf.child(ElIcon::new(icon.clone()).size(14.0).color(affix_color).build(cx));
             }
-            if fc.show_pwd_visible {
+            if fc.render_password {
                 let pwd_btn = self.build_password_toggle(fc, affix_color, cx);
                 suf = suf.child(self.parts.apply_part(InputPart::Password, pwd_btn, theme));
             }
@@ -1315,6 +1316,18 @@ impl Input {
             (false, false) => "Show password",
         };
 
+        // Reserve fixed slot width matching `input.vue:80-83` (`visibility: hidden` when empty).
+        if !fc.show_pwd_visible {
+            return el()
+                .key(format!("{}/password", fc.key))
+                .size(16.0, 16.0)
+                .center()
+                .opacity(0.0)
+                .inert()
+                .a11y_hidden()
+                .child(icon_el);
+        }
+
         // Standalone password toggle intentionally omits `preserve_focus_on_press(true)`.
         el().key(format!("{}/password", fc.key))
             .role("button")
@@ -1427,6 +1440,7 @@ struct FieldBuildCtx<'a> {
     pwd_visible: bool,
     render_clear: bool,
     show_clear: bool,
+    render_password: bool,
     show_pwd_visible: bool,
     show_word_limit: bool,
     text_len: usize,

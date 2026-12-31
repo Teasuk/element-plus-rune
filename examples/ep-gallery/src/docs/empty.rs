@@ -4,16 +4,14 @@
 
 use element_plus_rune::basic::{Button, ButtonType};
 use element_plus_rune::data::empty::Empty;
-use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, Shape, ShapeGradient, col, el, row};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
 const BASIC_DESC_MODE_KEY: &str = "empty-doc-basic-desc-mode";
-const CUSTOM_IMG_MODE_KEY: &str = "empty-doc-custom-img-mode";
 const IMAGE_SIZE_KEY: &str = "empty-doc-image-size";
 const BOTTOM_CLICKS_KEY: &str = "empty-doc-bottom-clicks";
 
@@ -121,90 +119,30 @@ fn build_basic_usage(cx: &UiCtx) -> El {
 }
 
 fn build_custom_image(cx: &UiCtx) -> El {
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let theme = cx.theme();
-    let store = cx.store().clone();
-    let scope = cx.scope().to_owned();
-    let mode = store.get_or_insert_with(&scope, CUSTOM_IMG_MODE_KEY, || 0u8);
+    let g = ShapeGradient::linear(
+        [16.0, 12.0],
+        [104.0, 108.0],
+        [(0.0, theme.primary.light_7), (1.0, theme.primary.light_9)],
+    );
+    let badge_shape = Shape::new()
+        .view_box(120.0, 120.0)
+        .rounded_rect_gradient([16.0, 12.0, 88.0, 96.0], 18.0, g)
+        .rounded_rect([32.0, 34.0, 56.0, 10.0], 5.0, theme.primary.light_3)
+        .rounded_rect([32.0, 54.0, 42.0, 8.0], 4.0, theme.primary.light_5)
+        .rounded_rect([32.0, 70.0, 50.0, 8.0], 4.0, theme.primary.light_5)
+        .rounded_rect([46.0, 88.0, 28.0, 8.0], 4.0, theme.primary.base);
+    let custom_slot = Slot::el(
+        el().key("empty-custom-vector-el")
+            .size(120.0, 120.0)
+            .shape(badge_shape),
+    );
 
-    let controls = row()
-        .flex_wrap()
-        .gap(8.0)
-        .child({
-            let st = store.clone();
-            let sc = scope.clone();
-            Button::new(if is_zh { "矢量徽章" } else { "Vector badge" })
-                .key("empty-custom-img-vector")
-                .size(ComponentSize::Small)
-                .button_type(if mode == 0 {
-                    ButtonType::Primary
-                } else {
-                    ButtonType::Default
-                })
-                .plain(mode != 0)
-                .on_press_any(move |_| st.set(&sc, CUSTOM_IMG_MODE_KEY, 0u8))
-                .build(cx)
-        })
-        .child({
-            let st = store.clone();
-            let sc = scope.clone();
-            Button::new(if is_zh { "图标卡片" } else { "Icon card" })
-                .key("empty-custom-img-icon")
-                .size(ComponentSize::Small)
-                .button_type(if mode == 1 {
-                    ButtonType::Primary
-                } else {
-                    ButtonType::Default
-                })
-                .plain(mode != 1)
-                .on_press_any(move |_| st.set(&sc, CUSTOM_IMG_MODE_KEY, 1u8))
-                .build(cx)
-        });
-
-    let custom_slot = if mode == 0 {
-        let g = ShapeGradient::linear(
-            [16.0, 12.0],
-            [104.0, 108.0],
-            [(0.0, theme.primary.light_7), (1.0, theme.primary.light_9)],
-        );
-        let badge_shape = Shape::new()
-            .view_box(120.0, 120.0)
-            .rounded_rect_gradient([16.0, 12.0, 88.0, 96.0], 18.0, g)
-            .rounded_rect([32.0, 34.0, 56.0, 10.0], 5.0, theme.primary.light_3)
-            .rounded_rect([32.0, 54.0, 42.0, 8.0], 4.0, theme.primary.light_5)
-            .rounded_rect([32.0, 70.0, 50.0, 8.0], 4.0, theme.primary.light_5)
-            .rounded_rect([46.0, 88.0, 28.0, 8.0], 4.0, theme.primary.base);
-        Slot::el(el().key("empty-custom-vector-el").size(120.0, 120.0).shape(badge_shape))
-    } else {
-        Slot::el(
-            col()
-                .key("empty-custom-icon-card")
-                .size(112.0, 112.0)
-                .radius(theme.border_radius_round)
-                .fill(theme.fill_color_light)
-                .border(theme.border_width, theme.border_color_lighter)
-                .center()
-                .child(
-                    ElIcon::new(&icons::PICTURE)
-                        .size(48.0)
-                        .color(theme.text_color_placeholder)
-                        .build(cx),
-                ),
-        )
-    };
-
-    col()
-        .w_full()
-        .min_w(0.0)
-        .gap(12.0)
-        .child(controls)
-        .child(
-            Empty::new()
-                .key("empty-custom-image-instance")
-                .image(custom_slot)
-                .image_size(120.0)
-                .build(cx),
-        )
+    Empty::new()
+        .key("empty-custom-image-instance")
+        .image(custom_slot)
+        .image_size(120.0)
+        .build(cx)
 }
 
 fn build_image_size(cx: &UiCtx) -> El {
@@ -249,34 +187,16 @@ fn build_image_size(cx: &UiCtx) -> El {
 
 fn build_bottom_content(cx: &UiCtx) -> El {
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
-    let theme = cx.theme();
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
-    let clicks = store.get_or_insert_with(&scope, BOTTOM_CLICKS_KEY, || 0usize);
 
-    let footer = row()
-        .flex_wrap()
-        .gap(10.0)
-        .center()
-        .child(
-            Button::new(if is_zh { "按钮" } else { "Button" })
-                .key("empty-bottom-btn")
-                .button_type(ButtonType::Primary)
-                .on_press_any(move |_| {
-                    store.update(&scope, BOTTOM_CLICKS_KEY, || 0usize, |c| *c += 1);
-                })
-                .build(cx),
-        )
-        .child(pill_badge(
-            &format!(
-                "{}: {clicks}",
-                if is_zh { "点击次数" } else { "Clicks" }
-            ),
-            theme.primary.light_9,
-            theme.primary.base,
-            Some(theme.primary.light_5),
-            cx,
-        ));
+    let footer = Button::new(if is_zh { "按钮" } else { "Button" })
+        .key("empty-bottom-btn")
+        .button_type(ButtonType::Primary)
+        .on_press_any(move |_| {
+            store.update(&scope, BOTTOM_CLICKS_KEY, || 0usize, |c| *c += 1);
+        })
+        .build(cx);
 
     Empty::new()
         .key("empty-bottom-instance")

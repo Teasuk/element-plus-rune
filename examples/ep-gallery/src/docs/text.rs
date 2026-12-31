@@ -21,7 +21,6 @@ const ALL_TYPES: [(TextType, &str); 6] = [
     (TextType::Danger, "Danger"),
 ];
 
-const TRUNC_WIDE_KEY: &str = "ep-doc-text/trunc-wide";
 const LINE_CLAMP_KEY: &str = "ep-doc-text/line-clamp";
 const MIXED_RATING_KEY: &str = "ep-doc-text/mixed-rating";
 
@@ -162,21 +161,12 @@ fn build_sizes(cx: &UiCtx) -> El {
 }
 
 fn build_truncated(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let scope = cx.scope().to_owned();
-    let store = cx.store().clone();
-    let is_wide = store.get::<bool>(&scope, TRUNC_WIDE_KEY).unwrap_or(false);
-    let target_w = if is_wide { 360.0 } else { 150.0 };
-
-    let toggle_scope = scope.clone();
-    let toggle_store = store.clone();
-
     col()
         .w_full()
         .min_w(0.0)
         .gap(12.0)
         .child(
-            Text::new("Self element set width 150px")
+            Text::new("Self element set width 100px")
                 .key("text-trunc-self")
                 .w(150.0)
                 .truncated(true)
@@ -196,62 +186,12 @@ fn build_truncated(cx: &UiCtx) -> El {
         .child(
             row()
                 .w_full()
-                .flex_wrap()
-                .gap(10.0)
-                .center_y()
-                .child(
-                    Button::new(if is_wide {
-                        "Set width: 150px (truncate)"
-                    } else {
-                        "Set width: 360px (fit)"
-                    })
-                    .key("text-trunc-toggle-width")
-                    .size(ComponentSize::Small)
-                    .primary()
-                    .plain(true)
-                    .on_press_any(move |_tx| {
-                        toggle_store.set(&toggle_scope, TRUNC_WIDE_KEY, !is_wide);
-                    })
-                    .build(cx),
-                )
-                .child(
-                    text(format!("Hover width: {target_w:.0}px"))
-                        .font(theme.font_tabular(theme.font_size_extra_small))
-                        .color(theme.text_color_secondary),
-                ),
-        )
-        .child(
-            row()
-                .w_full()
                 .min_w(0.0)
                 .child(
                     Text::new("Show tooltip only when the text is truncated")
                         .key("text-trunc-auto-tip")
-                        .w(target_w)
-                        .truncated(true)
-                        .build(cx),
-                ),
-        )
-        .child(
-            row()
-                .w_full()
-                .flex_wrap()
-                .gap(16.0)
-                .center_y()
-                .child(
-                    Text::new("Tooltip suppressed via empty string")
-                        .key("text-trunc-no-tip")
                         .w(150.0)
                         .truncated(true)
-                        .tooltip("")
-                        .build(cx),
-                )
-                .child(
-                    Text::new("Custom tooltip override text here")
-                        .key("text-trunc-custom-tip")
-                        .w(150.0)
-                        .truncated(true)
-                        .tooltip("Custom overflow tooltip")
                         .build(cx),
                 ),
         )

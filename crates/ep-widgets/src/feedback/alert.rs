@@ -33,6 +33,8 @@ const ICON_GAP_NORMAL: f32 = 8.0;
 const ICON_GAP_BIG: f32 = 12.0;
 /// Title/custom-close line-height in logical px (`line-height: 24px`).
 const TITLE_LINE_HEIGHT_PX: f32 = 24.0;
+/// Description normal line-height multiplier matching browser default (`~20px` at `14px`).
+const DESCRIPTION_LINE_HEIGHT_RATIO: f32 = 1.4;
 /// Default close icon glyph size (`$alert.close-font-size: 16px`).
 const CLOSE_ICON_SIZE: f32 = 16.0;
 /// Default close icon button hit box size (centered around the `16px` glyph).
@@ -300,7 +302,8 @@ impl Alert {
             theme.font_size_base
         };
         let title_font = TextStyle::new(title_font_size, 400.0).lh(TITLE_LINE_HEIGHT_PX);
-        let desc_font = TextStyle::new(theme.font_size_base, 400.0).lh(theme.line_height_base);
+        let desc_font = TextStyle::new(theme.font_size_base, 400.0)
+            .lh((theme.font_size_base * DESCRIPTION_LINE_HEIGHT_RATIO).round());
         let close_text_font =
             TextStyle::new(theme.font_size_base, 400.0).lh(TITLE_LINE_HEIGHT_PX);
 

@@ -1,0 +1,16 @@
+{
+  "component": "config-provider",
+  "mapped_demos": 8,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 8,
+  "total_findings": 280,
+  "findings_by_category": {
+    "layout-major": 149,
+    "color": 34,
+    "missing-element": 21,
+    "extra-element": 46,
+    "layout-minor": 17,
+    "typography": 13
+  }
+}

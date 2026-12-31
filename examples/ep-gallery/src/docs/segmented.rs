@@ -142,10 +142,12 @@ fn build_basic(cx: &UiCtx) -> El {
     let on_def = make_shared_on_change(cx, BASIC_VALUE_KEY);
     let on_sm = make_shared_on_change(cx, BASIC_VALUE_KEY);
 
-    col()
+    row()
         .w_full()
         .min_w(0.0)
-        .gap(16.0)
+        .flex_wrap()
+        .gap(4.0)
+        .center_y()
         .child(
             Segmented::new()
                 .key("doc-seg-basic-lg")
@@ -254,7 +256,11 @@ fn render_fruit_item(opt: &SegmentedOption, selected: bool, disabled: bool, pad:
                 .color(fg)
                 .build(cx),
         )
-        .child(text(opt.value.clone()).font(theme.font_base()).color(fg))
+        .child(
+            text(opt.value.clone())
+                .font(theme.font_base().lh((theme.font_size_base * 1.15).round()))
+                .color(fg),
+        )
 }
 
 fn build_custom_content(cx: &UiCtx) -> El {

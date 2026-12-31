@@ -188,19 +188,18 @@ fn build_basic(ctrl: &NotificationController, cx: &UiCtx) -> El {
 
 fn build_types(ctrl: &NotificationController, cx: &UiCtx) -> El {
     let specs = [
-        (NotificationType::Primary, ButtonType::Primary, "Primary", "This is a primary message"),
-        (NotificationType::Success, ButtonType::Success, "Success", "This is a success message"),
-        (NotificationType::Warning, ButtonType::Warning, "Warning", "This is a warning message"),
-        (NotificationType::Info, ButtonType::Info, "Info", "This is an info message"),
-        (NotificationType::Error, ButtonType::Danger, "Error", "This is an error message"),
+        (NotificationType::Primary, "Primary", "This is a primary message"),
+        (NotificationType::Success, "Success", "This is a success message"),
+        (NotificationType::Warning, "Warning", "This is a warning message"),
+        (NotificationType::Info, "Info", "This is an info message"),
+        (NotificationType::Error, "Error", "This is an error message"),
     ];
 
     row().flex_wrap().gap(10.0).children(
-        specs.into_iter().map(|(nty, bty, title, msg)| {
+        specs.into_iter().map(|(nty, title, msg)| {
             let ctrl = ctrl.clone();
             Button::new(title)
                 .key(format!("notif-btn-type-{}", nty.as_str()))
-                .button_type(bty)
                 .plain(true)
                 .on_press(move |_st: &mut GalleryState| {
                     let _ = ctrl.open(

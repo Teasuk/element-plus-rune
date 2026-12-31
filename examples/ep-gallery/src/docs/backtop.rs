@@ -5,33 +5,23 @@
 use element_plus_rune::basic::Button;
 use element_plus_rune::icons;
 use element_plus_rune::navigation::backtop::{
-    BACKTOP_SIZE, Backtop, BacktopHandle, DEFAULT_BACKTOP_BOTTOM, DEFAULT_BACKTOP_RIGHT,
-    DEFAULT_BACKTOP_VISIBILITY_HEIGHT,
+    BACKTOP_SIZE, Backtop, BacktopHandle, DEFAULT_BACKTOP_VISIBILITY_HEIGHT,
 };
 use element_plus_rune::prelude::*;
-use rune::{El, ScrollGlide, ScrollPos, ScrollSpec, StateAccess, Tx, col, el, row, text};
+use rune::{El, ScrollGlide, ScrollSpec, Tx, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
 const STORE_SCOPE: &str = "ep-doc-backtop";
-const KEY_BASIC_PRESSES: &str = "basic-presses";
 const KEY_CUSTOM_PRESSES: &str = "custom-presses";
-const KEY_TARGET_STATE: &str = "target-state";
 
-const BASIC_SCROLLER_KEY: &str = "bt-basic-scroller";
 const BASIC_BACKTOP_KEY: &str = "bt-basic-btn";
 const CUSTOM_SCROLLER_KEY: &str = "bt-custom-scroller";
 const CUSTOM_BACKTOP_KEY: &str = "bt-custom-btn";
 const TARGET_SCROLLER_KEY: &str = "bt-target-scroller";
 const TARGET_BACKTOP_KEY: &str = "bt-target-btn";
-
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-struct TargetDemoState {
-    scroll_top: f32,
-    presses: usize,
-}
 
 pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
@@ -120,87 +110,27 @@ fn scroll_demo_row(key: String, idx: usize, hint: &str, cx: &UiCtx) -> El {
 fn build_basic(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
-    let presses = cx
-        .store()
-        .get_or_insert_with(STORE_SCOPE, KEY_BASIC_PRESSES, || 0usize);
-    let store_press = cx.store().clone();
-
-    let handle = BacktopHandle::new(BASIC_BACKTOP_KEY);
-    let items = (1..=30).map(|i| {
-        scroll_demo_row(
-            format!("bt-basic-row-{i}"),
-            i,
-            if is_zh {
-                "向下滚动超过 200px 后右下角显示回到顶部按钮。"
-            } else {
-                "Scroll down past 200px to see the bottom-right Backtop button."
-            },
-            cx,
-        )
-    });
-
-    let scroller = col()
-        .key(BASIC_SCROLLER_KEY)
-        .w_full()
-        .h(260.0)
-        .padding(12.0)
-        .gap(6.0)
-        .scroll(ScrollSpec { stick_bottom: false })
-        .children(items);
-    let scroller = handle.attach_observer(scroller, cx);
-
     let backtop = Backtop::new()
         .key(BASIC_BACKTOP_KEY)
-        .target_scroll_key(BASIC_SCROLLER_KEY)
         .visibility_height(DEFAULT_BACKTOP_VISIBILITY_HEIGHT)
-        .right(DEFAULT_BACKTOP_RIGHT)
-        .bottom(DEFAULT_BACKTOP_BOTTOM)
-        .on_press_any(move |_| {
-            let cur = store_press
-                .get::<usize>(STORE_SCOPE, KEY_BASIC_PRESSES)
-                .unwrap_or(0);
-            store_press.set(STORE_SCOPE, KEY_BASIC_PRESSES, cur + 1);
-        })
+        .right(100.0)
+        .bottom(100.0)
         .build(cx);
 
-    let toolbar = row()
-        .flex_wrap()
-        .gap(8.0)
-        .center_y()
-        .child(
-            Button::new(if is_zh { "滚动到底部" } else { "Jump Down" })
-                .key("bt-basic-jump")
-                .size(ComponentSize::Small)
-                .icon(&icons::CARET_BOTTOM)
-                .on_press_any(|tx: &mut Tx| {
-                    tx.scroll_to_glide(
-                        BASIC_SCROLLER_KEY,
-                        0.0,
-                        520.0,
-                        ScrollGlide::new().pre_jump(false),
-                    );
-                })
-                .build(cx),
-        )
-        .child(pill_badge(
-            &format!("{}: {presses}", if is_zh { "触发次数" } else { "Triggers" }),
-            theme.primary.light_9,
-            theme.primary.base,
-            Some(theme.primary.light_5),
-            cx,
-        ));
-
-    let viewport = el()
-        .key("bt-basic-viewport")
+    row()
         .w_full()
-        .h(260.0)
-        .radius(theme.border_radius_base)
-        .border(1.0, theme.border_color_light)
-        .fill(theme.bg_color)
-        .child(scroller)
-        .child(backtop);
-
-    col().w_full().gap(10.0).child(toolbar).child(viewport)
+        .min_w(0.0)
+        .child(
+            text(if is_zh {
+                "向下滚动以查看右下角按钮。"
+            } else {
+                "Scroll down to see the bottom-right button."
+            })
+            .font(theme.font_base())
+            .color(theme.text_color_regular)
+            .wrap(),
+        )
+        .child(backtop)
 }
 
 fn build_custom(cx: &UiCtx) -> El {
@@ -308,24 +238,22 @@ fn build_custom(cx: &UiCtx) -> El {
 fn build_target_element(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
-    let state = cx
-        .store()
-        .get_or_insert_with(STORE_SCOPE, KEY_TARGET_STATE, TargetDemoState::default);
-    let store_scroll = cx.store().clone();
-    let store_press = cx.store().clone();
-
     let handle = BacktopHandle::new(TARGET_BACKTOP_KEY);
+    let line = if is_zh {
+        "滚动此容器以查看右下角按钮。"
+    } else {
+        "Scroll the container to see the button."
+    };
     let items = (1..=30).map(|i| {
-        scroll_demo_row(
-            format!("bt-target-row-{i}"),
-            i,
-            if is_zh {
-                "滚动此容器以查看右下角按钮。"
-            } else {
-                "Scroll the container to see the button."
-            },
-            cx,
-        )
+        el().key(format!("bt-target-row-{i}"))
+            .w_full()
+            .py(14.0)
+            .shrink_by(0.0)
+            .child(
+                text(line)
+                    .font(theme.font_base())
+                    .color(theme.text_color_regular),
+            )
     });
 
     let scroller = col()
@@ -333,28 +261,8 @@ fn build_target_element(cx: &UiCtx) -> El {
         .w_full()
         .h(200.0)
         .px(16.0)
-        .py(8.0)
-        .gap(6.0)
         .scroll(ScrollSpec { stick_bottom: false })
-        .children(items)
-        .chain_scroll_offset_handler(move |_: StateAccess<'_>, pos: ScrollPos, tx: &mut Tx| {
-            let cur = store_scroll
-                .get::<TargetDemoState>(STORE_SCOPE, KEY_TARGET_STATE)
-                .unwrap_or_default();
-            let rounded = pos.offset[1].round();
-            if (rounded - cur.scroll_top.round()).abs() >= 1.0 {
-                store_scroll.set(
-                    STORE_SCOPE,
-                    KEY_TARGET_STATE,
-                    TargetDemoState {
-                        scroll_top: rounded,
-                        presses: cur.presses,
-                    },
-                );
-            } else {
-                tx.live_only();
-            }
-        });
+        .children(items);
     let scroller = handle.attach_observer(scroller, cx);
 
     let backtop = Backtop::new()
@@ -363,81 +271,15 @@ fn build_target_element(cx: &UiCtx) -> El {
         .visibility_height(DEFAULT_BACKTOP_VISIBILITY_HEIGHT)
         .right(20.0)
         .bottom(20.0)
-        .on_press_any(move |_| {
-            let cur = store_press
-                .get::<TargetDemoState>(STORE_SCOPE, KEY_TARGET_STATE)
-                .unwrap_or_default();
-            store_press.set(
-                STORE_SCOPE,
-                KEY_TARGET_STATE,
-                TargetDemoState {
-                    scroll_top: cur.scroll_top,
-                    presses: cur.presses + 1,
-                },
-            );
-        })
         .build(cx);
 
-    let toolbar = row()
-        .flex_wrap()
-        .gap(8.0)
-        .center_y()
-        .child(
-            Button::new(if is_zh { "滚动到 600px" } else { "Scroll to 600px" })
-                .key("bt-target-jump")
-                .size(ComponentSize::Small)
-                .icon(&icons::CARET_BOTTOM)
-                .on_press_any(|tx: &mut Tx| {
-                    tx.scroll_to_glide(
-                        TARGET_SCROLLER_KEY,
-                        0.0,
-                        600.0,
-                        ScrollGlide::new().pre_jump(false),
-                    );
-                })
-                .build(cx),
-        )
-        .child(
-            Button::new(if is_zh { "重置顶部" } else { "Reset Top" })
-                .key("bt-target-reset")
-                .size(ComponentSize::Small)
-                .icon(&icons::REFRESH_LEFT)
-                .on_press_any(|tx: &mut Tx| {
-                    tx.scroll_to_glide(
-                        TARGET_SCROLLER_KEY,
-                        0.0,
-                        0.0,
-                        ScrollGlide::new().pre_jump(false),
-                    );
-                })
-                .build(cx),
-        )
-        .child(pill_badge(
-            &format!("scrollTop: {}px", state.scroll_top.round() as i32),
-            theme.fill_color_light,
-            theme.text_color_regular,
-            Some(theme.border_color_light),
-            cx,
-        ))
-        .child(pill_badge(
-            &format!("{}: {}", if is_zh { "回顶次数" } else { "Clicks" }, state.presses),
-            theme.primary.light_9,
-            theme.primary.base,
-            Some(theme.primary.light_5),
-            cx,
-        ));
-
-    let viewport = el()
-        .key("bt-target-viewport")
+    el().key("bt-target-viewport")
         .w_full()
         .h(200.0)
-        .radius(theme.border_radius_base)
         .border(1.0, theme.border_color)
         .fill(theme.bg_color)
         .child(scroller)
-        .child(backtop);
-
-    col().w_full().gap(10.0).child(toolbar).child(viewport)
+        .child(backtop)
 }
 
 const BACKTOP_API_ROWS: &[ApiRow] = &[

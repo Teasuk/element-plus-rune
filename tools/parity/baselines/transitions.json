@@ -1,0 +1,14 @@
+{
+  "component": "transitions",
+  "mapped_demos": 3,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 3,
+  "total_findings": 40,
+  "findings_by_category": {
+    "layout-major": 16,
+    "color": 8,
+    "layout-minor": 8,
+    "typography": 8
+  }
+}

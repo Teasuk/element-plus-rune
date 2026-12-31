@@ -3,6 +3,7 @@
 //! Mirrors `.ref/element-plus/docs/examples/input-tag/{basic,max,tag,draggable,delimiter,trigger,size,disabled,clearable,clear-icon,prefix-suffix,collapse}.vue`.
 
 use element_plus_rune::basic::{Button, ButtonType};
+use element_plus_rune::data::segmented::{Segmented, SegmentedOption};
 use element_plus_rune::form::input_tag::{
     InputTag, InputTagEffect, InputTagTrigger, InputTagType,
 };
@@ -196,58 +197,56 @@ fn build_tag(cx: &UiCtx) -> El {
     let scope = cx.scope();
     let cfg = store.get_or_insert_with(scope, TAG_STYLE_KEY, TagStyleState::default);
 
-    let type_bar = row()
-        .flex_wrap()
-        .gap(6.0)
-        .children(ALL_TAG_TYPES.iter().map(|&(ty, label)| {
-            let active = cfg.tag_type == ty;
-            let st = store.clone();
-            let sc = scope.to_owned();
-            Button::new(label)
-                .key(format!("it-tag-type-{label}"))
-                .size(ComponentSize::Small)
-                .button_type(if active {
-                    ButtonType::Primary
-                } else {
-                    ButtonType::Default
-                })
-                .plain(!active)
-                .on_press_any(move |_| {
-                    st.update(&sc, TAG_STYLE_KEY, TagStyleState::default, |entry| {
-                        entry.tag_type = ty;
-                    });
-                })
-                .build(cx)
-        }));
+    let active_type_label = ALL_TAG_TYPES
+        .iter()
+        .find(|&&(ty, _)| ty == cfg.tag_type)
+        .map_or("primary", |&(_, label)| label);
+    let active_effect_label = ALL_TAG_EFFECTS
+        .iter()
+        .find(|&&(eff, _)| eff == cfg.tag_effect)
+        .map_or("plain", |&(_, label)| label);
 
-    let effect_bar = row()
-        .flex_wrap()
-        .gap(6.0)
-        .children(ALL_TAG_EFFECTS.iter().map(|&(eff, label)| {
-            let active = cfg.tag_effect == eff;
-            let st = store.clone();
-            let sc = scope.to_owned();
-            Button::new(label)
-                .key(format!("it-tag-eff-{label}"))
-                .size(ComponentSize::Small)
-                .button_type(if active {
-                    ButtonType::Primary
-                } else {
-                    ButtonType::Default
-                })
-                .plain(!active)
-                .on_press_any(move |_| {
-                    st.update(&sc, TAG_STYLE_KEY, TagStyleState::default, |entry| {
-                        entry.tag_effect = eff;
-                    });
-                })
-                .build(cx)
-        }));
+    let st_type = store.clone();
+    let sc_type = scope.to_owned();
+    let type_bar = Segmented::new()
+        .key("it-tag-type-seg")
+        .options(ALL_TAG_TYPES.iter().map(|&(_, label)| SegmentedOption::new(label)))
+        .value(active_type_label)
+        .on_change_any(move |_, val, _| {
+            if let Some(&(ty, _)) = ALL_TAG_TYPES.iter().find(|&&(_, label)| label == val) {
+                st_type.update(&sc_type, TAG_STYLE_KEY, TagStyleState::default, |entry| {
+                    entry.tag_type = ty;
+                });
+            }
+        })
+        .build(cx);
+
+    let st_eff = store.clone();
+    let sc_eff = scope.to_owned();
+    let effect_bar = Segmented::new()
+        .key("it-tag-eff-seg")
+        .options(ALL_TAG_EFFECTS.iter().map(|&(_, label)| SegmentedOption::new(label)))
+        .value(active_effect_label)
+        .on_change_any(move |_, val, _| {
+            if let Some(&(eff, _)) = ALL_TAG_EFFECTS.iter().find(|&&(_, label)| label == val) {
+                st_eff.update(&sc_eff, TAG_STYLE_KEY, TagStyleState::default, |entry| {
+                    entry.tag_effect = eff;
+                });
+            }
+        })
+        .build(cx);
 
     col()
         .w_full()
-        .gap(12.0)
-        .child(row().flex_wrap().gap(12.0).center_y().child(type_bar).child(effect_bar))
+        .gap(16.0)
+        .child(
+            row()
+                .flex_wrap()
+                .gaps(8.0, 20.0)
+                .center_y()
+                .child(type_bar)
+                .child(effect_bar),
+        )
         .child(
             InputTag::new()
                 .key("it-demo-tag")
@@ -420,13 +419,6 @@ fn build_prefix_suffix(cx: &UiCtx) -> El {
 
 fn build_collapse(cx: &UiCtx) -> El {
     let theme = cx.theme();
-    let sample = vec![
-        "tag1".to_owned(),
-        "tag2".to_owned(),
-        "tag3".to_owned(),
-        "tag4".to_owned(),
-        "tag5".to_owned(),
-    ];
 
     col()
         .w_full()
@@ -439,7 +431,6 @@ fn build_collapse(cx: &UiCtx) -> El {
         .child(
             InputTag::new()
                 .key("it-demo-collapse-basic")
-                .default_value(sample.clone())
                 .collapse_tags(true)
                 .placeholder("Please input")
                 .aria_label("Please click the Enter key after input")
@@ -453,7 +444,6 @@ fn build_collapse(cx: &UiCtx) -> El {
         .child(
             InputTag::new()
                 .key("it-demo-collapse-tooltip")
-                .default_value(sample.clone())
                 .collapse_tags(true)
                 .collapse_tags_tooltip(true)
                 .placeholder("Please input")
@@ -461,14 +451,13 @@ fn build_collapse(cx: &UiCtx) -> El {
                 .build(cx),
         )
         .child(
-            text("use max-collapse-tags (3)")
+            text("use max-collapse-tags")
                 .font(theme.font_sm())
                 .color(theme.text_color_secondary),
         )
         .child(
             InputTag::new()
                 .key("it-demo-collapse-max")
-                .default_value(sample)
                 .collapse_tags(true)
                 .collapse_tags_tooltip(true)
                 .max_collapse_tags(3)

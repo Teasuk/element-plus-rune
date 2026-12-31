@@ -1547,12 +1547,8 @@ fn build_header(
                 dp.month_label(view_date.month).to_owned(),
                 month_target,
             );
-            // Strictly obey `dp.month_before_year` (`en-US`: Month Year; `zh-CN`: Year Month).
-            if dp.month_before_year {
-                row().center_y().gap(4.0).child(month_el).child(year_el)
-            } else {
-                row().center_y().gap(4.0).child(year_el).child(month_el)
-            }
+            // Match official Element Plus `panel-date-pick.vue`: `YYYY MMMM` order across locales.
+            row().center_y().gap(4.0).child(year_el).child(month_el)
         }
     };
 
@@ -2118,19 +2114,19 @@ fn build_cell(ctx: &PanelBuildCtx<'_>, spec: CellVisual) -> El {
     let in_range_bg = theme.primary.light_9;
     let active_bg = theme.primary.base;
 
-    let fg = if spec.disabled {
-        theme.text_color_placeholder
-    } else if spec.is_selected {
+    let fg = if spec.is_selected && !spec.disabled {
         theme.color_white
     } else if spec.is_today {
         theme.primary.base
+    } else if spec.disabled {
+        theme.text_color_placeholder
     } else if !spec.in_current_month {
         theme.text_color_placeholder
     } else {
         theme.text_color_regular
     };
 
-    let weight = if spec.is_today && !spec.disabled {
+    let weight = if spec.is_today {
         700.0
     } else {
         400.0
@@ -2555,7 +2551,7 @@ mod tests {
         assert!(!h_en.runtime().animating(), "static panel must idle at 0 FPS");
         let (en_m, _) = h_en.presented("dpp-en-left-month-label").expect("en month");
         let (en_y, _) = h_en.presented("dpp-en-left-year-label").expect("en year");
-        assert!(en_m[0] < en_y[0], "en-US must place Month before Year");
+        assert!(en_y[0] < en_m[0], "en-US matches official Element Plus Year Month order");
         assert!(h_en.presented("dpp-en-now").is_some());
 
         let h_zh = RuneTestHarness::with_config(

@@ -8,26 +8,24 @@ use element_plus_rune::data::statistic::{Countdown, Statistic};
 use element_plus_rune::feedback::Tooltip;
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
-use rune::{Align, El, col, row, text};
+use rune::{Align, El, col, el, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
-const BASIC_TX_KEY: &str = "ep-gallery/statistic/basic-tx";
 const COUNTDOWN_STATE_KEY: &str = "ep-gallery/statistic/countdown-state";
 const FORMAT_STATE_KEY: &str = "ep-gallery/statistic/format-state";
 
 const VIP_INITIAL_MS: i64 = 48 * 60 * 60 * 1000;
 const GRAB_INITIAL_MS: i64 = 7 * 60 * 60 * 1000;
 const NEXT_MONTH_INITIAL_MS: i64 = 12 * 24 * 60 * 60 * 1000 + 5 * 60 * 60 * 1000 + 42 * 60 * 1000;
+const NEXT_MONTH_DATE_STR: &str = "2027-01-01";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct CountdownDemoState {
     vip_ms: i64,
     running: bool,
-    finish_count: usize,
-    last_event: String,
 }
 
 impl Default for CountdownDemoState {
@@ -35,8 +33,6 @@ impl Default for CountdownDemoState {
         Self {
             vip_ms: VIP_INITIAL_MS,
             running: false, // Paused by default for 0 FPS static snaps.
-            finish_count: 0,
-            last_event: "paused".to_owned(),
         }
     }
 }
@@ -151,18 +147,6 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
 
 fn build_basic(cx: &UiCtx) -> El {
     let theme = cx.theme();
-    let tx_val = cx
-        .store()
-        .get::<f64>(cx.scope(), BASIC_TX_KEY)
-        .unwrap_or(172_000.0);
-
-    let store_zero = cx.store().clone();
-    let scope_zero = cx.scope().to_owned();
-    let store_inc = cx.store().clone();
-    let scope_inc = cx.scope().to_owned();
-    let store_reset = cx.store().clone();
-    let scope_reset = cx.scope().to_owned();
-
     let icon_color = theme.text_color_regular;
     let ratio_title = row()
         .center_y()
@@ -200,7 +184,7 @@ fn build_basic(cx: &UiCtx) -> El {
         .col(
             Col::new(6).xs(24).sm(12).md(6).child(
                 col().w_full().align(Align::Center).pb(12.0).child(
-                    Statistic::new(tx_val)
+                    Statistic::new(172_000.0)
                         .key("stat-basic-tx")
                         .title("Total Transactions")
                         .center()
@@ -227,43 +211,7 @@ fn build_basic(cx: &UiCtx) -> El {
         )
         .build(cx);
 
-    let controls = row()
-        .flex_wrap()
-        .gap(8.0)
-        .justify_center()
-        .center_y()
-        .child(
-            Button::new("0")
-                .key("stat-basic-set-zero")
-                .size(ComponentSize::Small)
-                .on_press_any(move |_| store_zero.set(&scope_zero, BASIC_TX_KEY, 0.0_f64))
-                .build(cx),
-        )
-        .child(
-            Button::new("+1,250")
-                .key("stat-basic-inc")
-                .size(ComponentSize::Small)
-                .on_press_any(move |_| {
-                    store_inc.update_in_place(
-                        &scope_inc,
-                        BASIC_TX_KEY,
-                        || 172_000.0_f64,
-                        |v| *v += 1_250.0,
-                    );
-                })
-                .build(cx),
-        )
-        .child(
-            Button::new("Reset 172,000")
-                .key("stat-basic-reset")
-                .size(ComponentSize::Small)
-                .primary()
-                .plain(true)
-                .on_press_any(move |_| store_reset.set(&scope_reset, BASIC_TX_KEY, 172_000.0_f64))
-                .build(cx),
-        );
-
-    col().w_full().gap(12.0).child(grid).child(controls)
+    el().w_full().min_w(0.0).clip_x().child(grid)
 }
 
 fn build_countdown(cx: &UiCtx) -> El {
@@ -275,14 +223,6 @@ fn build_countdown(cx: &UiCtx) -> El {
 
     let st_reset = cx.store().clone();
     let sc_reset = cx.scope().to_owned();
-    let st_toggle = cx.store().clone();
-    let sc_toggle = cx.scope().to_owned();
-    let st_step_s = cx.store().clone();
-    let sc_step_s = cx.scope().to_owned();
-    let st_step_h = cx.store().clone();
-    let sc_step_h = cx.scope().to_owned();
-    let st_fin_btn = cx.store().clone();
-    let sc_fin_btn = cx.scope().to_owned();
     let st_fin_cb = cx.store().clone();
     let sc_fin_cb = cx.scope().to_owned();
 
@@ -321,7 +261,7 @@ fn build_countdown(cx: &UiCtx) -> El {
             Col::new(8).xs(24).sm(12).md(8).child(
                 col()
                     .w_full()
-                    .align(Align::Center)
+                    .align(Align::Start)
                     .gap(8.0)
                     .pb(12.0)
                     .child(
@@ -336,9 +276,7 @@ fn build_countdown(cx: &UiCtx) -> El {
                                     COUNTDOWN_STATE_KEY,
                                     CountdownDemoState::default,
                                     |d| {
-                                        d.finish_count += 1;
                                         d.running = false;
-                                        d.last_event = "finish".to_owned();
                                     },
                                 );
                             })
@@ -346,25 +284,21 @@ fn build_countdown(cx: &UiCtx) -> El {
                             .build(cx),
                     )
                     .child(
-                        row().w_full().justify_center().child(
-                            Button::new("Reset")
-                                .key("stat-cd-reset-btn")
-                                .primary()
-                                .size(ComponentSize::Small)
-                                .on_press_any(move |_| {
-                                    st_reset.update_in_place(
-                                        &sc_reset,
-                                        COUNTDOWN_STATE_KEY,
-                                        CountdownDemoState::default,
-                                        |d| {
-                                            d.vip_ms = VIP_INITIAL_MS;
-                                            d.running = false;
-                                            d.last_event = "reset".to_owned();
-                                        },
-                                    );
-                                })
-                                .build(cx),
-                        ),
+                        Button::new("Reset")
+                            .key("stat-cd-reset-btn")
+                            .primary()
+                            .on_press_any(move |_| {
+                                st_reset.update_in_place(
+                                    &sc_reset,
+                                    COUNTDOWN_STATE_KEY,
+                                    CountdownDemoState::default,
+                                    |d| {
+                                        d.vip_ms = VIP_INITIAL_MS;
+                                        d.running = false;
+                                    },
+                                );
+                            })
+                            .build(cx),
                     ),
             ),
         )
@@ -372,7 +306,7 @@ fn build_countdown(cx: &UiCtx) -> El {
             Col::new(8).xs(24).sm(12).md(8).child(
                 col()
                     .w_full()
-                    .align(Align::Center)
+                    .align(Align::Start)
                     .gap(8.0)
                     .pb(12.0)
                     .child(
@@ -385,115 +319,15 @@ fn build_countdown(cx: &UiCtx) -> El {
                             .build(cx),
                     )
                     .child(
-                        text("Format: DD [days] HH:mm:ss")
-                            .font(theme.font_extra_small())
-                            .color(theme.text_color_secondary),
+                        text(NEXT_MONTH_DATE_STR)
+                            .font(theme.font_base())
+                            .color(theme.text_color_primary),
                     ),
             ),
         )
         .build(cx);
 
-    let toggle_label = if st.running { "Pause" } else { "Arm Wake" };
-    let toggle_icon = if st.running {
-        &icons::catalog::VIDEO_PAUSE
-    } else {
-        &icons::catalog::VIDEO_PLAY
-    };
-
-    let controls = row()
-        .flex_wrap()
-        .gap(8.0)
-        .justify_center()
-        .center_y()
-        .child(
-            Button::new(toggle_label)
-                .key("stat-cd-toggle-btn")
-                .size(ComponentSize::Small)
-                .icon(toggle_icon)
-                .on_press_any(move |_| {
-                    st_toggle.update_in_place(
-                        &sc_toggle,
-                        COUNTDOWN_STATE_KEY,
-                        CountdownDemoState::default,
-                        |d| {
-                            d.running = !d.running;
-                            d.last_event = if d.running { "running" } else { "paused" }.to_owned();
-                        },
-                    );
-                })
-                .build(cx),
-        )
-        .child(
-            Button::new("-1s")
-                .key("stat-cd-step-s")
-                .size(ComponentSize::Small)
-                .on_press_any(move |_| {
-                    st_step_s.update_in_place(
-                        &sc_step_s,
-                        COUNTDOWN_STATE_KEY,
-                        CountdownDemoState::default,
-                        |d| {
-                            d.vip_ms = (d.vip_ms - 1_000).max(0);
-                            d.last_event = "step -1s".to_owned();
-                        },
-                    );
-                })
-                .build(cx),
-        )
-        .child(
-            Button::new("-1h")
-                .key("stat-cd-step-h")
-                .size(ComponentSize::Small)
-                .on_press_any(move |_| {
-                    st_step_h.update_in_place(
-                        &sc_step_h,
-                        COUNTDOWN_STATE_KEY,
-                        CountdownDemoState::default,
-                        |d| {
-                            d.vip_ms = (d.vip_ms - 3_600_000).max(0);
-                            d.last_event = "step -1h".to_owned();
-                        },
-                    );
-                })
-                .build(cx),
-        )
-        .child(
-            Button::new("Finish (0)")
-                .key("stat-cd-finish-btn")
-                .size(ComponentSize::Small)
-                .danger()
-                .plain(true)
-                .on_press_any(move |_| {
-                    st_fin_btn.update_in_place(
-                        &sc_fin_btn,
-                        COUNTDOWN_STATE_KEY,
-                        CountdownDemoState::default,
-                        |d| {
-                            d.vip_ms = 0;
-                            d.running = true;
-                            d.last_event = "trigger finish".to_owned();
-                        },
-                    );
-                })
-                .build(cx),
-        )
-        .child(pill_badge(
-            &format!("state: {} · finish: {}", st.last_event, st.finish_count),
-            if st.running {
-                theme.warning.light_9
-            } else {
-                theme.success.light_9
-            },
-            if st.running {
-                theme.warning.base
-            } else {
-                theme.success.base
-            },
-            None,
-            cx,
-        ));
-
-    col().w_full().gap(12.0).child(grid).child(controls)
+    el().w_full().min_w(0.0).clip_x().child(grid)
 }
 
 fn build_stat_card(
@@ -588,7 +422,6 @@ fn build_stat_card(
 }
 
 fn build_card(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let grid = Row::new()
         .key("stat-card-row")
         .gutter(16.0)
@@ -634,12 +467,7 @@ fn build_card(cx: &UiCtx) -> El {
         )
         .build(cx);
 
-    col()
-        .w_full()
-        .padding(16.0)
-        .radius(theme.border_radius_base)
-        .fill(theme.fill_color)
-        .child(grid)
+    el().w_full().min_w(0.0).clip_x().child(grid)
 }
 
 fn build_formatting(cx: &UiCtx) -> El {
@@ -740,7 +568,11 @@ fn build_formatting(cx: &UiCtx) -> El {
                 .build(cx),
         );
 
-    col().w_full().gap(12.0).child(preview).child(controls)
+    col()
+        .w_full()
+        .gap(12.0)
+        .child(el().w_full().min_w(0.0).clip_x().child(preview))
+        .child(controls)
 }
 
 const STATISTIC_API_ROWS: &[ApiRow] = &[

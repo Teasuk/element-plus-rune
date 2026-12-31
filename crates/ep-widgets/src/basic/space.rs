@@ -174,8 +174,8 @@ impl Space {
         if self.wrap || self.fill {
             container = container.flex_wrap();
         }
-        if self.fill {
-            container = container.w_full();
+        if self.fill || self.wrap || self.direction == SpaceDirection::Vertical {
+            container = container.w_full().min_w(0.0);
         }
         if let Some(ref k) = self.key {
             container = container.key(k.clone());
@@ -195,6 +195,9 @@ impl Space {
 
         for (idx, child) in self.children.into_iter().enumerate() {
             let mut item = row().flex_wrap();
+            if self.direction == SpaceDirection::Vertical {
+                item = apply_vertical_justify(item.w_full().min_w(0.0), self.alignment);
+            }
             if self.fill {
                 // Only apply `grow(1.0)` on horizontal wrappers: in an auto-height vertical `col()`
                 // `flex: 1 1 0` would collapse each item's height to 0.
@@ -217,14 +220,7 @@ impl Space {
                 let mut spacer_wrap = match self.direction {
                     SpaceDirection::Horizontal => row().items_center().child(spacer_el),
                     SpaceDirection::Vertical => {
-                        let w = row().w_full().items_center();
-                        let w = match self.alignment {
-                            SpaceAlign::Start | SpaceAlign::Stretch | SpaceAlign::Baseline => {
-                                w.justify_start()
-                            }
-                            SpaceAlign::Center => w.justify_center(),
-                            SpaceAlign::End => w.justify_end(),
-                        };
+                        let w = apply_vertical_justify(row().w_full().items_center(), self.alignment);
                         w.child(spacer_el)
                     }
                 };
@@ -280,6 +276,15 @@ fn resolve_gaps(size: SpaceSize, direction: SpaceDirection, wrap: bool, fill: bo
                 (0.0, val)
             }
         }
+    }
+}
+
+#[inline]
+fn apply_vertical_justify(el: El, align: SpaceAlign) -> El {
+    match align {
+        SpaceAlign::Start | SpaceAlign::Stretch | SpaceAlign::Baseline => el.justify_start(),
+        SpaceAlign::Center => el.justify_center(),
+        SpaceAlign::End => el.justify_end(),
     }
 }
 

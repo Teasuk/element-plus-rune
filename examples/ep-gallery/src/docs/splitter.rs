@@ -11,7 +11,7 @@ use element_plus_rune::basic::splitter::{
 use element_plus_rune::prelude::*;
 use rune::{El, col, el, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
@@ -20,20 +20,14 @@ const KEY_DISABLE_DRAG_RESIZABLE: &str = "splitter-doc-disable-drag-resizable";
 const KEY_SIZE_STATE: &str = "splitter-doc-size-state";
 const KEY_NESTED_STATE: &str = "splitter-doc-nested-state";
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 struct SizeDemoState {
     middle_px: f32,
-    last_event: String,
-    epoch: u32,
 }
 
 impl Default for SizeDemoState {
     fn default() -> Self {
-        Self {
-            middle_px: 100.0,
-            last_event: "—".to_owned(),
-            epoch: 0,
-        }
+        Self { middle_px: 100.0 }
     }
 }
 
@@ -355,8 +349,6 @@ fn build_size(cx: &UiCtx) -> El {
     let scope_move = scope.to_owned();
     let store_end = store.clone();
     let scope_end = scope.to_owned();
-    let store_reset = store.clone();
-    let scope_reset = scope.to_owned();
 
     let middle_content = el()
         .w_full()
@@ -371,35 +363,31 @@ fn build_size(cx: &UiCtx) -> El {
                 .selectable(true),
         );
 
-    let splitter_key = format!("splitter-size-g{}", state.epoch);
-    let splitter = Splitter::new(splitter_key)
-        .on_resize_start_any(move |_, idx, sizes, tx| {
+    let splitter = Splitter::new("splitter-size")
+        .on_resize_start_any(move |_, _idx, sizes, tx| {
             let mid = sizes.get(1).copied();
             store_start.update(&scope_start, KEY_SIZE_STATE, SizeDemoState::default, |st| {
                 if let Some(px) = mid {
                     st.middle_px = px;
                 }
-                st.last_event = format!("resizeStart(bar={idx})");
             });
             tx.instant();
         })
-        .on_resize_any(move |_, idx, sizes, tx| {
+        .on_resize_any(move |_, _idx, sizes, tx| {
             let mid = sizes.get(1).copied();
             store_move.update(&scope_move, KEY_SIZE_STATE, SizeDemoState::default, |st| {
                 if let Some(px) = mid {
                     st.middle_px = px;
                 }
-                st.last_event = format!("resize(bar={idx}, mid={:.0}px)", st.middle_px);
             });
             tx.instant();
         })
-        .on_resize_end_any(move |_, idx, sizes, tx| {
+        .on_resize_end_any(move |_, _idx, sizes, tx| {
             let mid = sizes.get(1).copied();
             store_end.update(&scope_end, KEY_SIZE_STATE, SizeDemoState::default, |st| {
                 if let Some(px) = mid {
                     st.middle_px = px;
                 }
-                st.last_event = format!("resizeEnd(bar={idx}, mid={:.0}px)", st.middle_px);
             });
             tx.instant();
         })
@@ -414,44 +402,7 @@ fn build_size(cx: &UiCtx) -> El {
         .panel(SplitterPanel::new().content(demo_panel("3", cx)))
         .build(cx);
 
-    let status_bar = row()
-        .flex_wrap()
-        .gap(8.0)
-        .center_y()
-        .child(pill_badge(
-            &format!("mid: {:.0}px (50–200)", state.middle_px),
-            theme.primary.light_9,
-            theme.primary.base,
-            Some(theme.primary.light_5),
-            cx,
-        ))
-        .child(
-            text(format!("event: {}", state.last_event))
-                .font(theme.font_tabular(theme.font_size_extra_small))
-                .color(theme.text_color_secondary)
-                .selectable(true),
-        )
-        .child(
-            Button::new("Reset")
-                .key("splitter-size-reset")
-                .size(ComponentSize::Small)
-                .on_press_any(move |tx| {
-                    store_reset.update(&scope_reset, KEY_SIZE_STATE, SizeDemoState::default, |st| {
-                        st.middle_px = 100.0;
-                        st.last_event = "reset".to_owned();
-                        st.epoch = st.epoch.wrapping_add(1);
-                    });
-                    tx.instant();
-                })
-                .build(cx),
-        );
-
-    col()
-        .w_full()
-        .min_w(0.0)
-        .gap(10.0)
-        .child(status_bar)
-        .child(splitter_frame(250.0, splitter, cx))
+    splitter_frame(250.0, splitter, cx)
 }
 
 fn build_nested(cx: &UiCtx) -> El {

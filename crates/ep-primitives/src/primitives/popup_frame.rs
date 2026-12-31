@@ -51,7 +51,13 @@ pub(crate) fn apply_elevated_chrome(
     theme: &ElTheme,
 ) -> El {
     if let Some(surf) = surface {
-        card.hit().child(surf.build_canvas())
+        let had_children = !card.children.is_empty();
+        card = card.hit().child(surf.build_canvas());
+        if had_children {
+            // Paint the opaque PopupSurface canvas behind any pre-populated card children.
+            card.children.rotate_right(1);
+        }
+        card
     } else {
         let eff_border = match border {
             Some((bw, bc)) if bw > 0.0 => Some((bw, bc)),
@@ -852,5 +858,82 @@ mod tests {
             .expect("apply must preserve existing panel key");
         assert_eq!(el_info.fill, dark.bg_color_overlay);
         assert_eq!(el_info.border_color, Some(dark.border_color_light));
+    }
+
+    #[test]
+    fn popper_frame_apply_places_surface_canvas_behind_prepopulated_children() {
+        #[derive(Default)]
+        struct State {
+            store: WidgetStore,
+        }
+
+        fn view(s: &State, cx: &mut Cx<State>) -> El {
+            let mut theme = ConfigProvider::new().motion(false).resolve();
+            theme.motion = false;
+            configure_cx(cx, &theme);
+            let ui_cx = UiCtx::new(
+                theme,
+                ElLocale::en_us(),
+                s.store.clone(),
+                Rc::new(HeadlessHost::new()),
+            );
+            let trig = el().key("pf-arr-trig").w(120.0).h(32.0);
+            let card = col()
+                .key("pf-arr-card")
+                .role("dialog")
+                .padding(12.0)
+                .child(text("Header").key("pf-arr-header"))
+                .child(text("Body").key("pf-arr-body"));
+            let panel = PopperFrame::new("ignored", "pf-arr-trig")
+                .arrow(true)
+                .width_mode(PopupWidthMode::Fixed(180.0))
+                .apply(card, &ui_cx);
+            ui_cx.push_popup(panel);
+            ElApp::new(col().padding(24.0).child(trig)).build(&ui_cx)
+        }
+
+        let mut rt = Runtime::new(State::default(), view, (400.0, 280.0), Env::new(true, 1.0));
+        rt.frame(0.0);
+        let elems = rt.elements();
+        let (card_idx, card) = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| !e.exiting && e.key.as_deref() == Some("pf-arr-card"))
+            .expect("expected card");
+        let apr = crate::primitives::POPUP_SURFACE_APRON_PT;
+        let canvas_idx = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| {
+                !e.exiting
+                    && e.parent == Some(card_idx)
+                    && e.inert
+                    && (e.rect[0] - (card.rect[0] - apr)).abs() < 1.0
+                    && (e.rect[1] - (card.rect[1] - apr)).abs() < 1.0
+                    && (e.rect[2] - (card.rect[2] + apr * 2.0)).abs() < 1.0
+                    && (e.rect[3] - (card.rect[3] + apr * 2.0)).abs() < 1.0
+            })
+            .map(|(i, _)| i)
+            .expect("expected PopupSurface canvas child");
+        let header_idx = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| !e.exiting && e.key.as_deref() == Some("pf-arr-header"))
+            .map(|(i, _)| i)
+            .expect("expected header");
+        let body_idx = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| !e.exiting && e.key.as_deref() == Some("pf-arr-body"))
+            .map(|(i, _)| i)
+            .expect("expected body");
+        assert!(
+            canvas_idx < header_idx && canvas_idx < body_idx,
+            "surface canvas ({canvas_idx}) must precede header ({header_idx}) and body ({body_idx})"
+        );
+        assert!(
+            header_idx < body_idx,
+            "pre-populated child order must be preserved ({header_idx} < {body_idx})"
+        );
     }
 }

@@ -6,21 +6,14 @@ use element_plus_rune::basic::Button;
 use element_plus_rune::feedback::popconfirm::Popconfirm;
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
-use rune::{El, col, row, text};
+use rune::{El, col, row};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
 const CUSTOMIZE_CLICKED_KEY: &str = "doc-popconfirm/customize-clicked";
 const EVENT_LOG_KEY: &str = "doc-popconfirm/event-log";
-
-#[derive(Clone, Debug, Default)]
-struct TriggerEventLog {
-    confirms: usize,
-    cancels: usize,
-    last: String,
-}
 
 pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
@@ -91,7 +84,6 @@ fn build_basic_usage(cx: &UiCtx) -> El {
 }
 
 fn build_customize(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let clicked = cx
         .store()
         .get::<bool>(cx.scope(), CUSTOMIZE_CLICKED_KEY)
@@ -99,84 +91,50 @@ fn build_customize(cx: &UiCtx) -> El {
     let store_cancel = cx.store().clone();
     let scope_cancel = cx.scope().to_owned();
 
-    row()
-        .w_full()
-        .min_w(0.0)
-        .flex_wrap()
-        .gap(12.0)
-        .center_y()
-        .child(
-            Popconfirm::new("doc-pc-customize")
-                .width(220.0)
-                .icon(&icons::INFO_FILLED)
-                .icon_color(hex(0x626AEF))
-                .title("Are you sure to delete this?")
-                .on_cancel_any(move |_| {
-                    store_cancel.set(scope_cancel.as_str(), CUSTOMIZE_CLICKED_KEY, true);
-                })
-                .actions(move |ui, confirm, cancel| {
-                    row()
-                        .w_full()
-                        .justify_end()
-                        .center_y()
-                        .gap(8.0)
-                        .child(
-                            Button::new("No!")
-                                .key("doc-pc-customize/no")
-                                .size(ComponentSize::Small)
-                                .on_press_handler(cancel)
-                                .build(ui),
-                        )
-                        .child(
-                            Button::new("Yes?")
-                                .key("doc-pc-customize/yes")
-                                .danger()
-                                .size(ComponentSize::Small)
-                                .disabled(!clicked)
-                                .on_press_handler(confirm)
-                                .build(ui),
-                        )
-                })
-                .reference(Button::new("Delete").build(cx))
-                .build(cx),
-        )
-        .child(pill_badge(
-            if clicked {
-                "Yes? enabled"
-            } else {
-                "Click No! to enable Yes?"
-            },
-            if clicked {
-                theme.success.light_9
-            } else {
-                theme.info.light_9
-            },
-            if clicked {
-                theme.success.base
-            } else {
-                theme.info.base
-            },
-            Some(if clicked {
-                theme.success.light_5
-            } else {
-                theme.info.light_5
-            }),
-            cx,
-        ))
+    row().w_full().min_w(0.0).child(
+        Popconfirm::new("doc-pc-customize")
+            .width(220.0)
+            .icon(&icons::INFO_FILLED)
+            .icon_color(hex(0x626AEF))
+            .title("Are you sure to delete this?")
+            .on_cancel_any(move |_| {
+                store_cancel.set(scope_cancel.as_str(), CUSTOMIZE_CLICKED_KEY, true);
+            })
+            .actions(move |ui, confirm, cancel| {
+                row()
+                    .w_full()
+                    .justify_end()
+                    .center_y()
+                    .gap(8.0)
+                    .child(
+                        Button::new("No!")
+                            .key("doc-pc-customize/no")
+                            .size(ComponentSize::Small)
+                            .on_press_handler(cancel)
+                            .build(ui),
+                    )
+                    .child(
+                        Button::new("Yes?")
+                            .key("doc-pc-customize/yes")
+                            .danger()
+                            .size(ComponentSize::Small)
+                            .disabled(!clicked)
+                            .on_press_handler(confirm)
+                            .build(ui),
+                    )
+            })
+            .reference(Button::new("Delete").build(cx))
+            .build(cx),
+    )
 }
 
 fn placement_item(placement: Placement, title: &str, cx: &UiCtx) -> El {
     let label = placement.as_str();
-    row()
-        .w(116.0)
-        .center()
-        .child(
-            Popconfirm::new(format!("doc-pc-pl-{label}"))
-                .title(title)
-                .placement(placement)
-                .reference(Button::new(label).build(cx))
-                .build(cx),
-        )
+    Popconfirm::new(format!("doc-pc-pl-{label}"))
+        .title(title)
+        .placement(placement)
+        .reference(Button::new(label).build(cx))
+        .build(cx)
 }
 
 fn build_placement(cx: &UiCtx) -> El {
@@ -279,71 +237,27 @@ fn build_placement(cx: &UiCtx) -> El {
 }
 
 fn build_trigger_event(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let log = cx
-        .store()
-        .get::<TriggerEventLog>(cx.scope(), EVENT_LOG_KEY)
-        .unwrap_or_default();
-
     let store_ok = cx.store().clone();
     let scope_ok = cx.scope().to_owned();
     let store_cancel = cx.store().clone();
     let scope_cancel = cx.scope().to_owned();
 
-    row()
-        .w_full()
-        .min_w(0.0)
-        .flex_wrap()
-        .gap(12.0)
-        .center_y()
-        .child(
-            Popconfirm::new("doc-pc-event")
-                .confirm_button_text("Yes")
-                .cancel_button_text("No")
-                .icon(&icons::INFO_FILLED)
-                .icon_color(hex(0x626AEF))
-                .title("Are you sure to delete this?")
-                .on_confirm_any(move |_| {
-                    store_ok.update(
-                        scope_ok.as_str(),
-                        EVENT_LOG_KEY,
-                        TriggerEventLog::default,
-                        |st| {
-                            st.confirms += 1;
-                            st.last = "confirm!".to_owned();
-                        },
-                    );
-                })
-                .on_cancel_any(move |_| {
-                    store_cancel.update(
-                        scope_cancel.as_str(),
-                        EVENT_LOG_KEY,
-                        TriggerEventLog::default,
-                        |st| {
-                            st.cancels += 1;
-                            st.last = "cancel!".to_owned();
-                        },
-                    );
-                })
-                .reference(Button::new("Delete").build(cx))
-                .build(cx),
-        )
-        .child(pill_badge(
-            &format!("confirm: {} / cancel: {}", log.confirms, log.cancels),
-            theme.primary.light_9,
-            theme.primary.base,
-            Some(theme.primary.light_5),
-            cx,
-        ))
-        .child(
-            text(if log.last.is_empty() {
-                "Last event: —".to_owned()
-            } else {
-                format!("Last event: {}", log.last)
+    row().w_full().min_w(0.0).child(
+        Popconfirm::new("doc-pc-event")
+            .confirm_button_text("Yes")
+            .cancel_button_text("No")
+            .icon(&icons::INFO_FILLED)
+            .icon_color(hex(0x626AEF))
+            .title("Are you sure to delete this?")
+            .on_confirm_any(move |_| {
+                store_ok.set(scope_ok.as_str(), EVENT_LOG_KEY, "confirm!");
             })
-            .font(theme.font_sm())
-            .color(theme.text_color_secondary),
-        )
+            .on_cancel_any(move |_| {
+                store_cancel.set(scope_cancel.as_str(), EVENT_LOG_KEY, "cancel!");
+            })
+            .reference(Button::new("Delete").build(cx))
+            .build(cx),
+    )
 }
 
 const POPCONFIRM_API_ROWS: &[ApiRow] = &[

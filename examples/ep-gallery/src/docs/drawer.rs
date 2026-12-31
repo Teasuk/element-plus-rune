@@ -2,8 +2,9 @@
 //!
 //! Mirrors `.ref/element-plus/docs/examples/drawer/{basic-usage,no-title,nested-drawer,customization-header,customization-content,modal,resizable}.vue`.
 
-use element_plus_rune::basic::button::{Button, ButtonType};
+use element_plus_rune::basic::button::Button;
 use element_plus_rune::feedback::drawer::{Drawer, DrawerPlacement};
+use element_plus_rune::form::radio::{Radio, RadioButton, RadioGroup};
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, TxHandler, col, row, text};
@@ -81,6 +82,24 @@ const DIRECTIONS: [(DrawerPlacement, &str, &str); 4] = [
     (DrawerPlacement::Top, "top to bottom", "ttb"),
     (DrawerPlacement::Bottom, "bottom to top", "btt"),
 ];
+
+fn placement_as_str(dir: DrawerPlacement) -> &'static str {
+    match dir {
+        DrawerPlacement::Left => "ltr",
+        DrawerPlacement::Right => "rtl",
+        DrawerPlacement::Top => "ttb",
+        DrawerPlacement::Bottom => "btt",
+    }
+}
+
+fn placement_from_str(s: &str) -> DrawerPlacement {
+    match s {
+        "ltr" => DrawerPlacement::Left,
+        "ttb" => DrawerPlacement::Top,
+        "btt" => DrawerPlacement::Bottom,
+        _ => DrawerPlacement::Right,
+    }
+}
 
 pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
     let theme = cx.theme();
@@ -219,50 +238,47 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
 }
 
 fn build_basic_usage(ds: &DrawerDocState, cx: &UiCtx) -> El {
-    let dir_row = row().flex_wrap().gap(8.0).children(DIRECTIONS.into_iter().map(
-        |(dir, label, short)| {
-            let active = ds.direction == dir;
-            Button::new(label)
-                .key(format!("drawer-dir-{short}"))
-                .size(ComponentSize::Small)
-                .button_type(if active {
-                    ButtonType::Primary
-                } else {
-                    ButtonType::Default
-                })
-                .plain(active)
-                .on_press_handler(mutate(cx, move |st| {
-                    st.direction = dir;
-                    st.last_event = format!("direction -> {short}");
-                }))
-                .build(cx)
-        },
-    ));
-
-    let action_row = row()
-        .flex_wrap()
+    let dir_store = cx.store().clone();
+    let dir_group = RadioGroup::new()
+        .key("drawer-dir-group")
+        .model_value(placement_as_str(ds.direction))
         .gap(12.0)
-        .center_y()
-        .child(
-            Button::new("open")
-                .key("drawer-basic-open")
-                .primary()
-                .on_press_handler(mutate(cx, |st| {
-                    st.basic_open = true;
-                    st.last_event = "Opened basic drawer".into();
-                }))
-                .build(cx),
-        )
-        .child(
-            Button::new("with footer")
-                .key("drawer-footer-open")
-                .primary()
-                .on_press_handler(mutate(cx, |st| {
-                    st.footer_open = true;
-                    st.last_event = "Opened footer drawer".into();
-                }))
-                .build(cx),
-        );
+        .radios(DIRECTIONS.into_iter().map(|(_dir, label, short)| {
+            Radio::new(label)
+                .key(format!("drawer-dir-{short}"))
+                .value(short)
+        }))
+        .on_change_any(move |_, val, _| {
+            let next_dir = placement_from_str(val);
+            dir_store.update(
+                DRAWER_DOC_SCOPE,
+                DRAWER_DOC_KEY,
+                DrawerDocState::default,
+                |st| {
+                    st.direction = next_dir;
+                    st.last_event = format!("direction -> {val}");
+                },
+            );
+        })
+        .build(cx);
+
+    let open_btn = Button::new("open")
+        .key("drawer-basic-open")
+        .primary()
+        .on_press_handler(mutate(cx, |st| {
+            st.basic_open = true;
+            st.last_event = "Opened basic drawer".into();
+        }))
+        .build(cx);
+
+    let footer_btn = Button::new("with footer")
+        .key("drawer-footer-open")
+        .primary()
+        .on_press_handler(mutate(cx, |st| {
+            st.footer_open = true;
+            st.last_event = "Opened footer drawer".into();
+        }))
+        .build(cx);
 
     let basic_drawer = Drawer::new()
         .key("drawer-basic-instance")
@@ -286,36 +302,35 @@ fn build_basic_usage(ds: &DrawerDocState, cx: &UiCtx) -> El {
         .focus_return("drawer-footer-open")
         .header("set title by slot")
         .body(Slot::render(move |inner_cx| {
-            let opt_row = |idx: usize, label: &'static str| {
-                let selected = choice == idx;
-                let s = footer_cx_store.clone();
-                Button::new(label)
-                    .key(format!("drawer-footer-opt-{idx}"))
-                    .size(ComponentSize::Large)
-                    .button_type(if selected {
-                        ButtonType::Primary
-                    } else {
-                        ButtonType::Default
-                    })
-                    .plain(selected)
-                    .on_press_any(move |_| {
-                        s.update(
-                            DRAWER_DOC_SCOPE,
-                            DRAWER_DOC_KEY,
-                            DrawerDocState::default,
-                            |st| {
-                                st.footer_choice = idx;
-                                st.last_event = format!("Selected {label}");
-                            },
-                        );
-                    })
-                    .build(inner_cx)
-            };
-            row()
-                .flex_wrap()
-                .gap(12.0)
-                .child(opt_row(0, "Option 1"))
-                .child(opt_row(1, "Option 2"))
+            let s = footer_cx_store.clone();
+            RadioGroup::new()
+                .key("drawer-footer-radio-group")
+                .model_value(if choice == 0 { "Option 1" } else { "Option 2" })
+                .size(ComponentSize::Large)
+                .radio(
+                    Radio::new("Option 1")
+                        .key("drawer-footer-opt-0")
+                        .value("Option 1"),
+                )
+                .radio(
+                    Radio::new("Option 2")
+                        .key("drawer-footer-opt-1")
+                        .value("Option 2"),
+                )
+                .on_change_any(move |_, val, _| {
+                    let idx = usize::from(val == "Option 2");
+                    let label = val.to_owned();
+                    s.update(
+                        DRAWER_DOC_SCOPE,
+                        DRAWER_DOC_KEY,
+                        DrawerDocState::default,
+                        |st| {
+                            st.footer_choice = idx;
+                            st.last_event = format!("Selected {label}");
+                        },
+                    );
+                })
+                .build(inner_cx)
         }))
         .footer({
             let cancel_h = mutate(cx, |st| {
@@ -350,11 +365,14 @@ fn build_basic_usage(ds: &DrawerDocState, cx: &UiCtx) -> El {
         }))
         .build(cx);
 
-    col()
+    row()
         .w_full()
+        .flex_wrap()
         .gap(12.0)
-        .child(dir_row)
-        .child(action_row)
+        .center_y()
+        .child(dir_group)
+        .child(open_btn)
+        .child(footer_btn)
         .child(basic_drawer)
         .child(footer_drawer)
 }
@@ -718,32 +736,45 @@ fn build_modal(ds: &DrawerDocState, cx: &UiCtx) -> El {
 
 fn build_resizable(ds: &DrawerDocState, cx: &UiCtx) -> El {
     let dir_btns = [
-        (DrawerPlacement::Top, "top"),
-        (DrawerPlacement::Right, "right"),
-        (DrawerPlacement::Bottom, "bottom"),
-        (DrawerPlacement::Left, "left"),
+        ("ttb", "top"),
+        ("rtl", "right"),
+        ("btt", "bottom"),
+        ("ltr", "left"),
     ];
 
-    let controls = row().flex_wrap().gap(8.0).children(dir_btns.into_iter().map(
-        |(dir, label)| {
-            let active = ds.resizable_open && ds.resizable_direction == dir;
-            Button::new(label)
+    let rz_store = cx.store().clone();
+    let controls = RadioGroup::new()
+        .key("drawer-rz-group")
+        .model_value(if ds.resizable_open {
+            placement_as_str(ds.resizable_direction)
+        } else {
+            ""
+        })
+        .buttons(dir_btns.into_iter().map(|(short, label)| {
+            RadioButton::new(label)
                 .key(format!("drawer-rz-{label}"))
-                .size(ComponentSize::Small)
-                .button_type(if active {
-                    ButtonType::Primary
-                } else {
-                    ButtonType::Default
-                })
-                .plain(active)
-                .on_press_handler(mutate(cx, move |st| {
-                    st.resizable_direction = dir;
+                .value(short)
+        }))
+        .on_change_any(move |_, val, _| {
+            let next_dir = placement_from_str(val);
+            let label = match next_dir {
+                DrawerPlacement::Top => "top",
+                DrawerPlacement::Right => "right",
+                DrawerPlacement::Bottom => "bottom",
+                DrawerPlacement::Left => "left",
+            };
+            rz_store.update(
+                DRAWER_DOC_SCOPE,
+                DRAWER_DOC_KEY,
+                DrawerDocState::default,
+                |st| {
+                    st.resizable_direction = next_dir;
                     st.resizable_open = true;
                     st.last_event = format!("Opened resizable {label} drawer");
-                }))
-                .build(cx)
-        },
-    ));
+                },
+            );
+        })
+        .build(cx);
 
     let drawer = Drawer::new()
         .key("drawer-resizable-instance")
@@ -751,7 +782,7 @@ fn build_resizable(ds: &DrawerDocState, cx: &UiCtx) -> El {
         .direction(ds.resizable_direction)
         .resizable_bounds("20%", "80%")
         .title("Resizable Drawer")
-        .body("Drag the highlighted edge to resize between 20% and 80% of the viewport. Press Escape while dragging to roll back.")
+        .body("This is drawer content.")
         .on_close_handler(mutate(cx, |st| {
             st.resizable_open = false;
             st.last_event = "Closed resizable drawer".into();

@@ -25,14 +25,18 @@ use ep_primitives::store::WidgetStore;
 use ep_primitives::theme_ext::ElThemeExt;
 use ep_tokens::theme::ElTheme;
 use rune::{
-    Anim, Cursor, Drag, DragHandler, El, Key, KeyHandler, Phase, ScrollSpec, StateAccess, Tx,
-    TxHandler, col, el, row, text,
+    Anim, Curve, Cursor, Drag, DragHandler, Easing, El, Key, KeyHandler, Phase, ScrollSpec,
+    StateAccess, TextStyle, Tx, TxHandler, col, el, row, text,
 };
 
 const PADDING_PRIMARY: f32 = 16.0;
 const CLOSE_BTN_SIZE: f32 = 48.0;
 const CLOSE_ICON_SIZE: f32 = 16.0;
 const CLOSE_CLEARANCE_RIGHT: f32 = 32.0; // padding-primary (16px) + message-close-size (16px)
+/// Official `--el-dialog-font-line-height` (`--el-font-line-height-primary: 24px`).
+const TITLE_LINE_HEIGHT_PX: f32 = 24.0;
+/// Normal browser body line-height ratio (`~20px` at `14px` base font) matching `dialog.scss`.
+const BODY_LINE_HEIGHT_RATIO: f32 = 1.4;
 const DEFAULT_WIDTH_PCT: f32 = 50.0;
 const DEFAULT_TOP_VH: f32 = 15.0;
 const DEFAULT_VIEWPORT_W: f32 = 1024.0;
@@ -580,8 +584,22 @@ impl Dialog {
             dialog: Transition::opacity(),
             ..base
         },
+        Some("dialog-scale") => ModalTransition {
+            dialog: Transition::scale(0.5).combined(Transition::opacity()),
+            ..base
+        },
+        Some("dialog-slide") => ModalTransition {
+            dialog: Transition::offset(0.0, -100.0).combined(Transition::opacity()),
+            ..base
+        },
         Some("dialog-bounce") => ModalTransition {
             dialog: Transition::scale(0.88).combined(Transition::opacity()),
+            ..base
+        },
+        Some("dialog-custom-object") => ModalTransition {
+            dialog: Transition::scale(0.5).combined(Transition::opacity()),
+            enter_motion: Curve::tween(0.5, Easing::EASE_IN_OUT).into(),
+            exit_motion: Curve::tween(0.5, Easing::EASE_IN_OUT).into(),
             ..base
         },
         _ => base,
@@ -715,18 +733,21 @@ fn clamp_drag_offset(
         let guard = CaptureGuard::begin(cx);
 
         let title_text = self.title.clone();
+        let title_font = TextStyle::new(theme.font_size_large, 400.0).lh(TITLE_LINE_HEIGHT_PX);
+        let body_font = TextStyle::new(theme.font_size_base, 400.0)
+            .lh((theme.font_size_base * BODY_LINE_HEIGHT_RATIO).round());
 
         let header_content = if let Some(hdr_fn) = self.header_with_close {
             hdr_fn(cx, request_close.clone())
         } else if let Some(hdr_slot) = self.header {
-            hdr_slot.render_styled(cx, theme.font_lg(), theme.text_color_primary)
+            hdr_slot.render_styled(cx, title_font, theme.text_color_primary)
         } else {
             let t = title_text.clone().unwrap_or_default();
             let mut title_el = text(t)
                 .key(format!("{key}/title"))
                 .role("heading")
                 .min_w(0.0)
-                .font(theme.font_lg())
+                .font(title_font)
                 .color(theme.text_color_primary)
                 .wrap()
                 .selectable(!effective_draggable);
@@ -868,7 +889,7 @@ fn clamp_drag_offset(
         header_el = self.parts.apply_part(DialogPart::Header, header_el, theme);
 
         let body_content = self.body.map(|slot| {
-            slot.render_styled(cx, theme.font_base(), theme.text_color_regular)
+            slot.render_styled(cx, body_font, theme.text_color_regular)
         });
         let mut body_el = col()
             .key(format!("{key}/body"))

@@ -946,4 +946,77 @@ mod tests {
         click_key(&mut rt, "virt-btn");
         assert!(!has_key(&rt, "virt-pop/popup"));
     }
+
+    #[test]
+    fn popover_text_children_sit_above_surface_canvas() {
+        #[derive(Default)]
+        struct State {
+            store: WidgetStore,
+        }
+
+        fn view(s: &State, cx: &mut Cx<State>) -> El {
+            let ui_cx = make_cx(&s.store, false);
+            configure_cx(cx, ui_cx.theme());
+
+            let pop = Popover::new()
+                .key("z-pop")
+                .title("Title")
+                .content("Visible body")
+                .open(true)
+                .show_arrow(true)
+                .motion(false)
+                .reference(Button::new("Trigger").key("z-btn").build(&ui_cx))
+                .build(&ui_cx);
+
+            ElApp::new(col().padding(32.0).child(pop)).build(&ui_cx)
+        }
+
+        let mut rt = Runtime::new(State::default(), view, (480.0, 320.0), Env::new(true, 1.0));
+        let _ = rt.frame(0.0);
+
+        let elems = rt.elements();
+        let (card_idx, card) = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| !e.exiting && e.key.as_deref() == Some("z-pop/popup"))
+            .expect("expected popover card");
+        let apr = ep_primitives::primitives::POPUP_SURFACE_APRON_PT;
+        let canvas_idx = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| {
+                !e.exiting
+                    && e.parent == Some(card_idx)
+                    && e.inert
+                    && (e.rect[0] - (card.rect[0] - apr)).abs() < 1.0
+                    && (e.rect[1] - (card.rect[1] - apr)).abs() < 1.0
+                    && (e.rect[2] - (card.rect[2] + apr * 2.0)).abs() < 1.0
+                    && (e.rect[3] - (card.rect[3] + apr * 2.0)).abs() < 1.0
+            })
+            .map(|(i, _)| i)
+            .expect("expected PopupSurface apron canvas child on popover card");
+        let title_idx = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| {
+                !e.exiting && e.parent == Some(card_idx) && e.text.as_deref() == Some("Title")
+            })
+            .map(|(i, _)| i)
+            .expect("expected popover title text");
+        let body_idx = elems
+            .iter()
+            .enumerate()
+            .find(|(_, e)| {
+                !e.exiting
+                    && e.parent == Some(card_idx)
+                    && e.text.as_deref() == Some("Visible body")
+            })
+            .map(|(i, _)| i)
+            .expect("expected popover body text");
+
+        assert!(
+            canvas_idx < title_idx && canvas_idx < body_idx,
+            "PopupSurface canvas (idx={canvas_idx}) must precede title (idx={title_idx}) and body (idx={body_idx})"
+        );
+    }
 }

@@ -1,0 +1,15 @@
+{
+  "component": "checkbox",
+  "mapped_demos": 8,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 8,
+  "total_findings": 193,
+  "findings_by_category": {
+    "layout-major": 120,
+    "extra-element": 45,
+    "color": 4,
+    "layout-minor": 8,
+    "typography": 16
+  }
+}

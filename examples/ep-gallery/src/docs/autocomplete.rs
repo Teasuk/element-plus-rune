@@ -7,7 +7,7 @@ use element_plus_rune::form::autocomplete::{Autocomplete, AutocompleteSuggestion
 use element_plus_rune::icons;
 use element_plus_rune::ime::write_slot_text;
 use element_plus_rune::prelude::*;
-use rune::{El, LoopSpec, TxHandler, col, el, row, text};
+use rune::{El, TxHandler, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
 use crate::routes::RouteMeta;
@@ -18,7 +18,6 @@ const AUTOCOMPLETE_DOC_SCOPE: &str = "ep-doc-autocomplete";
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct AutocompleteDocState {
     last_selected: Option<String>,
-    loading_demo: bool,
     remote_loading: bool,
     remote_highlight_first: bool,
     remote_top_placement: bool,
@@ -154,12 +153,14 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
 fn build_basic(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let on_sel = select_recorder(cx);
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .gap(28.0)
+        .min_w(0.0)
+        .gap(16.0)
         .child(
             col()
+                .w_full()
+                .min_w(0.0)
                 .gap(8.0)
                 .child(
                     text("list suggestions when activated")
@@ -172,13 +173,14 @@ fn build_basic(cx: &UiCtx) -> El {
                         .suggestions(official_links())
                         .clearable(true)
                         .placeholder("Please Input")
-                        .width(220.0)
                         .on_select_handler(on_sel.clone())
                         .build(cx),
                 ),
         )
         .child(
             col()
+                .w_full()
+                .min_w(0.0)
                 .gap(8.0)
                 .child(
                     text("list suggestions on input")
@@ -192,7 +194,6 @@ fn build_basic(cx: &UiCtx) -> El {
                         .trigger_on_focus(false)
                         .clearable(true)
                         .placeholder("Please Input")
-                        .width(220.0)
                         .on_select_handler(on_sel)
                         .build(cx),
                 ),
@@ -311,10 +312,7 @@ fn build_header_footer(cx: &UiCtx) -> El {
 
 fn build_custom_loading(cx: &UiCtx) -> El {
     let theme = cx.theme();
-    let doc_state = load_doc_state(cx);
-    let loading = doc_state.loading_demo;
     let on_sel = select_recorder(cx);
-    let st_toggle = cx.store().clone();
 
     let dots_slot = Slot::render(move |inner_cx| {
         let t = inner_cx.theme();
@@ -323,97 +321,56 @@ fn build_custom_loading(cx: &UiCtx) -> El {
                 .radius(3.25)
                 .fill(t.primary.base.alpha(alpha))
         };
-        let mut grid = col()
+        col()
             .size(20.0, 20.0)
             .gap(3.0)
             .center()
             .origin(0.5, 0.5)
             .child(row().gap(3.0).child(dot(0.35)).child(dot(0.60)))
-            .child(row().gap(3.0).child(dot(0.85)).child(dot(1.0)));
-        if loading && t.motion {
-            grid = grid.looping(LoopSpec::rotation(1.6));
-        }
-        grid
+            .child(row().gap(3.0).child(dot(0.85)).child(dot(1.0)))
     });
 
     col()
         .w_full()
-        .gap(14.0)
+        .min_w(0.0)
+        .gap(16.0)
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .center_y()
+            col()
+                .w_full()
+                .min_w(0.0)
+                .gap(8.0)
                 .child(
-                    Button::new(if loading { "Stop loading" } else { "Simulate loading" })
-                        .key("ep-ac-loading-toggle")
-                        .primary()
-                        .plain(true)
-                        .size(ComponentSize::Small)
-                        .on_press_handler(TxHandler::any(move |tx| {
-                            st_toggle.update(
-                                AUTOCOMPLETE_DOC_SCOPE,
-                                "state",
-                                AutocompleteDocState::default,
-                                |s| s.loading_demo = !s.loading_demo,
-                            );
-                            tx.instant();
-                        }))
-                        .build(cx),
+                    text("loading icon1")
+                        .font(theme.font_sm())
+                        .color(theme.text_color_secondary),
                 )
                 .child(
-                    text(if loading {
-                        "Click either input below to inspect its loading indicator."
-                    } else {
-                        "Idle at 0 FPS; toggle on to preview CircularArc and 4-dot loaders."
-                    })
-                    .font(theme.font_extra_small())
-                    .color(theme.text_color_secondary),
+                    Autocomplete::new()
+                        .key("ep-ac-loading-1")
+                        .suggestions(official_links())
+                        .placeholder("Please input")
+                        .on_select_handler(on_sel.clone())
+                        .build(cx),
                 ),
         )
         .child(
-            row()
+            col()
                 .w_full()
-                .flex_wrap()
-                .gap(28.0)
+                .min_w(0.0)
+                .gap(8.0)
                 .child(
-                    col()
-                        .gap(8.0)
-                        .child(
-                            text("loading icon1 (CircularArc)")
-                                .font(theme.font_sm())
-                                .color(theme.text_color_secondary),
-                        )
-                        .child(
-                            Autocomplete::new()
-                                .key("ep-ac-loading-1")
-                                .suggestions(official_links())
-                                .loading(loading)
-                                .placeholder("Please input")
-                                .width(220.0)
-                                .on_select_handler(on_sel.clone())
-                                .build(cx),
-                        ),
+                    text("loading icon2")
+                        .font(theme.font_sm())
+                        .color(theme.text_color_secondary),
                 )
                 .child(
-                    col()
-                        .gap(8.0)
-                        .child(
-                            text("loading icon2 (custom 4-dot)")
-                                .font(theme.font_sm())
-                                .color(theme.text_color_secondary),
-                        )
-                        .child(
-                            Autocomplete::new()
-                                .key("ep-ac-loading-2")
-                                .suggestions(official_links())
-                                .loading(loading)
-                                .loading_slot(dots_slot)
-                                .placeholder("Please input")
-                                .width(220.0)
-                                .on_select_handler(on_sel)
-                                .build(cx),
-                        ),
+                    Autocomplete::new()
+                        .key("ep-ac-loading-2")
+                        .suggestions(official_links())
+                        .loading_slot(dots_slot)
+                        .placeholder("Please input")
+                        .on_select_handler(on_sel)
+                        .build(cx),
                 ),
         )
 }

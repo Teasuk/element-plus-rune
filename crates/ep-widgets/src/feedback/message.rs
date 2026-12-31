@@ -582,8 +582,16 @@ impl Message {
             .border(theme.border_width, border_color)
             .hit();
 
-        if theme.viewport_width > MESSAGE_EDGE_INSET_X * 2.0 {
-            container = container.max_w(theme.viewport_width - MESSAGE_EDGE_INSET_X * 2.0);
+        let has_badge = self.item.repeat_num > 1;
+        let badge_apron = if has_badge {
+            -MESSAGE_BADGE_OFFSET
+        } else {
+            0.0
+        };
+
+        if theme.viewport_width > MESSAGE_EDGE_INSET_X * 2.0 + badge_apron {
+            container = container
+                .max_w(theme.viewport_width - MESSAGE_EDGE_INSET_X * 2.0 - badge_apron);
         }
 
         if self.item.center {
@@ -663,14 +671,11 @@ impl Message {
             container = container.on_escape_handler(escape_h);
         }
 
-        if self.item.repeat_num > 1 {
+        container = self.parts.apply_part(MessagePart::Root, container, theme);
+
+        let out = if has_badge {
             let mut badge = row()
-                .pin(
-                    None,
-                    Some(MESSAGE_BADGE_OFFSET),
-                    Some(MESSAGE_BADGE_OFFSET),
-                    None,
-                )
+                .pin(None, Some(0.0), Some(0.0), None)
                 .h(MESSAGE_BADGE_HEIGHT)
                 .min_w(MESSAGE_BADGE_HEIGHT)
                 .px(MESSAGE_BADGE_PADDING_X)
@@ -692,12 +697,23 @@ impl Message {
                 badge = badge.key(format!("{k}/badge"));
             }
             badge = self.parts.apply_part(MessagePart::Badge, badge, theme);
-            container = container.child(badge);
-        }
 
-        container = apply_message_transition(container, self.item.placement, theme);
-        container = self.parts.apply_part(MessagePart::Root, container, theme);
-        self.parts.apply_root(container, theme)
+            let mut wrap = row()
+                .w_fit()
+                .pt(badge_apron)
+                .pr(badge_apron)
+                .child(container)
+                .child(badge);
+            if let Some(ref k) = self.item.key {
+                wrap = wrap.key(format!("{k}/badge-wrap"));
+            }
+            wrap
+        } else {
+            container
+        };
+
+        let out = apply_message_transition(out, self.item.placement, theme);
+        self.parts.apply_root(out, theme)
     }
 
     /// Wraps this message in a non-blocking positioned overlay and emits it via

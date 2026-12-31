@@ -441,9 +441,15 @@ fn build_form(_s: &GalleryState, cx: &UiCtx) -> El {
         .center_y()
         .child(
             el().w(56.0).shrink_by(0.0).child(
-                text("name")
-                    .font(theme.font_base())
-                    .color(theme.text_color_regular),
+                row()
+                    .gap(4.0)
+                    .center_y()
+                    .child(text("*").font(theme.font_base()).color(theme.error.base))
+                    .child(
+                        text("name")
+                            .font(theme.font_base())
+                            .color(theme.text_color_regular),
+                    ),
             ),
         )
         .child(
@@ -456,7 +462,6 @@ fn build_form(_s: &GalleryState, cx: &UiCtx) -> El {
                         .value(st.name.clone())
                         .options(user_options())
                         .width(field_w)
-                        .placeholder("Please input name")
                         .on_change_any(move |_, v, _| {
                             let val = v.to_owned();
                             name_store.update(&name_scope, key, FormDemoState::default, |cur| {
@@ -483,9 +488,15 @@ fn build_form(_s: &GalleryState, cx: &UiCtx) -> El {
         .items_start()
         .child(
             el().w(56.0).pt(6.0).shrink_by(0.0).child(
-                text("desc")
-                    .font(theme.font_base())
-                    .color(theme.text_color_regular),
+                row()
+                    .gap(4.0)
+                    .center_y()
+                    .child(text("*").font(theme.font_base()).color(theme.error.base))
+                    .child(
+                        text("desc")
+                            .font(theme.font_base())
+                            .color(theme.text_color_regular),
+                    ),
             ),
         )
         .child(
@@ -500,7 +511,6 @@ fn build_form(_s: &GalleryState, cx: &UiCtx) -> El {
                         .value(st.desc.clone())
                         .options(user_options())
                         .width(field_w)
-                        .placeholder("Please input desc")
                         .on_change_any(move |_, v, _| {
                             let val = v.to_owned();
                             desc_store.update(&desc_scope, key, FormDemoState::default, |cur| {

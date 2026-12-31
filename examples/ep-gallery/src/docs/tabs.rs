@@ -4,13 +4,14 @@
 //! `basic`, `card-style`, `border-card`, `tab-position`, `custom-tab`,
 //! `dynamic-tabs`, `customized-trigger`, `customized-add-button-icon`, and `default-value`.
 
-use element_plus_rune::basic::{Button, ButtonGroup};
+use element_plus_rune::basic::Button;
+use element_plus_rune::form::{RadioButton, RadioGroup};
 use element_plus_rune::icons;
 use element_plus_rune::navigation::tabs::{TabPane, TabPosition, Tabs, TabsType};
 use element_plus_rune::prelude::*;
-use rune::{El, TxHandler, col, el, row, text};
+use rune::{El, TextStyle, TxHandler, col, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
@@ -86,29 +87,53 @@ impl DynamicTabsState {
     }
 }
 
-fn pane_content(label: impl Into<String>, cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    el().w_full().py(24.0).px(12.0).child(
-        text(label.into())
-            .font(theme.heading(2))
-            .color(theme.text_color_secondary),
-    )
+/// Official `.demo-tabs > .el-tabs__content` padding, color, size, and weight.
+const DEMO_TABS_CONTENT_PADDING: f32 = 32.0;
+
+fn demo_pane_content(label: impl Into<String>) -> El {
+    text(label.into())
+        .font(TextStyle::new(32.0, 600.0))
+        .color(hex(0x6B778C))
 }
 
-fn default_four_panes(cx: &UiCtx) -> Vec<TabPane> {
+fn plain_pane_content(label: impl Into<String>, cx: &UiCtx) -> El {
+    let theme = cx.theme();
+    text(label.into())
+        .font(theme.font_base())
+        .color(theme.text_color_primary)
+}
+
+fn default_four_panes() -> Vec<TabPane> {
     vec![
         TabPane::new("User")
             .name("first")
-            .child(pane_content("User", cx)),
+            .child(demo_pane_content("User")),
         TabPane::new("Config")
             .name("second")
-            .child(pane_content("Config", cx)),
+            .child(demo_pane_content("Config")),
         TabPane::new("Role")
             .name("third")
-            .child(pane_content("Role", cx)),
+            .child(demo_pane_content("Role")),
         TabPane::new("Task")
             .name("fourth")
-            .child(pane_content("Task", cx)),
+            .child(demo_pane_content("Task")),
+    ]
+}
+
+fn plain_four_panes(cx: &UiCtx) -> Vec<TabPane> {
+    vec![
+        TabPane::new("User")
+            .name("first")
+            .child(plain_pane_content("User", cx)),
+        TabPane::new("Config")
+            .name("second")
+            .child(plain_pane_content("Config", cx)),
+        TabPane::new("Role")
+            .name("third")
+            .child(plain_pane_content("Role", cx)),
+        TabPane::new("Task")
+            .name("fourth")
+            .child(plain_pane_content("Task", cx)),
     ]
 }
 
@@ -223,7 +248,8 @@ fn build_basic(cx: &UiCtx) -> El {
     Tabs::new()
         .key("tabs-basic")
         .default_active("first")
-        .panes(default_four_panes(cx))
+        .content_padding(DEMO_TABS_CONTENT_PADDING)
+        .panes(default_four_panes())
         .build(cx)
 }
 
@@ -232,7 +258,8 @@ fn build_card_style(cx: &UiCtx) -> El {
         .key("tabs-card-style")
         .tabs_type(TabsType::Card)
         .default_active("first")
-        .panes(default_four_panes(cx))
+        .content_padding(DEMO_TABS_CONTENT_PADDING)
+        .panes(default_four_panes())
         .build(cx)
 }
 
@@ -241,37 +268,40 @@ fn build_border_card(cx: &UiCtx) -> El {
         .key("tabs-border-card")
         .tabs_type(TabsType::BorderCard)
         .default_active("first")
-        .panes(default_four_panes(cx))
+        .panes(plain_four_panes(cx))
         .build(cx)
 }
 
 fn build_tab_position(cx: &UiCtx) -> El {
     let store = cx.store().clone();
     let current = store.get_or_insert_with(TABS_DOC_SCOPE, POS_STATE_KEY, || TabPosition::Left);
-    let options = [
-        (TabPosition::Top, "top"),
-        (TabPosition::Right, "right"),
-        (TabPosition::Bottom, "bottom"),
-        (TabPosition::Left, "left"),
-    ];
-
-    let mut group = ButtonGroup::new().key("tabs-pos-switcher");
-    for (pos, lbl) in options {
-        let s_clone = store.clone();
-        let mut btn = Button::new(lbl)
-            .key(format!("tabs-pos-{lbl}"))
-            .on_press_handler(TxHandler::any(move |_| {
-                s_clone.set(TABS_DOC_SCOPE, POS_STATE_KEY, pos);
-            }));
-        if current == pos {
-            btn = btn.primary();
-        }
-        group = group.button(btn);
-    }
+    let current_val = match current {
+        TabPosition::Top => "top",
+        TabPosition::Right => "right",
+        TabPosition::Bottom => "bottom",
+        TabPosition::Left => "left",
+    };
+    let s_change = store.clone();
+    let group = RadioGroup::new()
+        .key("tabs-pos-switcher")
+        .model_value(current_val)
+        .on_change_any(move |_, next, _| {
+            let pos = match next {
+                "top" => TabPosition::Top,
+                "right" => TabPosition::Right,
+                "bottom" => TabPosition::Bottom,
+                _ => TabPosition::Left,
+            };
+            s_change.set(TABS_DOC_SCOPE, POS_STATE_KEY, pos);
+        })
+        .button(RadioButton::new("top").key("tabs-pos-top").value("top"))
+        .button(RadioButton::new("right").key("tabs-pos-right").value("right"))
+        .button(RadioButton::new("bottom").key("tabs-pos-bottom").value("bottom"))
+        .button(RadioButton::new("left").key("tabs-pos-left").value("left"));
 
     col()
         .w_full()
-        .gap(20.0)
+        .gap(30.0)
         .child(row().flex_wrap().child(group.build(cx)))
         .child(
             Tabs::new()
@@ -279,7 +309,8 @@ fn build_tab_position(cx: &UiCtx) -> El {
                 .tab_position(current)
                 .height(200.0)
                 .default_active("first")
-                .panes(default_four_panes(cx))
+                .content_padding(DEMO_TABS_CONTENT_PADDING)
+                .panes(default_four_panes())
                 .build(cx),
         )
 }
@@ -298,25 +329,26 @@ fn build_custom_tab(cx: &UiCtx) -> El {
         .key("tabs-custom-label")
         .tabs_type(TabsType::BorderCard)
         .default_active("route")
+        .content_padding(DEMO_TABS_CONTENT_PADDING)
         .pane(
             TabPane::new(custom_label)
                 .name("route")
-                .child(pane_content("Route", cx)),
+                .child(demo_pane_content("Route")),
         )
         .pane(
             TabPane::new("Config")
                 .name("config")
-                .child(pane_content("Config", cx)),
+                .child(demo_pane_content("Config")),
         )
         .pane(
             TabPane::new("Role")
                 .name("role")
-                .child(pane_content("Role", cx)),
+                .child(demo_pane_content("Role")),
         )
         .pane(
             TabPane::new("Task")
                 .name("task")
-                .child(pane_content("Task", cx)),
+                .child(demo_pane_content("Task")),
         )
         .build(cx)
 }
@@ -335,7 +367,7 @@ fn build_dynamic_section(
         .map(|t| {
             TabPane::new(t.title.clone())
                 .name(t.name.clone())
-                .child(pane_content(t.content.clone(), cx))
+                .child(demo_pane_content(t.content.clone()))
         })
         .collect();
 
@@ -347,6 +379,7 @@ fn build_dynamic_section(
         .card()
         .editable(true)
         .active(st.active)
+        .content_padding(DEMO_TABS_CONTENT_PADDING)
         .panes(panes)
         .on_change_any(move |_, name, _| {
             let next = name.to_owned();
@@ -385,7 +418,7 @@ fn build_customized_trigger(cx: &UiCtx) -> El {
         .map(|t| {
             TabPane::new(t.title.clone())
                 .name(t.name.clone())
-                .child(pane_content(t.content.clone(), cx))
+                .child(demo_pane_content(t.content.clone()))
         })
         .collect();
 
@@ -417,6 +450,7 @@ fn build_customized_trigger(cx: &UiCtx) -> El {
                 .card()
                 .closable(true)
                 .active(st.active)
+                .content_padding(DEMO_TABS_CONTENT_PADDING)
                 .panes(panes)
                 .on_change_any(move |_, name, _| {
                     let next = name.to_owned();
@@ -446,34 +480,32 @@ fn build_customized_add_icon(cx: &UiCtx) -> El {
 }
 
 fn build_default_value(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let store = cx.store().clone();
     let active_display =
         store.get_or_insert_with(TABS_DOC_SCOPE, DEF_VAL_KEY, || String::from("third"));
     let s_change = store.clone();
 
-    col()
-        .w_full()
-        .gap(10.0)
-        .child(
-            row().gap(8.0).center_y().child(pill_badge(
-                &format!("default-value: third · active: {active_display}"),
-                theme.primary.light_9,
-                theme.primary.base,
-                Some(theme.primary.light_5),
-                cx,
-            )),
-        )
-        .child(
-            Tabs::new()
-                .key("tabs-default-value")
-                .default_active("third")
-                .panes(default_four_panes(cx))
-                .on_change_any(move |_, name, _| {
-                    s_change.set(TABS_DOC_SCOPE, DEF_VAL_KEY, name.to_owned());
-                })
-                .build(cx),
-        )
+    let def_panes = ["User", "Config", "Role", "Task"]
+        .into_iter()
+        .zip(["first", "second", "third", "fourth"])
+        .map(|(lbl, name)| {
+            TabPane::new(lbl).name(name).child(
+                col()
+                    .child(demo_pane_content("default-value: third"))
+                    .child(demo_pane_content(format!("active: {active_display}"))),
+            )
+        })
+        .collect::<Vec<_>>();
+
+    Tabs::new()
+        .key("tabs-default-value")
+        .default_active("third")
+        .content_padding(DEMO_TABS_CONTENT_PADDING)
+        .panes(def_panes)
+        .on_change_any(move |_, name, _| {
+            s_change.set(TABS_DOC_SCOPE, DEF_VAL_KEY, name.to_owned());
+        })
+        .build(cx)
 }
 
 const TABS_API_ROWS: &[ApiRow] = &[

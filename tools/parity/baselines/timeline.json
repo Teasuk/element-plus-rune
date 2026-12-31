@@ -1,0 +1,15 @@
+{
+  "component": "timeline",
+  "mapped_demos": 6,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 6,
+  "total_findings": 248,
+  "findings_by_category": {
+    "layout-major": 141,
+    "layout-minor": 22,
+    "typography": 42,
+    "color": 38,
+    "extra-element": 5
+  }
+}

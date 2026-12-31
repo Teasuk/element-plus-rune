@@ -1,0 +1,16 @@
+{
+  "component": "transfer",
+  "mapped_demos": 6,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 6,
+  "total_findings": 587,
+  "findings_by_category": {
+    "layout-major": 308,
+    "typography": 124,
+    "extra-element": 123,
+    "color": 15,
+    "layout-minor": 11,
+    "missing-element": 6
+  }
+}

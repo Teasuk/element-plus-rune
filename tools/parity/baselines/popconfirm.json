@@ -1,0 +1,11 @@
+{
+  "component": "popconfirm",
+  "mapped_demos": 4,
+  "missing_demos": 0,
+  "passed_scenarios": 3,
+  "total_scenarios": 4,
+  "total_findings": 22,
+  "findings_by_category": {
+    "layout-major": 22
+  }
+}

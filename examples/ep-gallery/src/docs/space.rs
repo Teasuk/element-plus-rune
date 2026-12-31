@@ -4,10 +4,11 @@
 
 use element_plus_rune::basic::Button;
 use element_plus_rune::basic::space::{Space, SpaceAlign, SpaceDirection, SpaceSize};
+use element_plus_rune::form::{RadioGroup, RadioOption};
 use element_plus_rune::prelude::*;
 use rune::{El, col, el, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
@@ -145,44 +146,38 @@ fn build_control_size(cx: &UiCtx) -> El {
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
     let active_idx = store.get_or_insert_with(&scope, STORE_CONTROL_SIZE, || 1_u8);
-    let presets = [
-        (0_u8, SpaceSize::Large, "Large"),
-        (1_u8, SpaceSize::Default, "Default"),
-        (2_u8, SpaceSize::Small, "Small"),
-    ];
-    let active_size = presets
-        .iter()
-        .find(|(idx, _, _)| *idx == active_idx)
-        .map(|(_, sz, _)| *sz)
-        .unwrap_or(SpaceSize::Default);
+    let active_val = match active_idx {
+        0 => "large",
+        2 => "small",
+        _ => "default",
+    };
+    let active_size = match active_val {
+        "large" => SpaceSize::Large,
+        "small" => SpaceSize::Small,
+        _ => SpaceSize::Default,
+    };
 
-    let selector = row()
+    let selector = RadioGroup::new()
         .key("space-ctrl-selector")
-        .flex_wrap()
-        .gap(8.0)
-        .center_y()
-        .children(presets.into_iter().map(|(idx, _sz, label)| {
+        .model_value(active_val)
+        .options([
+            RadioOption::new("Large", "large"),
+            RadioOption::new("Default", "default"),
+            RadioOption::new("Small", "small"),
+        ])
+        .on_change_any({
             let store = store.clone();
             let scope = scope.clone();
-            Button::new(label)
-                .key(format!("space-ctrl-size-{label}"))
-                .size(ComponentSize::Small)
-                .primary()
-                .plain(active_idx != idx)
-                .on_press_any(move |_| store.set(&scope, STORE_CONTROL_SIZE, idx))
-                .build(cx)
-        }))
-        .child(pill_badge(
-            match active_size {
-                SpaceSize::Large => "16px",
-                SpaceSize::Default => "12px",
-                _ => "8px",
-            },
-            cx.theme().fill_color_light,
-            cx.theme().text_color_regular,
-            Some(cx.theme().border_color_lighter),
-            cx,
-        ));
+            move |_, val, _| {
+                let next = match val {
+                    "large" => 0_u8,
+                    "small" => 2_u8,
+                    _ => 1_u8,
+                };
+                store.set(&scope, STORE_CONTROL_SIZE, next);
+            }
+        })
+        .build(cx);
 
     Space::new()
         .key("space-ctrl-outer")
@@ -597,7 +592,6 @@ fn box_card(key: &str, width: Option<f32>, cx: &UiCtx) -> El {
                         .key(op_key)
                         .size(ComponentSize::Small)
                         .text(true)
-                        .primary()
                         .on_press({
                             let lbl = format!("Card operation ({key})");
                             move |st: &mut GalleryState| st.record_button_click(lbl.clone())

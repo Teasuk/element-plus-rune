@@ -6,7 +6,6 @@ use element_plus_rune::basic::Button;
 use element_plus_rune::feedback::message::{
     Message, MessageController, MessageItem, MessagePlacement, MessageType,
 };
-use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, TextStyle, col, row, text};
 
@@ -173,46 +172,26 @@ fn custom_vnode_slot() -> Slot {
 }
 
 fn build_basic(ctrl: &MessageController, cx: &UiCtx) -> El {
-    col()
-        .w_full()
-        .gap(12.0)
+    row()
+        .flex_wrap()
+        .gap(10.0)
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .child(
-                    Button::new("Show message")
-                        .key("msg-btn-basic-open")
-                        .plain(true)
-                        .on_press_handler(
-                            ctrl.build_handler(|| MessageItem::info("This is a message.")),
-                        )
-                        .build(cx),
+            Button::new("Show message")
+                .key("msg-btn-basic-open")
+                .plain(true)
+                .on_press_handler(
+                    ctrl.build_handler(|| MessageItem::info("This is a message.")),
                 )
-                .child(
-                    Button::new("VNode")
-                        .key("msg-btn-basic-vnode")
-                        .plain(true)
-                        .on_press_handler(ctrl.build_handler(|| {
-                            MessageItem::info(custom_vnode_slot())
-                        }))
-                        .build(cx),
-                ),
+                .build(cx),
         )
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .child(
-                    Message::info("This is a message.")
-                        .key("msg-preview-basic-info")
-                        .build(cx),
-                )
-                .child(
-                    Message::info(custom_vnode_slot())
-                        .key("msg-preview-basic-vnode")
-                        .build(cx),
-                ),
+            Button::new("VNode")
+                .key("msg-btn-basic-vnode")
+                .plain(true)
+                .on_press_handler(ctrl.build_handler(|| {
+                    MessageItem::info(custom_vnode_slot())
+                }))
+                .build(cx),
         )
 }
 
@@ -227,195 +206,89 @@ fn type_label_and_copy(ty: MessageType) -> (&'static str, &'static str) {
 }
 
 fn build_types(ctrl: &MessageController, cx: &UiCtx) -> El {
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .children(MessageType::ALL.into_iter().map(|ty| {
-                    let (label, copy) = type_label_and_copy(ty);
-                    Button::new(label)
-                        .key(format!("msg-btn-type-{}", ty.as_str()))
-                        .plain(true)
-                        .on_press_handler(
-                            ctrl.build_handler(move || MessageItem::new(copy).message_type(ty)),
-                        )
-                        .build(cx)
-                })),
-        )
-        .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .children(MessageType::ALL.into_iter().map(|ty| {
-                    let (_, copy) = type_label_and_copy(ty);
-                    Message::new(copy)
-                        .key(format!("msg-preview-type-{}", ty.as_str()))
-                        .message_type(ty)
-                        .build(cx)
-                })),
-        )
+    row()
+        .flex_wrap()
+        .gap(10.0)
+        .children(MessageType::ALL.into_iter().map(|ty| {
+            let (label, copy) = type_label_and_copy(ty);
+            Button::new(label)
+                .key(format!("msg-btn-type-{}", ty.as_str()))
+                .plain(true)
+                .on_press_handler(
+                    ctrl.build_handler(move || MessageItem::new(copy).message_type(ty)),
+                )
+                .build(cx)
+        }))
 }
 
 fn build_closable(ctrl: &MessageController, cx: &UiCtx) -> El {
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .children(MessageType::ALL.into_iter().map(|ty| {
-                    let (label, copy) = type_label_and_copy(ty);
-                    Button::new(label)
-                        .key(format!("msg-btn-close-{}", ty.as_str()))
-                        .plain(true)
-                        .on_press_handler(ctrl.build_handler(move || {
-                            MessageItem::new(copy).message_type(ty).show_close(true)
-                        }))
-                        .build(cx)
+    row()
+        .flex_wrap()
+        .gap(10.0)
+        .children(MessageType::ALL.into_iter().map(|ty| {
+            let (label, copy) = type_label_and_copy(ty);
+            Button::new(label)
+                .key(format!("msg-btn-close-{}", ty.as_str()))
+                .plain(true)
+                .on_press_handler(ctrl.build_handler(move || {
+                    MessageItem::new(copy).message_type(ty).show_close(true)
                 }))
-                .child(
-                    Button::new("Won't close automatically")
-                        .key("msg-btn-close-persist")
-                        .plain(true)
-                        .on_press_handler(ctrl.build_handler(|| {
-                            MessageItem::info(
-                                "Oops, this is a message that does not automatically close.",
-                            )
-                            .show_close(true)
-                            .duration(0)
-                        }))
-                        .build(cx),
-                ),
-        )
+                .build(cx)
+        }))
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .child(
-                    Message::success("Congrats, this is a closable success message.")
-                        .key("msg-preview-closable-success")
-                        .show_close(true)
-                        .build(cx),
-                )
-                .child(
-                    Message::warning("Warning, press Close or Escape to dismiss.")
-                        .key("msg-preview-closable-warning")
-                        .show_close(true)
-                        .build(cx),
-                ),
+            Button::new("Won't close automatically")
+                .key("msg-btn-close-persist")
+                .plain(true)
+                .on_press_handler(ctrl.build_handler(|| {
+                    MessageItem::info(
+                        "Oops, this is a message that does not automatically close.",
+                    )
+                    .show_close(true)
+                    .duration(0)
+                }))
+                .build(cx),
         )
 }
 
 fn build_plain(ctrl: &MessageController, cx: &UiCtx) -> El {
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .children(MessageType::ALL.into_iter().map(|ty| {
-                    let (label, copy) = type_label_and_copy(ty);
-                    Button::new(label)
-                        .key(format!("msg-btn-plain-{}", ty.as_str()))
-                        .plain(true)
-                        .on_press_handler(ctrl.build_handler(move || {
-                            MessageItem::new(copy).message_type(ty).plain(true)
-                        }))
-                        .build(cx)
-                })),
-        )
-        .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .children(MessageType::ALL.into_iter().map(|ty| {
-                    let (_, copy) = type_label_and_copy(ty);
-                    Message::new(copy)
-                        .key(format!("msg-preview-plain-{}", ty.as_str()))
-                        .message_type(ty)
-                        .plain(true)
-                        .build(cx)
-                })),
-        )
+    row()
+        .flex_wrap()
+        .gap(10.0)
+        .children(MessageType::ALL.into_iter().map(|ty| {
+            let (label, copy) = type_label_and_copy(ty);
+            Button::new(label)
+                .key(format!("msg-btn-plain-{}", ty.as_str()))
+                .plain(true)
+                .on_press_handler(ctrl.build_handler(move || {
+                    MessageItem::new(copy).message_type(ty).plain(true)
+                }))
+                .build(cx)
+        }))
 }
 
 fn build_grouping(ctrl: &MessageController, cx: &UiCtx) -> El {
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .child(
-                    Button::new("Show grouped success")
-                        .key("msg-btn-group-success")
-                        .plain(true)
-                        .icon(&icons::SUCCESS_FILLED)
-                        .on_press_handler(ctrl.build_handler(|| {
-                            MessageItem::success("This is a message.")
-                                .grouping(true)
-                                .show_close(true)
-                        }))
-                        .build(cx),
-                )
-                .child(
-                    Button::new("Show grouped error")
-                        .key("msg-btn-group-error")
-                        .plain(true)
-                        .icon(&icons::CIRCLE_CLOSE_FILLED)
-                        .on_press_handler(ctrl.build_handler(|| {
-                            MessageItem::error("This is a message.")
-                                .grouping(true)
-                                .show_close(true)
-                        }))
-                        .build(cx),
-                ),
-        )
-        .child(
-            row()
-                .flex_wrap()
-                .gap(16.0)
-                .child(
-                    Message::success("This is a message.")
-                        .key("msg-preview-grouping")
-                        .grouping(true)
-                        .repeat_num(3)
-                        .show_close(true)
-                        .build(cx),
-                ),
-        )
+    row().flex_wrap().gap(10.0).child(
+        Button::new("Show message")
+            .key("msg-btn-group")
+            .plain(true)
+            .on_press_handler(ctrl.build_handler(|| {
+                MessageItem::success("This is a message.").grouping(true)
+            }))
+            .build(cx),
+    )
 }
 
 fn build_raw_html(ctrl: &MessageController, cx: &UiCtx) -> El {
     let html_sample = "<strong>This is <i>HTML</i> string</strong>";
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(
-            row().flex_wrap().gap(10.0).child(
-                Button::new("Use HTML string")
-                    .key("msg-btn-raw-html-open")
-                    .plain(true)
-                    .on_press_handler(ctrl.build_handler(move || {
-                        MessageItem::info(html_sample).dangerously_use_html_string(true)
-                    }))
-                    .build(cx),
-            ),
-        )
-        .child(
-            row().flex_wrap().gap(10.0).child(
-                Message::info(html_sample)
-                    .key("msg-preview-raw-html")
-                    .dangerously_use_html_string(true)
-                    .build(cx),
-            ),
-        )
+    row().flex_wrap().gap(10.0).child(
+        Button::new("Use HTML string")
+            .key("msg-btn-raw-html-open")
+            .plain(true)
+            .on_press_handler(ctrl.build_handler(move || {
+                MessageItem::info(html_sample).dangerously_use_html_string(true)
+            }))
+            .build(cx),
+    )
 }
 
 fn build_centered(ctrl: &MessageController, cx: &UiCtx) -> El {

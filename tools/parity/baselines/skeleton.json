@@ -1,0 +1,15 @@
+{
+  "component": "skeleton",
+  "mapped_demos": 9,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 9,
+  "total_findings": 117,
+  "findings_by_category": {
+    "extra-element": 36,
+    "layout-major": 49,
+    "color": 12,
+    "typography": 12,
+    "layout-minor": 8
+  }
+}

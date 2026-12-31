@@ -30,7 +30,6 @@ const KEY_DRAG_OVERFLOW_OPEN: &str = "dialog-doc-drag-overflow-open";
 const KEY_DRAG_CUSTOM_OPEN: &str = "dialog-doc-drag-custom-open";
 const KEY_FULLSCREEN_OPEN: &str = "dialog-doc-fullscreen-open";
 const KEY_MODAL_OPEN: &str = "dialog-doc-modal-open";
-const KEY_MODAL_BG_CLICKS: &str = "dialog-doc-modal-bg-clicks";
 const KEY_EVENTS_STATE: &str = "dialog-doc-events-state";
 const KEY_ANIM_STATE: &str = "dialog-doc-anim-state";
 
@@ -52,16 +51,18 @@ impl Default for EventsDemoState {
 #[derive(Clone, Debug)]
 struct AnimDemoState {
     open: bool,
-    motion_enabled: bool,
+    transition: &'static str,
     mode_label: &'static str,
+    is_object_config: bool,
 }
 
 impl Default for AnimDemoState {
     fn default() -> Self {
         Self {
             open: false,
-            motion_enabled: true,
-            mode_label: "Default Motion",
+            transition: "dialog-fade",
+            mode_label: "fade",
+            is_object_config: false,
         }
     }
 }
@@ -692,7 +693,7 @@ fn build_draggable_dialog(cx: &UiCtx) -> El {
         .draggable(true)
         .overflow(true)
         .focus_return("dlg-drag-trigger-2")
-        .body("It's an overflow draggable Dialog — it can move past viewport edges.")
+        .body("It's a overflow draggable Dialog")
         .footer(Slot::render(move |icx| {
             dialog_footer_buttons("dlg-drag-overflow", c2f.clone(), icx)
         }))
@@ -720,7 +721,7 @@ fn build_draggable_dialog(cx: &UiCtx) -> El {
 
     row()
         .flex_wrap()
-        .gap(10.0)
+        .gap(12.0)
         .child(
             Button::new("Open a draggable Dialog")
                 .key("dlg-drag-trigger-1")
@@ -729,7 +730,7 @@ fn build_draggable_dialog(cx: &UiCtx) -> El {
                 .build(cx),
         )
         .child(
-            Button::new("Open an overflow draggable Dialog")
+            Button::new("Open a overflow draggable Dialog")
                 .key("dlg-drag-trigger-2")
                 .plain(true)
                 .on_press_handler(flag_setter(cx, KEY_DRAG_OVERFLOW_OPEN, true))
@@ -754,10 +755,10 @@ fn build_fullscreen(cx: &UiCtx) -> El {
 
     let dlg = Dialog::new("dlg-fullscreen")
         .open(open)
-        .title("Fullscreen Dialog")
+        .title("It's a fullscreen Dialog")
         .fullscreen(true)
         .focus_return("dlg-fullscreen-trigger")
-        .body("It's a fullscreen Dialog filling the entire viewport with zero border radius.")
+        .body("It's a fullscreen Dialog")
         .footer(Slot::render(move |icx| {
             dialog_footer_buttons("dlg-fullscreen", close_footer.clone(), icx)
         }))
@@ -777,22 +778,17 @@ fn build_fullscreen(cx: &UiCtx) -> El {
 
 fn build_modal(cx: &UiCtx) -> El {
     let open = flag_getter(cx, KEY_MODAL_OPEN);
-    let bg_clicks = cx
-        .store()
-        .get_or_insert_with(cx.scope(), KEY_MODAL_BG_CLICKS, || 0usize);
     let close = flag_setter(cx, KEY_MODAL_OPEN, false);
     let close_footer = close.clone();
-    let store_bg = cx.store().clone();
-    let scope_bg = cx.scope().to_owned();
 
     let dlg = Dialog::new("dlg-non-modal")
         .open(open)
-        .title("Non-modal Dialog")
+        .title("Tips")
         .modal(false)
         .modal_penetrable(true)
         .width(420)
         .focus_return("dlg-modal-trigger")
-        .body("No scrim blocks pointer input — click the background button while this dialog is open.")
+        .body("It's a modal Dialog")
         .footer(Slot::render(move |icx| {
             dialog_footer_buttons("dlg-non-modal", close_footer.clone(), icx)
         }))
@@ -800,24 +796,11 @@ fn build_modal(cx: &UiCtx) -> El {
         .build(cx);
 
     row()
-        .flex_wrap()
-        .gap(10.0)
-        .center_y()
         .child(
-            Button::new("Open penetrable Dialog")
+            Button::new("Open the modal Dialog")
                 .key("dlg-modal-trigger")
                 .plain(true)
                 .on_press_handler(flag_setter(cx, KEY_MODAL_OPEN, true))
-                .build(cx),
-        )
-        .child(
-            Button::new(format!("Background clicks: {bg_clicks}"))
-                .key("dlg-modal-bg-btn")
-                .success()
-                .plain(true)
-                .on_press_any(move |_| {
-                    store_bg.update(&scope_bg, KEY_MODAL_BG_CLICKS, || 0usize, |c| *c += 1);
-                })
                 .build(cx),
         )
         .child(dlg)
@@ -844,7 +827,7 @@ fn build_events(cx: &UiCtx) -> El {
 
     let dlg = Dialog::new("dlg-events")
         .open(state.open)
-        .title("Events Dialog")
+        .title("It's a event Dialog")
         .width(460)
         .focus_return("dlg-events-trigger")
         .before_close_any(move |_| {
@@ -932,30 +915,43 @@ fn build_custom_animation(cx: &UiCtx) -> El {
     let scope = cx.scope();
     let state = store.get_or_insert_with(scope, KEY_ANIM_STATE, AnimDemoState::default);
 
-    let s_motion = store.clone();
-    let sc_motion = scope.to_owned();
-    let s_instant = store.clone();
-    let sc_instant = scope.to_owned();
     let s_close = store.clone();
     let sc_close = scope.to_owned();
     let s_footer = store.clone();
     let sc_footer = scope.to_owned();
 
-    let scoped_cx = ConfigProvider::from_ctx(cx)
-        .motion(state.motion_enabled)
-        .apply_to_ctx(cx);
     let mode_lbl = state.mode_label;
+    let is_obj = state.is_object_config;
     let dlg = Dialog::new("dlg-anim")
         .open(state.open)
-        .title(format!("{mode_lbl} Dialog"))
-        .width_pct(35.0)
-        .focus_return("dlg-anim-smooth")
+        .title(format!("{mode_lbl} Animation Dialog"))
+        .width_pct(30.0)
+        .transition(state.transition)
+        .focus_return("dlg-anim-default")
         .body(Slot::render(move |icx| {
-            text(format!(
-                "Active transition mode: {mode_lbl}. Respects ConfigProvider motion token."
-            ))
-            .font(icx.theme().font_base())
-            .wrap()
+            let mut body_col = col()
+                .w_full()
+                .gap(8.0)
+                .child(
+                    text(format!("Current animation: {mode_lbl}"))
+                        .font(icx.theme().font_base())
+                        .wrap(),
+                )
+                .child(
+                    text(format!(
+                        "This dialog demonstrates the {mode_lbl} animation effect."
+                    ))
+                    .font(icx.theme().font_base())
+                    .wrap(),
+                );
+            if is_obj {
+                body_col = body_col.child(
+                    text("Using object configuration: { name: \"dialog-custom-object\", duration: 500 }")
+                        .font(icx.theme().font_code())
+                        .wrap(),
+                );
+            }
+            body_col
         }))
         .footer(Slot::render(move |icx| {
             let sf = s_footer.clone();
@@ -972,45 +968,47 @@ fn build_custom_animation(cx: &UiCtx) -> El {
                 st.open = false;
             });
         })
-        .build(&scoped_cx);
+        .build(cx);
+
+    let buttons = [
+        ("Default", "dlg-anim-default", "dialog-fade", "fade", false),
+        ("Scale", "dlg-anim-scale", "dialog-scale", "scale", false),
+        ("Slide", "dlg-anim-slide", "dialog-slide", "slide", false),
+        ("Bounce", "dlg-anim-bounce", "dialog-bounce", "bounce", false),
+        (
+            "Object Config",
+            "dlg-anim-object",
+            "dialog-custom-object",
+            "object-config",
+            true,
+        ),
+    ];
 
     row()
         .flex_wrap()
-        .gap(10.0)
-        .child(
-            Button::new("Smooth Motion (Default)")
-                .key("dlg-anim-smooth")
-                .plain(true)
-                .on_press_any(move |_| {
-                    s_motion.set(
-                        &sc_motion,
-                        KEY_ANIM_STATE,
-                        AnimDemoState {
-                            open: true,
-                            motion_enabled: true,
-                            mode_label: "Default Motion",
-                        },
-                    );
-                })
-                .build(cx),
-        )
-        .child(
-            Button::new("Reduced Motion (Instant)")
-                .key("dlg-anim-instant")
-                .plain(true)
-                .on_press_any(move |_| {
-                    s_instant.set(
-                        &sc_instant,
-                        KEY_ANIM_STATE,
-                        AnimDemoState {
-                            open: true,
-                            motion_enabled: false,
-                            mode_label: "Reduced Motion",
-                        },
-                    );
-                })
-                .build(cx),
-        )
+        .gap(12.0)
+        .children(buttons.into_iter().map(
+            |(label, btn_key, transition, mode_label, is_object_config)| {
+                let st = store.clone();
+                let sc = scope.to_owned();
+                Button::new(label)
+                    .key(btn_key)
+                    .plain(true)
+                    .on_press_any(move |_| {
+                        st.set(
+                            &sc,
+                            KEY_ANIM_STATE,
+                            AnimDemoState {
+                                open: true,
+                                transition,
+                                mode_label,
+                                is_object_config,
+                            },
+                        );
+                    })
+                    .build(cx)
+            },
+        ))
         .child(dlg)
 }
 

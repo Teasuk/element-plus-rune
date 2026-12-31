@@ -8,13 +8,12 @@ use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, TxHandler, col, el, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
 const KEY_BASIC_OPEN: &str = "tour-doc-basic-open";
 const KEY_NON_MODAL_OPEN: &str = "tour-doc-non-modal-open";
-const KEY_NON_MODAL_CLICKS: &str = "tour-doc-non-modal-clicks";
 const KEY_PLACEMENT_OPEN: &str = "tour-doc-placement-open";
 const KEY_MASK_OPEN: &str = "tour-doc-mask-open";
 const KEY_INDICATOR_OPEN: &str = "tour-doc-indicator-open";
@@ -254,44 +253,18 @@ fn build_basic(cx: &UiCtx) -> El {
 
 fn build_non_modal(cx: &UiCtx) -> El {
     let open = flag_get(cx, KEY_NON_MODAL_OPEN);
-    let bg_clicks = cx
-        .store()
-        .get_or_insert_with(cx.scope(), KEY_NON_MODAL_CLICKS, || 0usize);
-    let store = cx.store().clone();
-    let scope = cx.scope().to_owned();
-    let theme = cx.theme();
 
     col()
         .w_full()
         .gap(12.0)
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .center_y()
-                .child(
-                    Button::new("Begin Tour")
-                        .key("tour-nm-trigger")
-                        .primary()
-                        .on_press_handler(flag_set(cx, KEY_NON_MODAL_OPEN, true))
-                        .build(cx),
-                )
-                .child(
-                    Button::new("Background Action")
-                        .key("tour-nm-bg")
-                        .plain(true)
-                        .on_press_any(move |_| {
-                            let _ = store.update(&scope, KEY_NON_MODAL_CLICKS, || 0usize, |c| *c += 1);
-                        })
-                        .build(cx),
-                )
-                .child(pill_badge(
-                    &format!("Bg clicks: {bg_clicks}"),
-                    theme.primary.light_9,
-                    theme.primary.base,
-                    Some(theme.primary.light_5),
-                    cx,
-                )),
+            row().child(
+                Button::new("Begin Tour")
+                    .key("tour-nm-trigger")
+                    .primary()
+                    .on_press_handler(flag_set(cx, KEY_NON_MODAL_OPEN, true))
+                    .build(cx),
+            ),
         )
         .child(thin_divider(cx))
         .child(target_buttons_row("tour-nm", cx))

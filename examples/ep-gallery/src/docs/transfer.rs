@@ -158,16 +158,22 @@ fn build_customizable(cx: &UiCtx) -> El {
                 .truncate()
         })
         .left_footer(Slot::render(|inner_cx| {
-            Button::new("Operation")
-                .key("doc-tr-custom-1-lbtn")
-                .size(ComponentSize::Small)
-                .build(inner_cx)
+            row().pl(15.0).child(
+                Button::new("Operation")
+                    .key("doc-tr-custom-1-lbtn")
+                    .size(ComponentSize::Small)
+                    .build(inner_cx)
+                    .px(5.0),
+            )
         }))
         .right_footer(Slot::render(|inner_cx| {
-            Button::new("Operation")
-                .key("doc-tr-custom-1-rbtn")
-                .size(ComponentSize::Small)
-                .build(inner_cx)
+            row().pl(15.0).child(
+                Button::new("Operation")
+                    .key("doc-tr-custom-1-rbtn")
+                    .size(ComponentSize::Small)
+                    .build(inner_cx)
+                    .px(5.0),
+            )
         }))
         .build(cx);
 
@@ -190,42 +196,53 @@ fn build_customizable(cx: &UiCtx) -> El {
                 .truncate()
         })
         .left_footer(Slot::render(|inner_cx| {
-            Button::new("Operation")
-                .key("doc-tr-custom-2-lbtn")
-                .size(ComponentSize::Small)
-                .build(inner_cx)
+            row().pl(15.0).child(
+                Button::new("Operation")
+                    .key("doc-tr-custom-2-lbtn")
+                    .size(ComponentSize::Small)
+                    .build(inner_cx)
+                    .px(5.0),
+            )
         }))
         .right_footer(Slot::render(|inner_cx| {
-            Button::new("Operation")
-                .key("doc-tr-custom-2-rbtn")
-                .size(ComponentSize::Small)
-                .build(inner_cx)
+            row().pl(15.0).child(
+                Button::new("Operation")
+                    .key("doc-tr-custom-2-rbtn")
+                    .size(ComponentSize::Small)
+                    .build(inner_cx)
+                    .px(5.0),
+            )
         }))
         .build(cx);
 
     col()
         .w_full()
-        .gap(20.0)
+        .items_center()
         .child(
             col()
-                .gap(10.0)
+                .w_full()
+                .items_center()
+                .pb(20.0)
                 .child(
-                    text("Customize data items using render_content")
-                        .font(theme.font_sm())
-                        .color(theme.text_color_secondary),
-                )
-                .child(first),
+                    text("Customize data items using render-content")
+                        .font(theme.font_base())
+                        .color(theme.text_color_primary),
+                ),
         )
+        .child(first)
         .child(
             col()
-                .gap(10.0)
+                .w_full()
+                .items_center()
+                .pt(50.0)
+                .pb(20.0)
                 .child(
-                    text("Customize data items with key - label formatting")
-                        .font(theme.font_sm())
-                        .color(theme.text_color_secondary),
-                )
-                .child(second),
+                    text("Customize data items using scoped slot")
+                        .font(theme.font_base())
+                        .color(theme.text_color_primary),
+                ),
         )
+        .child(second)
 }
 
 fn empty_placeholder(cx: &UiCtx) -> El {

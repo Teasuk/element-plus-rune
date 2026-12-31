@@ -168,50 +168,45 @@ impl Divider {
                     .filter(|slot| slot.as_text().is_none_or(|t| !t.is_empty()));
 
                 let mut node = if let Some(slot) = content {
-                    // Use a 3-part flex row so the line never bleeds behind content even over
-                    // non-`bg_color` surfaces (cards, page backgrounds, tinted containers).
-                    let left_seg = match self.content_position {
-                        DividerContentPosition::Left => {
-                            horizontal_line_segment(self.border_style, line_color)
-                                .w(CONTENT_SIDE_OFFSET)
-                                .shrink_by(0.0)
-                        }
-                        DividerContentPosition::Center | DividerContentPosition::Right => {
-                            horizontal_line_segment(self.border_style, line_color)
-                                .grow(1.0)
-                                .min_w(0.0)
-                        }
-                    };
-                    let right_seg = match self.content_position {
-                        DividerContentPosition::Right => {
-                            horizontal_line_segment(self.border_style, line_color)
-                                .w(CONTENT_SIDE_OFFSET)
-                                .shrink_by(0.0)
-                        }
-                        DividerContentPosition::Center | DividerContentPosition::Left => {
-                            horizontal_line_segment(self.border_style, line_color)
-                                .grow(1.0)
-                                .min_w(0.0)
-                        }
-                    };
+                    let thickness = line_thickness(self.border_style);
+                    let line_el = horizontal_line_segment(self.border_style, line_color)
+                        .w_full()
+                        .h(thickness);
 
+                    // Match `.el-divider__text` (`position: absolute; background-color: var(--el-bg-color)`)
+                    // so embedded content centers over the `1px` rule without inflating divider height.
                     let rendered =
                         slot.render_styled(cx, theme.font_strong(), theme.text_color_primary);
                     let content_wrap = row()
                         .px(CONTENT_PADDING_X)
                         .center_y()
                         .shrink_by(0.0)
+                        .fill(theme.bg_color)
                         .color(theme.text_color_primary)
                         .child(rendered);
 
+                    let overlay = row()
+                        .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+                        .center_y();
+                    let overlay = match self.content_position {
+                        DividerContentPosition::Left => {
+                            overlay.pl(CONTENT_SIDE_OFFSET).justify_start()
+                        }
+                        DividerContentPosition::Center => overlay.justify_center(),
+                        DividerContentPosition::Right => {
+                            overlay.pr(CONTENT_SIDE_OFFSET).justify_end()
+                        }
+                    }
+                    .child(content_wrap);
+
                     row()
                         .w_full()
+                        .h(thickness)
                         .center_y()
                         .role("separator")
                         .orientation(Orientation::Horizontal)
-                        .child(left_seg)
-                        .child(content_wrap)
-                        .child(right_seg)
+                        .child(line_el)
+                        .child(overlay)
                 } else {
                     horizontal_line_segment(self.border_style, line_color)
                         .w_full()
@@ -543,6 +538,11 @@ mod tests {
         let dark = ElTheme::dark();
         let by_text = |t: &str| els.iter().find(|e| e.text.as_deref() == Some(t)).unwrap();
         let by_key = |k: &str| els.iter().find(|e| e.key.as_deref() == Some(k)).unwrap();
+
+        assert_eq!(by_key("c-left").rect[3], 1.0);
+        assert_eq!(by_key("c-center").rect[3], 1.0);
+        assert_eq!(by_key("c-right").rect[3], 1.0);
+        assert_eq!(by_key("c-custom").rect[3], 1.0);
 
         let left = by_text("LeftLabel");
         assert_eq!(left.rect[0], 40.0); // 20px left segment + 20px left padding

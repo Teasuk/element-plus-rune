@@ -1,0 +1,16 @@
+{
+  "component": "button",
+  "mapped_demos": 10,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 10,
+  "total_findings": 214,
+  "findings_by_category": {
+    "layout-major": 165,
+    "layout-minor": 21,
+    "typography": 7,
+    "color": 3,
+    "extra-element": 13,
+    "missing-element": 5
+  }
+}

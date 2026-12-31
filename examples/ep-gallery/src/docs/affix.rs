@@ -13,12 +13,8 @@ use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
 const STORE_SCOPE: &str = "ep-doc-affix";
-const KEY_BASIC: &str = "basic";
-const KEY_FIXED: &str = "fixed";
 const KEY_TARGET: &str = "target";
 
-const SB_BASIC: &str = "affix-basic-sb";
-const SB_FIXED: &str = "affix-fixed-sb";
 const SB_TARGET: &str = "affix-target-sb";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -155,113 +151,18 @@ fn jump_button(key: &str, label: &str, sb: ScrollbarHandle, y: f32, cx: &UiCtx) 
 }
 
 fn build_basic(cx: &UiCtx) -> El {
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
-    let st = cx
-        .store()
-        .get_or_insert_with(STORE_SCOPE, KEY_BASIC, || AffixDemoState::new(120.0));
-    let sb_handle = ScrollbarHandle::new(SB_BASIC);
-    let store_change = cx.store().clone();
-
-    let offset_buttons = [0.0_f32, 48.0, 120.0].into_iter().map(|off| {
-        let store = cx.store().clone();
-        let active = (st.offset - off).abs() < 0.5;
-        Button::new(format!("{off:.0}px"))
-            .key(format!("affix-basic-off-{off:.0}"))
-            .size(ComponentSize::Small)
-            .primary()
-            .plain(!active)
-            .on_press_any(move |_| {
-                store.update(
-                    STORE_SCOPE,
-                    KEY_BASIC,
-                    || AffixDemoState::new(120.0),
-                    |cur| cur.offset = off,
-                );
-            })
-            .build(cx)
-    });
-
-    col()
-        .w_full()
-        .gap(12.0)
+    Affix::new("affix-basic-widget")
+        .position(AffixPosition::Top)
+        .offset(120.0)
         .child(
-            row()
-                .flex_wrap()
-                .gap(8.0)
-                .center_y()
-                .child(status_pill(st.fixed, st.changes, cx))
-                .children(offset_buttons)
-                .child(jump_button(
-                    "affix-basic-top",
-                    if is_zh { "顶部" } else { "Top" },
-                    sb_handle.clone(),
-                    0.0,
-                    cx,
-                ))
-                .child(jump_button(
-                    "affix-basic-mid",
-                    if is_zh { "向下滚动" } else { "Scroll Down" },
-                    sb_handle.clone(),
-                    320.0,
-                    cx,
-                )),
+            Button::new("Offset top 120px")
+                .key("affix-basic-btn")
+                .primary()
+                .build(cx)
+                .w_fit(),
         )
-        .child(
-            Scrollbar::new(SB_BASIC)
-                .height(300.0)
-                .always(true)
-                .child(
-                    col()
-                        .w_full()
-                        .padding(14.0)
-                        .gap(12.0)
-                        .child(spacer_note(
-                            "affix-basic-lead",
-                            180.0,
-                            if is_zh {
-                                "向下滚动以触发顶部固钉…"
-                            } else {
-                                "Scroll down to trigger the top affix..."
-                            },
-                            cx,
-                        ))
-                        .child(
-                            Affix::new("affix-basic-widget")
-                                .position(AffixPosition::Top)
-                                .offset(st.offset)
-                                .target_scroll_key(sb_handle.scroll_offset_key())
-                                .on_change_any(move |fixed, _| {
-                                    store_change.update(
-                                        STORE_SCOPE,
-                                        KEY_BASIC,
-                                        || AffixDemoState::new(120.0),
-                                        |cur| {
-                                            cur.fixed = fixed;
-                                            cur.changes = cur.changes.saturating_add(1);
-                                        },
-                                    );
-                                })
-                                .child(
-                                    Button::new(format!("Offset top {:.0}px", st.offset))
-                                        .key("affix-basic-btn")
-                                        .primary()
-                                        .build(cx),
-                                )
-                                .build(cx),
-                        )
-                        .child(spacer_note(
-                            "affix-basic-trail",
-                            620.0,
-                            if is_zh {
-                                "继续滚动，按钮将保持固定在设定偏移位置。"
-                            } else {
-                                "Keep scrolling: the button stays pinned at the configured top offset."
-                            },
-                            cx,
-                        )),
-                )
-                .build(cx),
-        )
+        .build(cx)
+        .w_fit()
 }
 
 fn build_target(cx: &UiCtx) -> El {
@@ -365,89 +266,18 @@ fn build_target(cx: &UiCtx) -> El {
 }
 
 fn build_fixed(cx: &UiCtx) -> El {
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
-    let st = cx
-        .store()
-        .get_or_insert_with(STORE_SCOPE, KEY_FIXED, || AffixDemoState::new(20.0));
-    let sb_handle = ScrollbarHandle::new(SB_FIXED);
-    let store_change = cx.store().clone();
-
-    col()
-        .w_full()
-        .gap(12.0)
+    Affix::new("affix-fixed-widget")
+        .position(AffixPosition::Bottom)
+        .offset(20.0)
         .child(
-            row()
-                .flex_wrap()
-                .gap(8.0)
-                .center_y()
-                .child(status_pill(st.fixed, st.changes, cx))
-                .child(jump_button(
-                    "affix-fixed-top",
-                    if is_zh { "顶部 (固定)" } else { "Top (Fixed)" },
-                    sb_handle.clone(),
-                    0.0,
-                    cx,
-                ))
-                .child(jump_button(
-                    "affix-fixed-bottom",
-                    if is_zh { "底部 (释放)" } else { "Bottom (Released)" },
-                    sb_handle.clone(),
-                    420.0,
-                    cx,
-                )),
+            Button::new("Offset bottom 20px")
+                .key("affix-fixed-btn")
+                .primary()
+                .build(cx)
+                .w_fit(),
         )
-        .child(
-            Scrollbar::new(SB_FIXED)
-                .height(280.0)
-                .always(true)
-                .child(
-                    col()
-                        .w_full()
-                        .padding(14.0)
-                        .gap(12.0)
-                        .child(spacer_note(
-                            "affix-fixed-lead",
-                            480.0,
-                            if is_zh {
-                                "向下滚动到底部，观察底部固钉按钮释放回文档流。"
-                            } else {
-                                "Scroll toward the bottom to watch the bottom-pinned button release into flow."
-                            },
-                            cx,
-                        ))
-                        .child(
-                            Affix::new("affix-fixed-widget")
-                                .position(AffixPosition::Bottom)
-                                .offset(20.0)
-                                .target_scroll_key(sb_handle.scroll_offset_key())
-                                .on_change_any(move |fixed, _| {
-                                    store_change.update(
-                                        STORE_SCOPE,
-                                        KEY_FIXED,
-                                        || AffixDemoState::new(20.0),
-                                        |cur| {
-                                            cur.fixed = fixed;
-                                            cur.changes = cur.changes.saturating_add(1);
-                                        },
-                                    );
-                                })
-                                .child(
-                                    Button::new("Offset bottom 20px")
-                                        .key("affix-fixed-btn")
-                                        .primary()
-                                        .build(cx),
-                                )
-                                .build(cx),
-                        )
-                        .child(spacer_note(
-                            "affix-fixed-trail",
-                            80.0,
-                            if is_zh { "已到达容器底部区域。" } else { "Bottom section reached." },
-                            cx,
-                        )),
-                )
-                .build(cx),
-        )
+        .build(cx)
+        .w_fit()
 }
 
 const AFFIX_API_ROWS: &[ApiRow] = &[

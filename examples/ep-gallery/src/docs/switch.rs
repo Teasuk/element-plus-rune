@@ -192,7 +192,7 @@ fn build_sizes(cx: &UiCtx) -> El {
 
     col()
         .w_full()
-        .gap(8.0)
+        .gap(0.0)
         .child(
             Switch::new()
                 .key("sw-size-large")
@@ -227,7 +227,7 @@ fn build_sizes(cx: &UiCtx) -> El {
 fn build_text_description(cx: &UiCtx) -> El {
     col()
         .w_full()
-        .gap(12.0)
+        .gap(8.0)
         .child(
             Switch::new()
                 .key("sw-text-1")
@@ -249,7 +249,7 @@ fn build_text_description(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(12.0)
+                .gap(8.0)
                 .center_y()
                 .child(
                     Switch::new()

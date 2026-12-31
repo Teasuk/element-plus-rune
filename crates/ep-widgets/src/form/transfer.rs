@@ -769,6 +769,7 @@ impl Transfer {
             cx,
         );
 
+        let compact_layout = theme.screens().width < (self.panel_width * 2.0 + 180.0);
         let buttons = build_transfer_buttons(
             &self.key,
             &self.data,
@@ -778,6 +779,7 @@ impl Transfer {
             self.button_texts.as_ref(),
             self.target_order,
             is_controlled,
+            compact_layout,
             &self.change_handlers,
             cx,
         );
@@ -789,7 +791,7 @@ impl Transfer {
             .min_w(0.0)
             .flex_wrap()
             .center_y()
-            .gap(if theme.screens().is_mobile() { 12.0 } else { 0.0 })
+            .gap(if compact_layout { 12.0 } else { 0.0 })
             .child(left_panel)
             .child(buttons)
             .child(right_panel);
@@ -891,10 +893,11 @@ fn build_transfer_buttons(
     button_texts: Option<&(String, String)>,
     target_order: TransferTargetOrder,
     is_controlled: bool,
+    compact_layout: bool,
     change_handlers: &[ChangeHandlerFn],
     cx: &UiCtx,
 ) -> El {
-    let theme = cx.theme();
+    let _ = cx.theme();
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
     let left_panel_key = format!("{root_key}/left");
@@ -957,7 +960,8 @@ fn build_transfer_buttons(
                 }
             }));
         }
-        b.build(cx)
+        let built = b.build(cx);
+        if left_text.is_none() { built.w(46.0) } else { built }
     };
 
     let right_btn = {
@@ -1007,10 +1011,11 @@ fn build_transfer_buttons(
                 }
             }));
         }
-        b.build(cx)
+        let built = b.build(cx);
+        if right_text.is_none() { built.w(46.0) } else { built }
     };
 
-    let pad_x = if theme.screens().is_mobile() { 8.0 } else { 30.0 };
+    let pad_x = if compact_layout { 8.0 } else { 30.0 };
     row()
         .key(format!("{root_key}/buttons"))
         .shrink_by(0.0)
@@ -1073,16 +1078,17 @@ fn build_panel(args: PanelBuildArgs<'_>, cx: &UiCtx) -> El {
 
     if let Some(footer_slot) = args.footer_slot {
         let footer_content = match footer_slot {
-            Slot::Text(s) => text(s.clone())
-                .font(theme.font_sm())
-                .color(theme.text_color_regular),
+            Slot::Text(s) => el().px(12.0).child(
+                text(s.clone())
+                    .font(theme.font_sm())
+                    .color(theme.text_color_regular),
+            ),
             Slot::Custom { render, .. } => render(cx),
         };
         let footer = row()
             .key(format!("{}/footer", args.panel_key))
             .w_full()
             .h(TRANSFER_FOOTER_HEIGHT)
-            .px(12.0)
             .center_y()
             .fill(theme.bg_color_overlay)
             .border_sides([1.0, 1.0, 1.0, 1.0], border_color)
@@ -1174,7 +1180,7 @@ fn build_panel_header(args: &PanelBuildArgs<'_>, cx: &UiCtx) -> El {
         )
         .child(
             text(args.title.to_owned())
-                .font(TextStyle::new(16.0, 400.0).lh(1.25))
+                .font(TextStyle::new(16.0, 400.0).lh(20.0))
                 .color(theme.text_color_primary)
                 .truncate()
                 .grow(1.0)
@@ -1416,10 +1422,11 @@ fn build_filter_bar(args: &PanelBuildArgs<'_>, cx: &UiCtx) -> El {
 
 fn build_empty_state(args: &PanelBuildArgs<'_>, has_no_match: bool, cx: &UiCtx) -> El {
     let theme = cx.theme();
+    let is_custom = matches!(args.empty_slot, Some(Slot::Custom { .. }));
     let content = match args.empty_slot {
         Some(Slot::Custom { render, .. }) => render(cx),
         Some(Slot::Text(s)) => text(s.clone())
-            .font(theme.font_base())
+            .font(theme.font_base().lh(args.item_size))
             .color(theme.text_color_secondary),
         None => {
             let msg = if has_no_match {
@@ -1428,20 +1435,22 @@ fn build_empty_state(args: &PanelBuildArgs<'_>, has_no_match: bool, cx: &UiCtx) 
                 args.no_data
             };
             text(msg.to_owned())
-                .font(theme.font_base())
+                .font(theme.font_base().lh(args.item_size))
                 .color(theme.text_color_secondary)
         }
     };
 
-    col()
+    let base = col()
         .key(format!("{}/empty", args.panel_key))
         .w_full()
-        .grow(1.0)
-        .min_h(0.0)
         .px(15.0)
         .pt(6.0)
-        .items_center()
-        .child(content)
+        .items_center();
+    if is_custom {
+        base.grow(1.0).min_h(0.0).child(content)
+    } else {
+        base.h(args.item_size + 6.0).shrink_by(0.0).child(content)
+    }
 }
 
 fn build_panel_list(args: &PanelBuildArgs<'_>, cx: &UiCtx) -> El {
@@ -1605,10 +1614,9 @@ fn build_item_row(
         Some(render) => render(item, cx).min_w(0.0),
         None => {
             let mut t = text(label_text.to_owned())
-                .font(theme.font_base())
+                .font(theme.font_base().lh(args.item_size))
                 .color(fg)
                 .truncate()
-                .grow(1.0)
                 .min_w(0.0)
                 .clip_x();
             if !item.disabled {

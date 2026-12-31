@@ -352,23 +352,20 @@ fn build_last_level(cx: &UiCtx) -> El {
 fn build_multiple_selection(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let opts = region_options();
-    let preset = vec![
-        vec!["asia".into(), "china".into(), "beijing".into()],
-        vec!["asia".into(), "china".into(), "shanghai".into()],
-        vec!["asia".into(), "japan".into(), "tokyo".into()],
-        vec!["europe".into(), "france".into(), "paris".into()],
-    ];
 
     let labeled = |title: &str, widget: El| {
         col()
+            .w_full()
+            .min_w(0.0)
             .gap(6.0)
             .child(text(title).font(theme.font_sm()).color(theme.text_color_secondary))
             .child(widget)
     };
 
-    row()
-        .flex_wrap()
-        .gap(20.0)
+    col()
+        .w_full()
+        .min_w(0.0)
+        .gap(16.0)
         .child(labeled(
             "Display all tags (default)",
             Cascader::new("doc-cas-multi-all")
@@ -376,7 +373,6 @@ fn build_multiple_selection(cx: &UiCtx) -> El {
                 .multiple(true)
                 .clearable(true)
                 .width(260.0)
-                .default_values(preset.clone())
                 .on_multi_change_any(make_multi_cb(cx))
                 .build(cx),
         ))
@@ -388,7 +384,6 @@ fn build_multiple_selection(cx: &UiCtx) -> El {
                 .collapse_tags(true)
                 .clearable(true)
                 .width(260.0)
-                .default_values(preset.clone())
                 .on_multi_change_any(make_multi_cb(cx))
                 .build(cx),
         ))
@@ -401,12 +396,11 @@ fn build_multiple_selection(cx: &UiCtx) -> El {
                 .collapse_tags_tooltip(true)
                 .clearable(true)
                 .width(260.0)
-                .default_values(preset.clone())
                 .on_multi_change_any(make_multi_cb(cx))
                 .build(cx),
         ))
         .child(labeled(
-            "Max Collapse Tags (3)",
+            "Max Collapse Tags",
             Cascader::new("doc-cas-multi-max3")
                 .options(opts)
                 .multiple(true)
@@ -415,7 +409,6 @@ fn build_multiple_selection(cx: &UiCtx) -> El {
                 .max_collapse_tags(3)
                 .clearable(true)
                 .width(300.0)
-                .default_values(preset)
                 .on_multi_change_any(make_multi_cb(cx))
                 .build(cx),
         ))
@@ -568,12 +561,6 @@ fn build_custom_suggestion_item(cx: &UiCtx) -> El {
 fn build_custom_tag(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let opts = region_options();
-    let preset = vec![
-        vec!["asia".into(), "china".into(), "beijing".into()],
-        vec!["asia".into(), "china".into(), "shanghai".into()],
-        vec!["europe".into(), "france".into(), "paris".into()],
-        vec!["na".into(), "us".into(), "ny".into()],
-    ];
 
     col()
         .gap(14.0)
@@ -581,7 +568,7 @@ fn build_custom_tag(cx: &UiCtx) -> El {
             col()
                 .gap(6.0)
                 .child(
-                    text("Using custom tag slot with alternating colors")
+                    text("Using slots allows for more flexible control over the display.")
                         .font(theme.font_sm())
                         .color(theme.text_color_secondary),
                 )
@@ -591,12 +578,13 @@ fn build_custom_tag(cx: &UiCtx) -> El {
                         .multiple(true)
                         .clearable(true)
                         .width(340.0)
-                        .default_values(preset.clone())
                         .render_tag(|tags, inner_cx| {
                             let t = inner_cx.theme();
                             let yellow = hex(0xFFDE0A);
                             let yellow_fg = hex(0x303133);
                             row()
+                                .w_full()
+                                .min_w(0.0)
                                 .flex_wrap()
                                 .gap(4.0)
                                 .center_y()
@@ -635,7 +623,6 @@ fn build_custom_tag(cx: &UiCtx) -> El {
                         .multiple(true)
                         .clearable(true)
                         .width(340.0)
-                        .default_values(preset)
                         .render_tag(|tags, inner_cx| {
                             let mut seen = BTreeSet::new();
                             let mut top_labels = Vec::new();
@@ -647,6 +634,8 @@ fn build_custom_tag(cx: &UiCtx) -> El {
                                 }
                             }
                             row()
+                                .w_full()
+                                .min_w(0.0)
                                 .flex_wrap()
                                 .gap(4.0)
                                 .center_y()

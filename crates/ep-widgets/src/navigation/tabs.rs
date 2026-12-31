@@ -115,6 +115,8 @@ struct TabsState {
     bar_ready: bool,
     /// Pane names visited at least once (used by `TabPane::lazy(true)`).
     visited: Vec<String>,
+    /// Currently hovered tab name (gates hit-testing of hidden card close buttons).
+    hovered_tab: Option<String>,
 }
 
 /// Single tab definition matching Element Plus `<el-tab-pane>`.
@@ -487,6 +489,7 @@ impl Tabs {
             nav_measured: false,
             bar_ready: false,
             visited: default_name.into_iter().collect(),
+            hovered_tab: None,
         });
 
         let active_name = if let Some(ctrl) = &self.active {
@@ -624,7 +627,7 @@ impl Tabs {
                 .a11y_selected(is_active)
                 .h(TABS_HEADER_HEIGHT)
                 .center_y()
-                .gap(6.0)
+                .gap(5.0)
                 .px(0.0)
                 .pl(pad_l)
                 .pr(pad_r)
@@ -664,53 +667,91 @@ impl Tabs {
             item = item.child(label_el);
 
             if is_closable {
-                let rm_store = store.clone();
-                let rm_scope = scope.clone();
-                let rm_root = root_key.clone();
-                let rm_name = name.clone();
-                let rm_names = pane_names.clone();
-                let rm_active = active_name.clone();
-                let on_rm = self.on_tab_remove.clone();
-                let on_edit = self.on_edit.clone();
-                let on_change = self.on_change.clone();
-                let rm_ctrl = is_controlled;
+                let is_card_inactive = self.tabs_type == TabsType::Card && !is_active;
+                let is_hovered =
+                    !is_card_inactive || state.hovered_tab.as_deref() == Some(name.as_str());
 
-                let close_btn = CloseIconButton::new()
-                    .key(close_key)
-                    .size(CLOSE_BTN_SIZE)
-                    .icon_size(10.0)
-                    .radius(CLOSE_BTN_SIZE * 0.5)
-                    .icon_color(theme.text_color_placeholder)
-                    .hover_icon_color(theme.color_white)
-                    .hover_fill(theme.text_color_placeholder)
-                    .on_press(TxHandler::from_erased(move |mut s, tx| {
-                        // In uncontrolled mode, removing the active tab advances to neighbor.
-                        if !rm_ctrl && rm_active == rm_name {
-                            let next = next_active_after_remove(&rm_names, &rm_name);
-                            rm_store.update(
-                                &rm_scope,
-                                &rm_root,
-                                TabsState::default,
-                                |st| {
-                                    st.active = next.clone();
-                                    st.bar_ready = true;
-                                },
-                            );
-                            if let Some(ref next_name) = next
-                                && let Some(ref cb) = on_change
-                            {
-                                cb(s.reborrow(), next_name, tx);
+                let close_btn = if is_hovered {
+                    let rm_store = store.clone();
+                    let rm_scope = scope.clone();
+                    let rm_root = root_key.clone();
+                    let rm_name = name.clone();
+                    let rm_names = pane_names.clone();
+                    let rm_active = active_name.clone();
+                    let on_rm = self.on_tab_remove.clone();
+                    let on_edit = self.on_edit.clone();
+                    let on_change = self.on_change.clone();
+                    let rm_ctrl = is_controlled;
+
+                    CloseIconButton::new()
+                        .key(close_key)
+                        .size(CLOSE_BTN_SIZE)
+                        .icon_size(10.0)
+                        .radius(CLOSE_BTN_SIZE * 0.5)
+                        .icon_color(theme.text_color_placeholder)
+                        .hover_icon_color(theme.color_white)
+                        .hover_fill(theme.text_color_placeholder)
+                        .on_press(TxHandler::from_erased(move |mut s, tx| {
+                            // In uncontrolled mode, removing the active tab advances to neighbor.
+                            if !rm_ctrl && rm_active == rm_name {
+                                let next = next_active_after_remove(&rm_names, &rm_name);
+                                rm_store.update(
+                                    &rm_scope,
+                                    &rm_root,
+                                    TabsState::default,
+                                    |st| {
+                                        st.active = next.clone();
+                                        st.bar_ready = true;
+                                    },
+                                );
+                                if let Some(ref next_name) = next
+                                    && let Some(ref cb) = on_change
+                                {
+                                    cb(s.reborrow(), next_name, tx);
+                                }
                             }
-                        }
-                        if let Some(ref cb) = on_edit {
-                            cb(s.reborrow(), Some(&rm_name), TabsEditAction::Remove, tx);
-                        }
-                        if let Some(ref cb) = on_rm {
-                            cb(s, &rm_name, tx);
-                        }
-                    }))
-                    .build(cx);
-                item = item.child(close_btn);
+                            if let Some(ref cb) = on_edit {
+                                cb(s.reborrow(), Some(&rm_name), TabsEditAction::Remove, tx);
+                            }
+                            if let Some(ref cb) = on_rm {
+                                cb(s, &rm_name, tx);
+                            }
+                        }))
+                        .build(cx)
+                } else {
+                    el().key(close_key)
+                        .size(CLOSE_BTN_SIZE, CLOSE_BTN_SIZE)
+                        .radius(CLOSE_BTN_SIZE * 0.5)
+                        .center()
+                        .inert()
+                        .a11y_hidden()
+                        .child(
+                            ElIcon::new(&ep_primitives::core_icons::CLOSE)
+                                .size(10.0)
+                                .color(theme.text_color_placeholder)
+                                .build(cx),
+                        )
+                };
+                // In `card` mode (`tabs.scss:277-315`), inactive tabs hide `×` until hovered.
+                // Pin inside the 20px right padding and fade via GPU `group_opacity` so resting
+                // tabs keep balanced padding, fixed topology, and zero layout shift on hover.
+                // While unhovered, render a pure inert icon so clicking the tab's right edge
+                // selects the tab instead of hitting the invisible close button.
+                if is_card_inactive {
+                    let close_top = (TABS_HEADER_HEIGHT - CLOSE_BTN_SIZE) * 0.5;
+                    let mut close_wrap = el()
+                        .pin(None, Some(close_top), Some(3.0), None)
+                        .size(CLOSE_BTN_SIZE, CLOSE_BTN_SIZE)
+                        .group_opacity(0.0, 1.0)
+                        .group_motion(hover_anim, hover_anim)
+                        .child(close_btn);
+                    if !is_hovered {
+                        close_wrap = close_wrap.inert();
+                    }
+                    item = item.child(close_wrap);
+                } else {
+                    item = item.child(close_btn);
+                }
             }
 
             if disabled {
@@ -720,6 +761,39 @@ impl Tabs {
                     .hover_group_pointer()
                     .cursor(Cursor::Pointer)
                     .hover_motion(hover_anim, hover_anim);
+
+                if self.tabs_type == TabsType::Card && !is_active && is_closable {
+                    let h_store = store.clone();
+                    let h_scope = scope.clone();
+                    let h_root = root_key.clone();
+                    let h_name = name.clone();
+                    item = item.on_hover_change_handler(rune::BoolHandler::from_erased(
+                        move |_, inside, tx| {
+                            let mut changed = false;
+                            h_store.update_in_place_silent(
+                                &h_scope,
+                                &h_root,
+                                TabsState::default,
+                                |st| {
+                                    if inside {
+                                        if st.hovered_tab.as_deref() != Some(h_name.as_str()) {
+                                            st.hovered_tab = Some(h_name.clone());
+                                            changed = true;
+                                        }
+                                    } else if st.hovered_tab.as_deref() == Some(h_name.as_str()) {
+                                        st.hovered_tab = None;
+                                        changed = true;
+                                    }
+                                },
+                            );
+                            if changed {
+                                h_store.update(&h_scope, &h_root, TabsState::default, |_| {});
+                            } else {
+                                tx.live_only();
+                            }
+                        },
+                    ));
+                }
 
                 // Press activation handler.
                 let p_store = store.clone();
@@ -1754,5 +1828,75 @@ mod tests {
             store.finish_frame();
         }
         assert_eq!(store.active_entry_count(), 0);
+    }
+
+    #[test]
+    fn unhovered_inactive_card_tab_right_edge_click_selects_not_closes() {
+        #[derive(Default)]
+        struct St {
+            active: String,
+            removed: Vec<String>,
+        }
+
+        let mut h = RuneTestHarness::new(
+            St {
+                active: "first".to_owned(),
+                removed: Vec::new(),
+            },
+            |st, cx| {
+                Tabs::new()
+                    .key("t-card-close")
+                    .tabs_type(TabsType::Card)
+                    .closable(true)
+                    .active(st.active.clone())
+                    .pane(TabPane::new("First").name("first").content("One"))
+                    .pane(TabPane::new("Second").name("second").content("Two"))
+                    .on_change(|s: &mut St, name| s.active = name.to_owned())
+                    .on_tab_remove(|s: &mut St, name| s.removed.push(name.to_owned()))
+                    .build(cx)
+            },
+            (480.0, 220.0),
+        );
+        h.pump_until_idle(1.0 / 60.0, 6);
+
+        let second_rect = h
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some("t-card-close/tab/1"))
+            .expect("second tab rect")
+            .rect;
+        // Click inside the right 10px padding where the hidden close button sits without hovering first.
+        let right_x = second_rect[0] + second_rect[2] - 8.0;
+        let mid_y = second_rect[1] + second_rect[3] * 0.5;
+        h.runtime_mut().pointer_down(right_x, mid_y);
+        let _ = h.runtime_mut().frame(1.0 / 60.0);
+        h.runtime_mut().pointer_up(right_x, mid_y);
+        h.pump_until_idle(1.0 / 60.0, 6);
+
+        assert_eq!(h.state().active, "second", "right-edge click on unhovered inactive card tab must select it");
+        assert!(h.state().removed.is_empty(), "invisible close button must not fire on unhovered click");
+
+        // Now hover the now-inactive `first` tab so its close button becomes interactive, then click `×`.
+        let first_rect = h
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some("t-card-close/tab/0"))
+            .expect("first tab rect")
+            .rect;
+        let first_cx = first_rect[0] + first_rect[2] * 0.5;
+        let first_cy = first_rect[1] + first_rect[3] * 0.5;
+        h.runtime_mut().pointer_move(first_cx, first_cy);
+        h.pump_until_idle(1.0 / 60.0, 6);
+        let close_rect = h
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some("t-card-close/close/0"))
+            .expect("first tab close rect")
+            .rect;
+        h.runtime_mut().pointer_down(close_rect[0] + close_rect[2] * 0.5, close_rect[1] + close_rect[3] * 0.5);
+        let _ = h.runtime_mut().frame(1.0 / 60.0);
+        h.runtime_mut().pointer_up(close_rect[0] + close_rect[2] * 0.5, close_rect[1] + close_rect[3] * 0.5);
+        h.pump_until_idle(1.0 / 60.0, 6);
+        assert_eq!(h.state().removed, vec!["first"], "hovered inactive card tab close button must still remove it");
     }
 }

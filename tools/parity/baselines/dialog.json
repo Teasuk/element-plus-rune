@@ -1,0 +1,13 @@
+{
+  "component": "dialog",
+  "mapped_demos": 12,
+  "missing_demos": 0,
+  "passed_scenarios": 9,
+  "total_scenarios": 12,
+  "total_findings": 7,
+  "findings_by_category": {
+    "layout-minor": 2,
+    "layout-major": 2,
+    "extra-element": 3
+  }
+}

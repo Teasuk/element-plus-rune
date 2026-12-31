@@ -1,0 +1,15 @@
+{
+  "component": "autocomplete",
+  "mapped_demos": 5,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 5,
+  "total_findings": 42,
+  "findings_by_category": {
+    "layout-major": 15,
+    "typography": 6,
+    "color": 7,
+    "missing-element": 8,
+    "extra-element": 6
+  }
+}

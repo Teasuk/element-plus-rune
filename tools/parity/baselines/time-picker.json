@@ -1,0 +1,15 @@
+{
+  "component": "time-picker",
+  "mapped_demos": 3,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 3,
+  "total_findings": 21,
+  "findings_by_category": {
+    "extra-element": 7,
+    "layout-major": 8,
+    "layout-minor": 2,
+    "color": 2,
+    "typography": 2
+  }
+}

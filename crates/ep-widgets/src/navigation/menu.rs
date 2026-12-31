@@ -1621,11 +1621,7 @@ fn build_horizontal_submenu_trigger(
         .w_fit()
         .h_full()
         .pl(MENU_BASE_LEVEL_PADDING)
-        .pr(if sub.hide_arrow {
-            MENU_BASE_LEVEL_PADDING
-        } else {
-            MENU_BASE_LEVEL_PADDING - 4.0
-        })
+        .pr(MENU_BASE_LEVEL_PADDING)
         .gap(5.0)
         .center_y()
         .border_sides([0.0, 0.0, 2.0, 0.0], border_c)
@@ -1636,6 +1632,9 @@ fn build_horizontal_submenu_trigger(
         .keyboard_focus_only()
         .has_popup(HasPopup::Menu)
         .expanded(is_open);
+    if !sub.title.is_empty() {
+        trig = trig.label(sub.title.clone());
+    }
 
     if let Some(ref ic) = sub.icon {
         let mut icon = ElIcon::new(ic.clone()).size(18.0).color(fg);
@@ -1666,7 +1665,8 @@ fn build_horizontal_submenu_trigger(
         if let Some(hf) = hover_fg {
             arrow = arrow.group_color(hf);
         }
-        trig = trig.child(el().ml(3.0).center().child(arrow.build(cx)));
+        // Match `menu.scss`: `padding-right: 20px + 24px = 44px` (`gap 5 + ml 7 + arrow 12 + pr 20`).
+        trig = trig.child(el().ml(7.0).center().child(arrow.build(cx)));
     }
 
     if sub.disabled {

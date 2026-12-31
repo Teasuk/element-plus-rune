@@ -27,7 +27,7 @@ use ep_primitives::primitives::{ConcentricRing, DragSession, FieldChrome, PopupT
 use ep_tokens::types::{ComponentSize, Placement, Variant};
 use rune::{
     Anim, BoolHandler, Color, Cursor, Drag, DragHandler, El, Key, KeyEvent, KeyHandler, Phase,
-    StateAccess, Tx, TxHandler, col, el, row, text,
+    StateAccess, Tx, TxHandler, el, row, text,
 };
 
 use crate::feedback::Tooltip;
@@ -39,7 +39,6 @@ const THUMB_OUTER_SIZE: f32 = 20.0;
 const THUMB_STROKE_PX: f32 = 2.0;
 const THUMB_WRAPPER_SIZE: f32 = 36.0;
 const THUMB_WRAPPER_HALF: f32 = THUMB_WRAPPER_SIZE * 0.5;
-const THUMB_CROSS_OFFSET: f32 = (RUNWAY_THICKNESS - THUMB_WRAPPER_SIZE) * 0.5; // -15.0
 const STOP_SIZE: f32 = 6.0;
 const STOP_HALF: f32 = STOP_SIZE * 0.5;
 const MARK_TOP_OFFSET: f32 = RUNWAY_THICKNESS + 15.0;
@@ -764,6 +763,29 @@ impl Slider {
             bar_color,
         );
 
+        let wrapper_h = size.height();
+        let thumb_wrap_h = if self.vertical {
+            THUMB_WRAPPER_SIZE
+        } else {
+            wrapper_h.min(THUMB_WRAPPER_SIZE)
+        };
+        let thumb_top = if self.vertical {
+            0.0
+        } else {
+            (wrapper_h - thumb_wrap_h) * 0.5
+        };
+        let runway_top = if self.vertical {
+            THUMB_WRAPPER_HALF
+        } else {
+            (wrapper_h - RUNWAY_THICKNESS) * 0.5
+        };
+        let stop_cross_offset = if self.vertical {
+            (VERTICAL_TRACK_CONTAINER_W - STOP_SIZE) * 0.5
+        } else {
+            runway_top
+        };
+        let mark_top = runway_top + MARK_TOP_OFFSET;
+
         let stops = if self.show_stops {
             compute_stops(min, max, self.step, self.range, state.first, min_val, max_val)
         } else {
@@ -775,6 +797,8 @@ impl Slider {
             &stops,
             self.vertical,
             span_px,
+            THUMB_WRAPPER_HALF,
+            stop_cross_offset,
             Color::WHITE,
         );
 
@@ -785,10 +809,20 @@ impl Slider {
             &mark_positions,
             self.vertical,
             span_px,
+            THUMB_WRAPPER_HALF,
+            stop_cross_offset,
             Color::WHITE,
         );
 
-        let mark_label_els = build_mark_labels(&marks, &cfg, span_px, state.pair(), cx);
+        let mark_label_els = build_mark_labels(
+            &marks,
+            &cfg,
+            span_px,
+            THUMB_WRAPPER_HALF,
+            mark_top,
+            state.pair(),
+            cx,
+        );
 
         let first_thumb = build_thumb(
             0,
@@ -797,6 +831,9 @@ impl Slider {
             &state,
             &cfg,
             span_px,
+            THUMB_WRAPPER_HALF,
+            thumb_wrap_h,
+            thumb_top,
             self.show_tooltip,
             self.placement,
             self.format_tooltip.as_ref(),
@@ -813,33 +850,24 @@ impl Slider {
             } else {
                 Cursor::Pointer
             })
-            .child(bar_el)
-            .children(stop_els)
-            .children(mark_stop_els)
-            .children(mark_label_els)
-            .child(first_thumb);
-
-        if self.range {
-            let second_thumb = build_thumb(
-                1,
-                state.second,
-                &second_thumb_label,
-                &state,
-                &cfg,
-                span_px,
-                self.show_tooltip,
-                self.placement,
-                self.format_tooltip.as_ref(),
-                self.format_value_text.as_ref(),
-                cx,
-            );
-            runway = runway.child(second_thumb);
-        }
+            .child(bar_el);
 
         if self.vertical {
-            runway = runway.w(RUNWAY_THICKNESS).h(self.height).shrink_by(0.0);
+            let runway_left = (VERTICAL_TRACK_CONTAINER_W - RUNWAY_THICKNESS) * 0.5;
+            runway = runway
+                .pin(Some(runway_left), Some(THUMB_WRAPPER_HALF), None, None)
+                .w(RUNWAY_THICKNESS)
+                .h(self.height)
+                .shrink_by(0.0);
         } else {
-            runway = runway.w_full().min_w(0.0).h(RUNWAY_THICKNESS);
+            runway = runway
+                .pin(
+                    Some(THUMB_WRAPPER_HALF),
+                    Some(runway_top),
+                    Some(THUMB_WRAPPER_HALF),
+                    None,
+                )
+                .h(RUNWAY_THICKNESS);
             let layout_store = store.clone();
             let layout_scope = scope.clone();
             let layout_key = root_key.clone();
@@ -875,18 +903,41 @@ impl Slider {
             } else {
                 VERTICAL_MARKS_RESERVE_W
             };
-            let track_col = col()
+            let track_h = self.height + THUMB_WRAPPER_SIZE;
+            let mut track_box = el()
                 .w(VERTICAL_TRACK_CONTAINER_W)
-                .h(self.height)
-                .center()
+                .h(track_h)
                 .shrink_by(0.0)
-                .child(runway);
+                .child(runway)
+                .children(stop_els)
+                .children(mark_stop_els)
+                .child(first_thumb);
+            if self.range {
+                let second_thumb = build_thumb(
+                    1,
+                    state.second,
+                    &second_thumb_label,
+                    &state,
+                    &cfg,
+                    span_px,
+                    THUMB_WRAPPER_HALF,
+                    thumb_wrap_h,
+                    thumb_top,
+                    self.show_tooltip,
+                    self.placement,
+                    self.format_tooltip.as_ref(),
+                    self.format_value_text.as_ref(),
+                    cx,
+                );
+                track_box = track_box.child(second_thumb);
+            }
             let mut root = row()
                 .key(root_key)
                 .w(VERTICAL_TRACK_CONTAINER_W + extra_w)
-                .h(self.height)
+                .h(track_h)
                 .shrink_by(0.0)
-                .child(track_col);
+                .child(track_box)
+                .children(mark_label_els);
             if self.range {
                 root = root.role("group").label(group_label);
             }
@@ -895,25 +946,45 @@ impl Slider {
             }
             root
         } else {
-            let wrapper_h = size.height();
             let extra_bottom = if marks.is_empty() {
                 0.0
             } else {
-                MARK_RESERVED_BOTTOM
+                (mark_top + theme.line_height_base - wrapper_h).max(MARK_RESERVED_BOTTOM)
             };
-            let runway_wrap = row()
+            let runway_wrap_h = wrapper_h + extra_bottom;
+            let mut runway_wrap = el()
                 .grow(1.0)
                 .min_w(0.0)
-                .h(wrapper_h)
-                .center_y()
-                .child(runway);
+                .h(runway_wrap_h)
+                .child(runway)
+                .children(stop_els)
+                .children(mark_stop_els)
+                .children(mark_label_els)
+                .child(first_thumb);
+            if self.range {
+                let second_thumb = build_thumb(
+                    1,
+                    state.second,
+                    &second_thumb_label,
+                    &state,
+                    &cfg,
+                    span_px,
+                    THUMB_WRAPPER_HALF,
+                    thumb_wrap_h,
+                    thumb_top,
+                    self.show_tooltip,
+                    self.placement,
+                    self.format_tooltip.as_ref(),
+                    self.format_value_text.as_ref(),
+                    cx,
+                );
+                runway_wrap = runway_wrap.child(second_thumb);
+            }
             let mut root = row()
                 .key(root_key)
                 .w_full()
                 .min_w(0.0)
-                .h(wrapper_h + extra_bottom)
-                .pb(extra_bottom)
-                .center_y()
+                .h(runway_wrap_h)
                 .child(runway_wrap);
             if render_input {
                 let input_box = build_input_box(
@@ -923,7 +994,14 @@ impl Slider {
                     self.show_input_controls,
                     cx,
                 );
-                root = root.gap(INPUT_BOX_GAP).child(input_box);
+                let input_wrap = row()
+                    .h(wrapper_h)
+                    .shrink_by(0.0)
+                    .center_y()
+                    .child(input_box);
+                root = root
+                    .gap((INPUT_BOX_GAP - THUMB_WRAPPER_HALF).max(0.0))
+                    .child(input_wrap);
             }
             if self.range {
                 root = root.role("group").label(group_label);
@@ -964,12 +1042,15 @@ fn build_bar(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_stop_dots(
     root_key: &str,
     prefix: &str,
     positions_pct: &[f32],
     vertical: bool,
     span_px: f32,
+    start_offset: f32,
+    cross_offset: f32,
     color: Color,
 ) -> Vec<El> {
     positions_pct
@@ -983,26 +1064,48 @@ fn build_stop_dots(
                 .radius(STOP_HALF)
                 .fill(color);
             if vertical {
-                let top = (1.0 - f) * span_px - STOP_HALF;
-                dot.pin(Some(0.0), Some(top), None, None)
+                let top = start_offset + (1.0 - f) * span_px - STOP_HALF;
+                dot.pin(Some(cross_offset), Some(top), None, None)
             } else {
-                let left = f * span_px - STOP_HALF;
-                dot.pin(Some(left), Some(0.0), None, None)
+                let left = start_offset + f * span_px - STOP_HALF;
+                dot.pin(Some(left), Some(cross_offset), None, None)
             }
         })
         .collect()
 }
 
+fn estimate_mark_label_width(label: &str, font_size: f32) -> f32 {
+    label
+        .chars()
+        .map(|c| {
+            if c.is_ascii_digit() || c.is_ascii_alphabetic() {
+                font_size * 0.62
+            } else if c.is_ascii() {
+                font_size * 0.42
+            } else if c == '°' {
+                font_size * 0.45
+            } else {
+                font_size
+            }
+        })
+        .sum()
+}
+
+#[allow(clippy::too_many_arguments)]
 fn build_mark_labels(
     marks: &[ResolvedMark],
     cfg: &Rc<SliderConfig>,
     span_px: f32,
+    start_offset: f32,
+    mark_top: f32,
     fallback_pair: (f32, f32),
     cx: &UiCtx,
 ) -> Vec<El> {
     let theme = cx.theme();
     let base_font = theme.font_base();
     let bold_font = theme.font_strong();
+    let wrap_w = span_px + 2.0 * start_offset;
+    let vertical_mark_left = (VERTICAL_TRACK_CONTAINER_W - RUNWAY_THICKNESS) * 0.5 + VERTICAL_MARKS_OFFSET_X;
 
     marks
         .iter()
@@ -1033,12 +1136,18 @@ fn build_mark_labels(
             }
 
             if cfg.vertical {
-                let top = (1.0 - f) * span_px - base_font.size * 0.65;
-                lbl.pin(Some(VERTICAL_MARKS_OFFSET_X), Some(top), None, None)
+                let top = start_offset + (1.0 - f) * span_px - theme.line_height_base * 0.5;
+                lbl.pin(Some(vertical_mark_left), Some(top), None, None)
             } else {
-                let est_half_w = (m.mark.label.chars().count() as f32) * 3.8;
-                let left = (f * span_px - est_half_w).max(-12.0);
-                lbl.pin(Some(left), Some(MARK_TOP_OFFSET), None, None)
+                let est_w = estimate_mark_label_width(&m.mark.label, base_font.size);
+                let est_half_w = est_w * 0.5;
+                let center_x = start_offset + f * span_px;
+                if f >= 0.999 && center_x + est_half_w > wrap_w {
+                    lbl.pin(None, Some(mark_top), Some(0.0), None)
+                } else {
+                    let left = (center_x - est_half_w).clamp(0.0, (wrap_w - est_w).max(0.0));
+                    lbl.pin(Some(left), Some(mark_top), None, None)
+                }
             }
         })
         .collect()
@@ -1052,6 +1161,9 @@ fn build_thumb(
     state: &SliderState,
     cfg: &Rc<SliderConfig>,
     span_px: f32,
+    start_offset: f32,
+    thumb_wrap_h: f32,
+    thumb_top: f32,
     show_tooltip: bool,
     placement: Placement,
     format_tooltip: Option<&FormatFn>,
@@ -1089,7 +1201,7 @@ fn build_thumb(
         .key(thumb_key)
         .role("slider")
         .label(format!("{aria_label}: {value_text}"))
-        .size(THUMB_WRAPPER_SIZE, THUMB_WRAPPER_SIZE)
+        .size(THUMB_WRAPPER_SIZE, thumb_wrap_h)
         .center()
         .hit()
         .focusable(!cfg.disabled)
@@ -1155,6 +1267,7 @@ fn build_thumb(
             });
     }
 
+    let tip_offset = TOOLTIP_OFFSET_FROM_WRAPPER + (THUMB_WRAPPER_SIZE - thumb_wrap_h) * 0.5;
     let interactive = if show_tooltip {
         let tip_text = format_tooltip
             .map(|f| f(value))
@@ -1163,7 +1276,7 @@ fn build_thumb(
         Tooltip::new(tip_text, wrapper)
             .key(format!("{}/tip/{thumb_idx}", cfg.root_key))
             .placement(placement)
-            .offset(TOOLTIP_OFFSET_FROM_WRAPPER)
+            .offset(tip_offset)
             .enterable(false)
             .trigger(PopupTriggerMode::Hover)
             .show_after(0.05)
@@ -1178,14 +1291,14 @@ fn build_thumb(
     let f = (pct / 100.0).clamp(0.0, 1.0);
     let pos_box = el()
         .key(format!("{}/thumb-pos/{thumb_idx}", cfg.root_key))
-        .size(THUMB_WRAPPER_SIZE, THUMB_WRAPPER_SIZE)
+        .size(THUMB_WRAPPER_SIZE, thumb_wrap_h)
         .child(interactive);
     if cfg.vertical {
-        let top = (1.0 - f) * span_px - THUMB_WRAPPER_HALF;
-        pos_box.pin(Some(THUMB_CROSS_OFFSET), Some(top), None, None)
+        let top = start_offset + (1.0 - f) * span_px - THUMB_WRAPPER_HALF;
+        pos_box.pin(Some(0.0), Some(top), None, None)
     } else {
-        let left = f * span_px - THUMB_WRAPPER_HALF;
-        pos_box.pin(Some(left), Some(THUMB_CROSS_OFFSET), None, None)
+        let left = start_offset + f * span_px - THUMB_WRAPPER_HALF;
+        pos_box.pin(Some(left), Some(thumb_top), None, None)
     }
 }
 
@@ -1900,6 +2013,7 @@ mod tests {
     use super::*;
     use ep_primitives::testing::RuneTestHarness;
     use ep_tokens::types::hex;
+    use rune::col;
 
     fn el_info<S: 'static>(h: &RuneTestHarness<S>, key: &str) -> rune::ElementInfo {
         h.runtime()

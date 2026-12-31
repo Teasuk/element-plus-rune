@@ -7,7 +7,7 @@ use element_plus_rune::feedback::tooltip::Tooltip;
 use element_plus_rune::prelude::*;
 use rune::{El, TextStyle, TxHandler, col, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
@@ -142,10 +142,7 @@ fn placement_btn(
 ) -> El {
     Tooltip::new(
         content,
-        Button::new(label)
-            .key(format!("{key}-btn"))
-            .map_root(|el, _| el.min_w(110.0))
-            .build(cx),
+        Button::new(label).key(format!("{key}-btn")).build(cx),
     )
     .key(key)
     .effect(Effect::Dark)
@@ -390,54 +387,27 @@ fn build_advanced_usage(cx: &UiCtx) -> El {
 }
 
 fn build_controlled(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let open = cx
         .store()
         .get_or_insert_with(TOOLTIP_DOC_SCOPE, "ctrl-open", || false);
     let store_btn = cx.store().clone();
     let store_cb = cx.store().clone();
 
-    row()
-        .w_full()
-        .flex_wrap()
-        .center_y()
-        .gap(12.0)
-        .child(
-            Tooltip::new(
-                "Controlled Content",
-                Button::new("Hover or click me")
-                    .key("tt-ctrl-btn")
-                    .on_press_handler(TxHandler::any(move |_| {
-                        store_btn.set(TOOLTIP_DOC_SCOPE, "ctrl-open", !open);
-                    }))
-                    .build(cx),
-            )
-            .key("tt-ctrl")
-            .open(open)
-            .on_open_change_any(move |next, _| {
-                store_cb.set(TOOLTIP_DOC_SCOPE, "ctrl-open", next);
-            })
+    Tooltip::new(
+        "Content",
+        Button::new("Hover me")
+            .key("tt-ctrl-btn")
+            .on_press_handler(TxHandler::any(move |_| {
+                store_btn.set(TOOLTIP_DOC_SCOPE, "ctrl-open", !open);
+            }))
             .build(cx),
-        )
-        .child(pill_badge(
-            if open { "open: true" } else { "open: false" },
-            if open {
-                theme.success.light_9
-            } else {
-                theme.info.light_9
-            },
-            if open {
-                theme.success.base
-            } else {
-                theme.info.base
-            },
-            Some(if open {
-                theme.success.light_5
-            } else {
-                theme.info.light_5
-            }),
-            cx,
-        ))
+    )
+    .key("tt-ctrl")
+    .open(open)
+    .on_open_change_any(move |next, _| {
+        store_cb.set(TOOLTIP_DOC_SCOPE, "ctrl-open", next);
+    })
+    .build(cx)
 }
 
 fn build_animations(cx: &UiCtx) -> El {
@@ -477,7 +447,7 @@ fn build_animations(cx: &UiCtx) -> El {
 
 fn build_append_to(cx: &UiCtx) -> El {
     Tooltip::new(
-        "Append to overlay layer",
+        "Append to .target",
         Button::new("Click to open tooltip")
             .key("tt-append-btn")
             .build(cx),
@@ -494,15 +464,15 @@ fn build_singleton(cx: &UiCtx) -> El {
         "singleton",
         SingletonTooltipState::default,
     );
-    let mut r = row().w_full().flex_wrap().gap(10.0);
+    let mut r = row().w_full().flex_wrap().gap(12.0);
     for i in 1..=3 {
         let is_active = st.open && st.active_index == Some(i);
         let store_click = cx.store().clone();
         let store_oc = cx.store().clone();
         r = r.child(
             Tooltip::new(
-                format!("Singleton content #{i}"),
-                Button::new(format!("Target {i}"))
+                "Some content",
+                Button::new("Click to open tooltip")
                     .key(format!("tt-single-btn-{i}"))
                     .active(is_active)
                     .on_press_handler(TxHandler::any(move |_| {
@@ -556,7 +526,7 @@ fn build_virtual_trigger(s: &GalleryState, cx: &UiCtx) -> El {
 
     Tooltip::new(
         "Bottom center",
-        Button::new(if open { "Hide tooltip" } else { "test" })
+        Button::new("test")
             .key("tt-virtual-btn")
             .on_press_handler(TxHandler::any(move |_| {
                 store_btn.set(TOOLTIP_DOC_SCOPE, "virtual-open", !open);

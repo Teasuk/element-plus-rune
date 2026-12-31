@@ -1,0 +1,15 @@
+{
+  "component": "dropdown",
+  "mapped_demos": 9,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 9,
+  "total_findings": 66,
+  "findings_by_category": {
+    "layout-major": 47,
+    "extra-element": 9,
+    "layout-minor": 2,
+    "color": 3,
+    "typography": 5
+  }
+}

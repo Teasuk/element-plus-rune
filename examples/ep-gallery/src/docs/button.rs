@@ -3,6 +3,7 @@
 //! Mirrors `.ref/element-plus/docs/examples/button/{basic,disabled,link,text,icon,group,loading,size,tag,custom}.vue`.
 
 use element_plus_rune::basic::{Button, ButtonGroup, ButtonGroupDirection, ButtonType};
+use element_plus_rune::form::{Radio, RadioGroup};
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, col, row, text};
@@ -159,18 +160,18 @@ fn build_basic(cx: &UiCtx) -> El {
         (&icons::SEARCH, ButtonType::Default, "Search"),
         (&icons::EDIT, ButtonType::Primary, "Edit"),
         (&icons::CHECK, ButtonType::Success, "Check"),
-        (&icons::INFO_FILLED, ButtonType::Info, "Info"),
+        (&icons::catalog::MESSAGE, ButtonType::Info, "Message"),
         (&icons::STAR, ButtonType::Warning, "Star"),
         (&icons::DELETE, ButtonType::Danger, "Delete"),
     ];
 
     col()
         .w_full()
-        .gap(12.0)
+        .gap(16.0)
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .children(ALL_TYPES.iter().map(|&(ty, lbl)| {
                     Button::new(lbl)
                         .key(format!("btn-basic-{lbl}"))
@@ -182,7 +183,7 @@ fn build_basic(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .children(ALL_TYPES.iter().map(|&(ty, lbl)| {
                     let text_lbl = if ty == ButtonType::Default { "Plain" } else { lbl };
                     Button::new(text_lbl)
@@ -198,7 +199,7 @@ fn build_basic(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .children(ALL_TYPES.iter().map(|&(ty, lbl)| {
                     let text_lbl = if ty == ButtonType::Default { "Round" } else { lbl };
                     Button::new(text_lbl)
@@ -214,7 +215,7 @@ fn build_basic(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .children(ALL_TYPES.iter().map(|&(ty, lbl)| {
                     let text_lbl = if ty == ButtonType::Default { "Dashed" } else { lbl };
                     Button::new(text_lbl)
@@ -230,7 +231,7 @@ fn build_basic(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .children(circle_icons.into_iter().map(|(ic, ty, tip)| {
                     Button::icon_only(ic)
                         .key(format!("btn-circle-{tip}"))
@@ -248,11 +249,11 @@ fn build_basic(cx: &UiCtx) -> El {
 fn build_disabled(cx: &UiCtx) -> El {
     col()
         .w_full()
-        .gap(12.0)
+        .gap(16.0)
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .children(ALL_TYPES.iter().map(|&(ty, lbl)| {
                     Button::new(lbl)
                         .key(format!("btn-dis-{lbl}"))
@@ -264,7 +265,7 @@ fn build_disabled(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .children(ALL_TYPES.iter().map(|&(ty, lbl)| {
                     let text_lbl = if ty == ButtonType::Default { "Plain" } else { lbl };
                     Button::new(text_lbl)
@@ -282,8 +283,12 @@ fn build_link(cx: &UiCtx) -> El {
     let labels = ["plain", "primary", "success", "info", "warning", "danger"];
     col()
         .w_full()
-        .gap(10.0)
-        .child(text("Basic link button").font(theme.font_sm()).color(theme.text_color_secondary))
+        .gap(14.0)
+        .child(
+            text("Basic link button")
+                .font(theme.font_base())
+                .color(theme.text_color_primary),
+        )
         .child(
             row().flex_wrap().gap(12.0).children(
                 ALL_TYPES.iter().zip(labels).map(|(&(ty, _), lbl)| {
@@ -300,8 +305,8 @@ fn build_link(cx: &UiCtx) -> El {
         )
         .child(
             text("Disabled link button")
-                .font(theme.font_sm())
-                .color(theme.text_color_secondary),
+                .font(theme.font_base())
+                .color(theme.text_color_primary),
         )
         .child(
             row().flex_wrap().gap(12.0).children(
@@ -322,10 +327,14 @@ fn build_text(cx: &UiCtx) -> El {
     let labels = ["plain", "primary", "success", "info", "warning", "danger"];
     col()
         .w_full()
-        .gap(10.0)
-        .child(text("Basic text button").font(theme.font_sm()).color(theme.text_color_secondary))
+        .gap(14.0)
         .child(
-            row().flex_wrap().gap(10.0).children(
+            text("Basic text button")
+                .font(theme.font_base())
+                .color(theme.text_color_primary),
+        )
+        .child(
+            row().flex_wrap().gap(12.0).children(
                 ALL_TYPES.iter().zip(labels).map(|(&(ty, _), lbl)| {
                     Button::new(lbl)
                         .key(format!("btn-text-{lbl}"))
@@ -340,11 +349,11 @@ fn build_text(cx: &UiCtx) -> El {
         )
         .child(
             text("Background color always on")
-                .font(theme.font_sm())
-                .color(theme.text_color_secondary),
+                .font(theme.font_base())
+                .color(theme.text_color_primary),
         )
         .child(
-            row().flex_wrap().gap(10.0).children(
+            row().flex_wrap().gap(12.0).children(
                 ALL_TYPES.iter().zip(labels).map(|(&(ty, _), lbl)| {
                     Button::new(lbl)
                         .key(format!("btn-text-bg-{lbl}"))
@@ -360,11 +369,11 @@ fn build_text(cx: &UiCtx) -> El {
         )
         .child(
             text("Disabled text button")
-                .font(theme.font_sm())
-                .color(theme.text_color_secondary),
+                .font(theme.font_base())
+                .color(theme.text_color_primary),
         )
         .child(
-            row().flex_wrap().gap(10.0).children(
+            row().flex_wrap().gap(12.0).children(
                 ALL_TYPES.iter().zip(labels).map(|(&(ty, _), lbl)| {
                     Button::new(lbl)
                         .key(format!("btn-text-dis-{lbl}"))
@@ -380,28 +389,31 @@ fn build_text(cx: &UiCtx) -> El {
 fn build_icon(cx: &UiCtx) -> El {
     row()
         .flex_wrap()
-        .gap(10.0)
+        .gap(12.0)
         .center_y()
         .child(
             Button::icon_only(&icons::EDIT)
                 .key("btn-ic-edit")
                 .primary()
+                .padding_x(15.0)
                 .tooltip("Edit")
                 .on_press(|st: &mut GalleryState| st.record_button_click("Icon Edit"))
                 .build(cx),
         )
         .child(
-            Button::icon_only(&icons::LINK)
-                .key("btn-ic-link")
+            Button::icon_only(&icons::catalog::SHARE)
+                .key("btn-ic-share")
                 .primary()
-                .tooltip("Link")
-                .on_press(|st: &mut GalleryState| st.record_button_click("Icon Link"))
+                .padding_x(15.0)
+                .tooltip("Share")
+                .on_press(|st: &mut GalleryState| st.record_button_click("Icon Share"))
                 .build(cx),
         )
         .child(
             Button::icon_only(&icons::DELETE)
                 .key("btn-ic-del")
                 .primary()
+                .padding_x(15.0)
                 .tooltip("Delete")
                 .on_press(|st: &mut GalleryState| st.record_button_click("Icon Delete"))
                 .build(cx),
@@ -433,7 +445,7 @@ fn build_group(s: &GalleryState, cx: &UiCtx) -> El {
     };
     col()
         .w_full()
-        .gap(14.0)
+        .gap(12.0)
         .child(
             ButtonGroup::new()
                 .key("btn-grp-pager")
@@ -454,28 +466,15 @@ fn build_group(s: &GalleryState, cx: &UiCtx) -> El {
                 .build(cx),
         )
         .child(
-            row()
-                .flex_wrap()
-                .gap(8.0)
-                .center_y()
-                .child(
-                    Button::new("Horizontal")
-                        .key("btn-grp-dir-h")
-                        .size(ComponentSize::Small)
-                        .primary()
-                        .plain(s.btn_group_vertical)
-                        .on_press(|st: &mut GalleryState| st.btn_group_vertical = false)
-                        .build(cx),
-                )
-                .child(
-                    Button::new("Vertical")
-                        .key("btn-grp-dir-v")
-                        .size(ComponentSize::Small)
-                        .primary()
-                        .plain(!s.btn_group_vertical)
-                        .on_press(|st: &mut GalleryState| st.btn_group_vertical = true)
-                        .build(cx),
-                ),
+            RadioGroup::new()
+                .key("btn-grp-dir-radio")
+                .model_value(if s.btn_group_vertical { "vertical" } else { "horizontal" })
+                .radio(Radio::new("Horizontal").value("horizontal"))
+                .radio(Radio::new("Vertical").value("vertical"))
+                .on_change(|st: &mut GalleryState, val: &str| {
+                    st.btn_group_vertical = val == "vertical";
+                })
+                .build(cx),
         )
         .child(
             ButtonGroup::new()
@@ -483,22 +482,27 @@ fn build_group(s: &GalleryState, cx: &UiCtx) -> El {
                 .direction(dir)
                 .button_type(ButtonType::Primary)
                 .button(
-                    Button::icon_only(&icons::SETTING)
+                    Button::icon_only(&icons::catalog::HOUSE)
                         .key("btn-grp-ic-1")
-                        .tooltip("Settings")
-                        .on_press(|st: &mut GalleryState| st.record_button_click("Group Setting")),
+                        .padding_x(15.0)
+                        .tooltip("House")
+                        .on_press(|st: &mut GalleryState| st.record_button_click("Group House")),
                 )
                 .button(
-                    Button::icon_only(&icons::FILTER)
+                    Button::icon_only(&icons::catalog::OPERATION)
                         .key("btn-grp-ic-2")
-                        .tooltip("Filter")
-                        .on_press(|st: &mut GalleryState| st.record_button_click("Group Filter")),
+                        .padding_x(15.0)
+                        .tooltip("Operation")
+                        .on_press(|st: &mut GalleryState| st.record_button_click("Group Operation")),
                 )
                 .button(
-                    Button::icon_only(&icons::BELL)
+                    Button::icon_only(&icons::catalog::NOTIFICATION)
                         .key("btn-grp-ic-3")
-                        .tooltip("Bell")
-                        .on_press(|st: &mut GalleryState| st.record_button_click("Group Bell")),
+                        .padding_x(15.0)
+                        .tooltip("Notification")
+                        .on_press(|st: &mut GalleryState| {
+                            st.record_button_click("Group Notification")
+                        }),
                 )
                 .build(cx),
         )
@@ -556,11 +560,11 @@ fn build_size(cx: &UiCtx) -> El {
     ];
     col()
         .w_full()
-        .gap(12.0)
+        .gap(16.0)
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .center_y()
                 .children(sizes.iter().map(|&(sz, lbl)| {
                     Button::new(lbl)
@@ -579,7 +583,7 @@ fn build_size(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .center_y()
                 .children(sizes.iter().map(|&(sz, lbl)| {
                     Button::new(lbl)
@@ -588,6 +592,20 @@ fn build_size(cx: &UiCtx) -> El {
                         .round(true)
                         .build(cx)
                 }))
+                .children(sizes.iter().map(|&(sz, lbl)| {
+                    Button::new("Search")
+                        .key(format!("btn-sz-rnd-ic-{lbl}"))
+                        .size(sz)
+                        .icon(&icons::SEARCH)
+                        .round(true)
+                        .build(cx)
+                })),
+        )
+        .child(
+            row()
+                .flex_wrap()
+                .gap(12.0)
+                .center_y()
                 .children(sizes.iter().map(|&(sz, lbl)| {
                     Button::icon_only(&icons::SEARCH)
                         .key(format!("btn-sz-cir-{lbl}"))
@@ -602,7 +620,7 @@ fn build_size(cx: &UiCtx) -> El {
 fn build_tag(cx: &UiCtx) -> El {
     row()
         .flex_wrap()
-        .gap(10.0)
+        .gap(12.0)
         .center_y()
         .child(Button::new("button").key("btn-tag-button").build(cx))
         .child(
@@ -636,11 +654,11 @@ fn build_custom(cx: &UiCtx) -> El {
     let is_dark = cx.theme().dark;
     col()
         .w_full()
-        .gap(12.0)
+        .gap(16.0)
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .child(Button::new("Default").key("btn-cus-def").color(custom_c).dark(is_dark).build(cx))
                 .child(Button::new("Plain").key("btn-cus-plain").color(custom_c).dark(is_dark).plain(true).build(cx))
                 .child(Button::new("Link").key("btn-cus-link").color(custom_c).dark(is_dark).link(true).build(cx))
@@ -658,7 +676,7 @@ fn build_custom(cx: &UiCtx) -> El {
         .child(
             row()
                 .flex_wrap()
-                .gap(10.0)
+                .gap(12.0)
                 .child(
                     Button::new("Disabled")
                         .key("btn-cus-dis")

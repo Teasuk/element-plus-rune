@@ -537,8 +537,6 @@ struct ColumnWidthSpec {
     min_width: Option<f32>,
 }
 
-const HORIZ_LABEL_WEIGHT: f32 = 0.36;
-
 /// Packs items into rows with exact Element Plus `span` clamping, `rowspan` occupancy,
 /// and last-item trailing span expansion.
 fn compute_layout(items: &[DescriptionsItem], column: usize) -> TableLayout {
@@ -921,16 +919,19 @@ fn build_band(
                         c
                     })
                     .collect();
-                right_stack = right_stack.child(build_horizontal_row(
-                    desc,
-                    &sub_cells,
-                    right_col_widths,
-                    sub_cols,
-                    metrics,
-                    sel_tint,
-                    cx,
-                    r,
-                ));
+                right_stack = right_stack.child(
+                    build_horizontal_row(
+                        desc,
+                        &sub_cells,
+                        right_col_widths,
+                        sub_cols,
+                        metrics,
+                        sel_tint,
+                        cx,
+                        r,
+                    )
+                    .grow(1.0),
+                );
             }
 
             let mut band_row = row().w_full().min_w(0.0).items_stretch();
@@ -1123,7 +1124,10 @@ fn build_horiz_bordered_or_plain_pair(
             .border_layout()
             .justify_center();
         label_cell = label_align.apply_cross(label_cell);
-        label_cell = apply_cell_width(label_cell, lw_fixed, min_w, HORIZ_LABEL_WEIGHT);
+        label_cell = match lw_fixed {
+            Some(w) => label_cell.w(w.max(min_w)).shrink_by(0.0).min_w(min_w),
+            None => label_cell.w_fit().shrink_by(0.0).min_w(min_w),
+        };
 
         if let Some(slot) = &item.label {
             if item.has_label() {
@@ -1154,7 +1158,7 @@ fn build_horiz_bordered_or_plain_pair(
             .border_layout()
             .justify_center();
         content_cell = content_align.apply_cross(content_cell);
-        let content_weight = (cell.span as f32) - HORIZ_LABEL_WEIGHT;
+        let content_weight = cell.span as f32;
         content_cell = apply_cell_width(content_cell, cw_fixed, min_w, content_weight.max(0.2));
 
         if let Some(slot) = &item.content {

@@ -9,7 +9,7 @@ use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, TxHandler, col, el, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
@@ -128,99 +128,19 @@ pub fn render_demo(demo_id: &str, s: &GalleryState, cx: &UiCtx) -> Option<El> {
 }
 
 fn build_basic(_s: &GalleryState, cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let st = read_state(cx);
-    let store = cx.store().clone();
-    let scope = cx.scope().to_owned();
-
-    let status_badge = pill_badge(
-        if st.basic_loading {
-            if is_zh { "状态：加载中" } else { "loading: true" }
-        } else if is_zh {
-            "状态：空闲 (0 FPS)"
-        } else {
-            "loading: false (0 FPS)"
-        },
-        if st.basic_loading {
-            theme.primary.light_9
-        } else {
-            theme.success.light_9
-        },
-        if st.basic_loading {
-            theme.primary.base
-        } else {
-            theme.success.base
-        },
-        Some(if st.basic_loading {
-            theme.primary.light_5
-        } else {
-            theme.success.light_5
-        }),
-        cx,
-    );
-
-    let toolbar = row()
-        .flex_wrap()
-        .gap(10.0)
-        .center_y()
-        .child(
-            Button::new(if st.basic_loading {
-                if is_zh { "停止加载" } else { "Stop Loading" }
-            } else if is_zh {
-                "开始加载"
-            } else {
-                "Start Loading"
-            })
-            .key("loading-basic-toggle")
-            .button_type(ButtonType::Primary)
-            .size(ComponentSize::Small)
-            .on_press_any(move |_| {
-                update_state(&store, &scope, |d| d.basic_loading = !d.basic_loading);
-            })
-            .build(cx),
-        )
-        .child(status_badge);
-
     let table = sample_table("loading-basic-table", cx);
 
-    col()
-        .w_full()
-        .min_w(0.0)
-        .gap(12.0)
-        .child(toolbar)
-        .child(
-            Loading::new()
-                .key("loading-basic-region")
-                .loading(st.basic_loading)
-                .child(table)
-                .build(cx),
-        )
+    Loading::new()
+        .key("loading-basic-region")
+        .loading(st.basic_loading)
+        .child(table)
+        .build(cx)
 }
 
 fn build_customization(_s: &GalleryState, cx: &UiCtx) -> El {
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let st = read_state(cx);
-    let store = cx.store().clone();
-    let scope = cx.scope().to_owned();
-
-    let toggle = row().flex_wrap().gap(10.0).center_y().child(
-        Button::new(if st.custom_loading {
-            if is_zh { "隐藏加载" } else { "Hide Loading" }
-        } else if is_zh {
-            "显示加载"
-        } else {
-            "Show Loading"
-        })
-        .key("loading-custom-toggle")
-        .button_type(ButtonType::Primary)
-        .size(ComponentSize::Small)
-        .plain(true)
-        .on_press_any(move |_| {
-            update_state(&store, &scope, |d| d.custom_loading = !d.custom_loading);
-        })
-        .build(cx),
-    );
 
     let first = Loading::new()
         .key("loading-custom-bg")
@@ -231,7 +151,6 @@ fn build_customization(_s: &GalleryState, cx: &UiCtx) -> El {
             "Loading...".into()
         }))
         .background(rgba(122, 122, 122, 0.8))
-        .spinner_color(rgba(255, 255, 255, 0.95))
         .spinner_icon(&icons::LOADING)
         .child(sample_table("loading-custom-table-1", cx))
         .build(cx);
@@ -239,8 +158,6 @@ fn build_customization(_s: &GalleryState, cx: &UiCtx) -> El {
     let second = Loading::new()
         .key("loading-custom-arc")
         .loading(st.custom_loading)
-        .spinner_size(46.0)
-        .stroke_width(3.0)
         .child(sample_table("loading-custom-table-2", cx))
         .build(cx);
 
@@ -248,13 +165,11 @@ fn build_customization(_s: &GalleryState, cx: &UiCtx) -> El {
         .w_full()
         .min_w(0.0)
         .gap(14.0)
-        .child(toggle)
         .child(first)
         .child(second)
 }
 
 fn build_fullscreen(_s: &GalleryState, cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let st = read_state(cx);
     let store_dir = cx.store().clone();
@@ -272,11 +187,6 @@ fn build_fullscreen(_s: &GalleryState, cx: &UiCtx) -> El {
         .loading(st.fullscreen_directive)
         .fullscreen(true)
         .lock(true)
-        .text(Some(if is_zh {
-            "加载中（点击遮罩关闭）".into()
-        } else {
-            "Loading (click overlay to close)".into()
-        }))
         .dismiss_on_press(true)
         .on_close_handler(TxHandler::from_erased(move |_, _| {
             update_state(&store_dir_close, &scope_dir_close, |d| {
@@ -306,11 +216,10 @@ fn build_fullscreen(_s: &GalleryState, cx: &UiCtx) -> El {
         .fullscreen(true)
         .lock(true)
         .background(rgba(0, 0, 0, 0.7))
-        .spinner_color(rgba(255, 255, 255, 0.95))
         .text(Some(if is_zh {
-            "加载中（点击遮罩关闭）".into()
+            "加载中".into()
         } else {
-            "Loading (click overlay to close)".into()
+            "Loading".into()
         }))
         .dismiss_on_press(true)
         .on_close_handler(TxHandler::from_erased(move |_, _| {
@@ -326,7 +235,6 @@ fn build_fullscreen(_s: &GalleryState, cx: &UiCtx) -> El {
             })
             .key("loading-fs-service-btn")
             .button_type(ButtonType::Primary)
-            .plain(true)
             .on_press_any(move |_| {
                 update_state(&store_svc, &scope_svc, |d| {
                     d.fullscreen_service = true;
@@ -336,30 +244,14 @@ fn build_fullscreen(_s: &GalleryState, cx: &UiCtx) -> El {
         )
         .build(cx);
 
-    col()
+    row()
         .w_full()
         .min_w(0.0)
-        .gap(10.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(12.0)
-                .center_y()
-                .child(directive_btn)
-                .child(service_btn),
-        )
-        .child(
-            text(if is_zh {
-                "提示：在桌面端演示中点击遮罩任意位置或按 Escape 即可关闭全屏加载。"
-            } else {
-                "Tip: In the gallery demo, click anywhere on the overlay or press Escape to dismiss."
-            })
-            .w_full()
-            .min_w(0.0)
-            .font(theme.font_extra_small())
-            .color(theme.text_color_secondary)
-            .wrap(),
-        )
+        .flex_wrap()
+        .gap(12.0)
+        .center_y()
+        .child(directive_btn)
+        .child(service_btn)
 }
 
 fn sample_table(key: &str, cx: &UiCtx) -> El {

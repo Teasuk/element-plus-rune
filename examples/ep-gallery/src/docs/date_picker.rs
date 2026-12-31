@@ -75,6 +75,27 @@ fn demo_block(title: &str, body: El, bordered_right: bool, min_w: f32, cx: &UiCt
     b
 }
 
+fn stacked_demo_block(title: &str, body: El, bordered_bottom: bool, cx: &UiCtx) -> El {
+    let theme = cx.theme();
+    let mut b = col()
+        .w_full()
+        .min_w(0.0)
+        .py(16.0)
+        .px(12.0)
+        .gap(12.0)
+        .center()
+        .child(
+            text(title.to_owned())
+                .font(theme.font_sm())
+                .color(theme.text_color_secondary),
+        )
+        .child(body);
+    if bordered_bottom {
+        b = b.border_sides([0.0, 0.0, 1.0, 0.0], theme.border_color_lighter);
+    }
+    b
+}
+
 /// Renders a single standalone `DatePicker` demo by `demo_id`.
 pub fn render_demo(demo_id: &str, cx: &UiCtx) -> Option<El> {
     Some(match demo_id {
@@ -314,97 +335,82 @@ fn build_enter_date(cx: &UiCtx) -> El {
 }
 
 fn build_other_measurements(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let stacked = |title: &str, el: El| {
-        col()
-            .w_full()
-            .py(14.0)
-            .px(12.0)
-            .gap(10.0)
-            .center()
-            .border_sides([0.0, 0.0, 1.0, 0.0], theme.border_color_lighter)
-            .child(
-                text(title.to_owned())
-                    .font(theme.font_sm())
-                    .color(theme.text_color_secondary),
-            )
-            .child(el)
-    };
-
-    let left_col = col()
-        .grow(1.0)
-        .min_w(if theme.screens().is_mobile() { 0.0 } else { 260.0 })
-        .border_sides(
-            if theme.screens().is_mobile() {
-                [0.0; 4]
-            } else {
-                [0.0, 1.0, 0.0, 0.0]
-            },
-            theme.border_color_lighter,
-        )
-        .child(stacked(
+    col()
+        .w_full()
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "Week",
             DatePicker::new("dp-meas-week")
                 .picker_type(DatePickerType::Week)
                 .format("[Week] ww")
                 .placeholder("Pick a week")
                 .build(cx),
+            true,
+            cx,
         ))
-        .child(stacked(
+        .child(stacked_demo_block(
             "Year",
             DatePicker::new("dp-meas-year")
                 .picker_type(DatePickerType::Year)
                 .placeholder("Pick a year")
                 .build(cx),
+            true,
+            cx,
         ))
-        .child(stacked(
+        .child(stacked_demo_block(
             "Month",
             DatePicker::new("dp-meas-month")
                 .picker_type(DatePickerType::Month)
                 .placeholder("Pick a month")
                 .build(cx),
+            true,
+            cx,
         ))
-        .child(stacked(
+        .child(stacked_demo_block(
             "Quarter",
             DatePicker::new("dp-meas-quarter")
                 .picker_type(DatePickerType::Quarter)
                 .placeholder("Pick a quarter")
                 .build(cx),
-        ));
-
-    let right_col = col()
-        .grow(1.0)
-        .min_w(if theme.screens().is_mobile() { 0.0 } else { 260.0 })
-        .child(stacked(
+            true,
+            cx,
+        ))
+        .child(stacked_demo_block(
             "Dates",
             DatePicker::new("dp-meas-dates")
                 .picker_type(DatePickerType::Dates)
                 .placeholder("Pick one or more dates")
                 .build(cx),
+            true,
+            cx,
         ))
-        .child(stacked(
+        .child(stacked_demo_block(
             "Years",
             DatePicker::new("dp-meas-years")
                 .picker_type(DatePickerType::Years)
                 .placeholder("Pick one or more years")
                 .build(cx),
+            true,
+            cx,
         ))
-        .child(stacked(
+        .child(stacked_demo_block(
             "Months",
             DatePicker::new("dp-meas-months")
                 .picker_type(DatePickerType::Months)
                 .placeholder("Pick one or more months")
                 .build(cx),
+            true,
+            cx,
         ))
-        .child(stacked(
+        .child(stacked_demo_block(
             "Quarters",
             DatePicker::new("dp-meas-quarters")
                 .picker_type(DatePickerType::Quarters)
                 .placeholder("Pick one or more quarters")
                 .build(cx),
-        ));
-
-    row().w_full().flex_wrap().child(left_col).child(right_col)
+            false,
+            cx,
+        ))
 }
 
 fn build_date_range(cx: &UiCtx) -> El {
@@ -431,13 +437,14 @@ fn build_date_range(cx: &UiCtx) -> El {
 
     col()
         .w_full()
+        .min_w(0.0)
         .gap(12.0)
         .child(size_switcher("dp-range-size", RANGE_SIZE_KEY, sz, cx))
         .child(
-            row()
+            col()
                 .w_full()
-                .flex_wrap()
-                .child(demo_block(
+                .min_w(0.0)
+                .child(stacked_demo_block(
                     "Default",
                     DatePicker::new("dp-range-default")
                         .picker_type(DatePickerType::DateRange)
@@ -447,10 +454,9 @@ fn build_date_range(cx: &UiCtx) -> El {
                         .end_placeholder("End date")
                         .build(cx),
                     true,
-                    360.0,
                     cx,
                 ))
-                .child(demo_block(
+                .child(stacked_demo_block(
                     "With quick options",
                     DatePicker::new("dp-range-shortcuts")
                         .picker_type(DatePickerType::DateRange)
@@ -462,17 +468,16 @@ fn build_date_range(cx: &UiCtx) -> El {
                         .shortcuts(shortcuts)
                         .build(cx),
                     false,
-                    360.0,
                     cx,
                 )),
         )
 }
 
 fn build_single_panel(cx: &UiCtx) -> El {
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "date range",
             DatePicker::new("dp-sp-date")
                 .picker_type(DatePickerType::DateRange)
@@ -480,10 +485,9 @@ fn build_single_panel(cx: &UiCtx) -> El {
                 .width(280.0)
                 .build(cx),
             true,
-            290.0,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "month range",
             DatePicker::new("dp-sp-month")
                 .picker_type(DatePickerType::MonthRange)
@@ -491,10 +495,9 @@ fn build_single_panel(cx: &UiCtx) -> El {
                 .width(280.0)
                 .build(cx),
             true,
-            290.0,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "year range",
             DatePicker::new("dp-sp-year")
                 .picker_type(DatePickerType::YearRange)
@@ -502,10 +505,9 @@ fn build_single_panel(cx: &UiCtx) -> El {
                 .width(280.0)
                 .build(cx),
             true,
-            290.0,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "quarter range",
             DatePicker::new("dp-sp-quarter")
                 .picker_type(DatePickerType::QuarterRange)
@@ -513,7 +515,6 @@ fn build_single_panel(cx: &UiCtx) -> El {
                 .width(280.0)
                 .build(cx),
             false,
-            290.0,
             cx,
         ))
 }
@@ -661,20 +662,19 @@ fn build_year_range(cx: &UiCtx) -> El {
 }
 
 fn build_default_value(cx: &UiCtx) -> El {
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "date",
             DatePicker::new("dp-dv-date")
                 .placeholder("Pick a date")
                 .default_value(CalendarDate::new(2010, 10, 1))
                 .build(cx),
             true,
-            260.0,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "daterange",
             DatePicker::new("dp-dv-range")
                 .picker_type(DatePickerType::DateRange)
@@ -686,7 +686,6 @@ fn build_default_value(cx: &UiCtx) -> El {
                 )
                 .build(cx),
             false,
-            360.0,
             cx,
         ))
 }
@@ -987,10 +986,10 @@ fn build_custom_prefix_icon(cx: &UiCtx) -> El {
 }
 
 fn build_custom_icon(cx: &UiCtx) -> El {
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "date",
             DatePicker::new("dp-icon-date")
                 .placeholder("Pick a day")
@@ -1002,10 +1001,9 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 .next_year_icon(&RIGHT)
                 .build(cx),
             true,
-            290.0,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "date range",
             DatePicker::new("dp-icon-daterange")
                 .picker_type(DatePickerType::DateRange)
@@ -1019,11 +1017,10 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 .prev_year_icon(&BACK)
                 .next_year_icon(&RIGHT)
                 .build(cx),
-            false,
-            340.0,
+            true,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "month range",
             DatePicker::new("dp-icon-monthrange")
                 .picker_type(DatePickerType::MonthRange)
@@ -1038,10 +1035,9 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 .next_year_icon(&RIGHT)
                 .build(cx),
             true,
-            290.0,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "year range",
             DatePicker::new("dp-icon-yearrange")
                 .picker_type(DatePickerType::YearRange)
@@ -1052,10 +1048,9 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 .next_year_icon(&RIGHT)
                 .build(cx),
             true,
-            290.0,
             cx,
         ))
-        .child(demo_block(
+        .child(stacked_demo_block(
             "quarter range",
             DatePicker::new("dp-icon-quarterrange")
                 .picker_type(DatePickerType::QuarterRange)
@@ -1066,7 +1061,6 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 .next_year_icon(&RIGHT)
                 .build(cx),
             false,
-            290.0,
             cx,
         ))
 }

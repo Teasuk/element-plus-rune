@@ -370,9 +370,9 @@ fn build_checking_tree(cx: &UiCtx) -> El {
     let (s4, sc4, f4) = (store.clone(), scope.clone(), fallback);
     let (s5, sc5) = (store, scope);
 
-    col()
+    let mut container = col()
         .w_full()
-        .gap(10.0)
+        .gap(8.0)
         .child(tree_el)
         .child(
             row()
@@ -381,7 +381,6 @@ fn build_checking_tree(cx: &UiCtx) -> El {
                 .child(
                     Button::new("get by node")
                         .key("doc-tree-ck-get-node")
-                        .size(ComponentSize::Small)
                         .on_press_any(move |_| {
                             let keys = Tree::get_checked_keys(&s1, &sc1, tree_key, false, &f1, false);
                             s1.set(
@@ -395,7 +394,6 @@ fn build_checking_tree(cx: &UiCtx) -> El {
                 .child(
                     Button::new("get by key")
                         .key("doc-tree-ck-get-key")
-                        .size(ComponentSize::Small)
                         .on_press_any(move |_| {
                             let keys = Tree::get_checked_keys(&s2, &sc2, tree_key, true, &f2, false);
                             s2.set(
@@ -409,7 +407,6 @@ fn build_checking_tree(cx: &UiCtx) -> El {
                 .child(
                     Button::new("set by node")
                         .key("doc-tree-ck-set-node")
-                        .size(ComponentSize::Small)
                         .on_press_any(move |_| {
                             Tree::set_checked_keys(&s3, &sc3, tree_key, ["5", "9"], &f3, false);
                             s3.set(
@@ -423,7 +420,6 @@ fn build_checking_tree(cx: &UiCtx) -> El {
                 .child(
                     Button::new("set by key")
                         .key("doc-tree-ck-set-key")
-                        .size(ComponentSize::Small)
                         .on_press_any(move |_| {
                             Tree::set_checked_keys(&s4, &sc4, tree_key, ["3"], &f4, false);
                             s4.set(
@@ -437,7 +433,6 @@ fn build_checking_tree(cx: &UiCtx) -> El {
                 .child(
                     Button::new("reset")
                         .key("doc-tree-ck-reset")
-                        .size(ComponentSize::Small)
                         .on_press_any(move |_| {
                             Tree::reset_checked(&s5, &sc5, tree_key);
                             s5.set(
@@ -448,25 +443,25 @@ fn build_checking_tree(cx: &UiCtx) -> El {
                         })
                         .build(cx),
                 ),
-        )
-        .child(
-            text(if output.is_empty() {
-                "Use the buttons above to read or mutate checked keys.".to_owned()
-            } else {
-                output
-            })
-            .font(theme.font_extra_small())
-            .color(theme.text_color_secondary),
-        )
+        );
+    if !output.is_empty() {
+        container = container.child(
+            text(output)
+                .font(theme.font_extra_small())
+                .color(theme.text_color_secondary),
+        );
+    }
+    container
 }
 
 fn build_customized_node(cx: &UiCtx) -> El {
+    let theme = cx.theme();
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
     let tree_key = "doc-tree-custom-node";
     let fallback = id_data();
 
-    Tree::new(tree_key, fallback.clone())
+    let tree_el = Tree::new(tree_key, fallback.clone())
         .max_width(600.0)
         .show_checkbox(true)
         .default_expand_all(true)
@@ -533,7 +528,17 @@ fn build_customized_node(cx: &UiCtx) -> El {
                         ),
                 )
         })
-        .build(cx)
+        .build(cx);
+
+    col()
+        .w_full()
+        .gap(14.0)
+        .child(
+            text("Using render-content")
+                .font(theme.font_base())
+                .color(theme.text_color_primary),
+        )
+        .child(tree_el)
 }
 
 fn build_custom_node_class(cx: &UiCtx) -> El {

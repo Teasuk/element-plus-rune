@@ -1,0 +1,12 @@
+{
+  "component": "result",
+  "mapped_demos": 2,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 2,
+  "total_findings": 37,
+  "findings_by_category": {
+    "layout-major": 36,
+    "typography": 1
+  }
+}

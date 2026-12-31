@@ -1,0 +1,16 @@
+{
+  "component": "avatar",
+  "mapped_demos": 5,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 5,
+  "total_findings": 144,
+  "findings_by_category": {
+    "layout-major": 50,
+    "typography": 13,
+    "color": 29,
+    "layout-minor": 35,
+    "extra-element": 13,
+    "missing-element": 4
+  }
+}

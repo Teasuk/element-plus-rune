@@ -276,7 +276,7 @@ fn build_border(cx: &UiCtx) -> El {
         .min_w(0.0)
         .gap(8.0)
         .child(
-            row().w_full().center().child(
+            row().w_full().child(
                 text("No border:")
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
@@ -288,7 +288,6 @@ fn build_border(cx: &UiCtx) -> El {
                 .w_full()
                 .min_w(0.0)
                 .flex_wrap()
-                .center()
                 .gap(16.0)
                 .child(left_panel)
                 .child(divider)
@@ -307,7 +306,6 @@ fn build_disabled(cx: &UiCtx) -> El {
     col()
         .w_full()
         .min_w(0.0)
-        .center()
         .gap(16.0)
         .child(
             Switch::new()

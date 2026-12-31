@@ -504,15 +504,31 @@ pub fn page(cx: &UiCtx) -> El {
         ))
 }
 
+fn fixed_table_box(
+    ar_key: &str,
+    cx: &UiCtx,
+    render: impl Fn(f32, f32, &UiCtx) -> El + 'static,
+) -> El {
+    col().w_full().max_w(700.0).h(400.0).child(
+        AutoResizer::new(ar_key)
+            .default_width(696.0)
+            .default_height(400.0)
+            .render(move |sz, ar_cx| render(sz.width.min(700.0), sz.height, ar_cx))
+            .build(cx),
+    )
+}
+
 fn build_basic(cx: &UiCtx) -> El {
-    TableV2::new(make_generic_rows(1000, 10, "row-"))
-        .key("tv2-demo-basic")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .row_key(|r, _| r.id.clone())
-        .columns(make_generic_cols(10, 150.0))
-        .build(cx)
+    fixed_table_box("tv2-demo-basic-ar", cx, |w, h, ar_cx| {
+        TableV2::new(make_generic_rows(1000, 10, "row-"))
+            .key("tv2-demo-basic")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .row_key(|r, _| r.id.clone())
+            .columns(make_generic_cols(10, 150.0))
+            .build(ar_cx)
+    })
 }
 
 fn build_auto_resizer(cx: &UiCtx) -> El {
@@ -535,169 +551,184 @@ fn build_auto_resizer(cx: &UiCtx) -> El {
 }
 
 fn build_fixed_columns(cx: &UiCtx) -> El {
-    let cols: Vec<TableV2Column<GenericRow>> = (0..10)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(150.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c <= 1 {
-                col_def = col_def.fixed_left();
-            } else if c == 9 {
-                col_def = col_def.fixed_right();
-            }
-            if c < 3 {
-                col_def = col_def.sortable(true);
-            }
-            col_def
-        })
-        .collect();
+    fixed_table_box("tv2-demo-fixed-ar", cx, |w, h, ar_cx| {
+        let cols: Vec<TableV2Column<GenericRow>> = (0..10)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(150.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c <= 1 {
+                    col_def = col_def.fixed_left();
+                } else if c == 9 {
+                    col_def = col_def.fixed_right();
+                }
+                if c < 3 {
+                    col_def = col_def.sortable(true);
+                }
+                col_def
+            })
+            .collect();
 
-    TableV2::new(make_generic_rows(200, 10, "row-"))
-        .key("tv2-demo-fixed")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .default_sort_by(TableV2SortBy::new("column-0", TableV2SortOrder::Asc))
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        TableV2::new(make_generic_rows(200, 10, "row-"))
+            .key("tv2-demo-fixed")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .default_sort_by(TableV2SortBy::new("column-0", TableV2SortOrder::Asc))
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_grouping_header(cx: &UiCtx) -> El {
-    let cols: Vec<TableV2Column<GenericRow>> = (0..15)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(100.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c < 3 {
-                col_def = col_def.fixed_left();
-            } else if c > 12 {
-                col_def = col_def.fixed_right();
-            }
-            col_def
-        })
-        .collect();
+    fixed_table_box("tv2-demo-group-hdr-ar", cx, |w, h, ar_cx| {
+        let cols: Vec<TableV2Column<GenericRow>> = (0..15)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(100.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c < 3 {
+                    col_def = col_def.fixed_left();
+                } else if c > 12 {
+                    col_def = col_def.fixed_right();
+                }
+                col_def
+            })
+            .collect();
 
-    let groups = vec![
-        vec![
-            TableV2HeaderGroup::new("Group width 400", 4),
-            TableV2HeaderGroup::new("Group width 400", 4),
-            TableV2HeaderGroup::new("Group width 200", 2),
-        ],
-        vec![
-            TableV2HeaderGroup::new("Group width 200", 2),
-            TableV2HeaderGroup::new("Group width 200", 2),
-            TableV2HeaderGroup::new("Group width 200", 2),
-            TableV2HeaderGroup::new("Group width 200", 2),
-            TableV2HeaderGroup::new("Group width 200", 2),
-        ],
-    ];
+        let groups = vec![
+            vec![
+                TableV2HeaderGroup::new("Group width 400", 4),
+                TableV2HeaderGroup::new("Group width 400", 4),
+                TableV2HeaderGroup::new("Group width 200", 2),
+            ],
+            vec![
+                TableV2HeaderGroup::new("Group width 200", 2),
+                TableV2HeaderGroup::new("Group width 200", 2),
+                TableV2HeaderGroup::new("Group width 200", 2),
+                TableV2HeaderGroup::new("Group width 200", 2),
+                TableV2HeaderGroup::new("Group width 200", 2),
+            ],
+        ];
 
-    TableV2::new(make_generic_rows(200, 15, "row-"))
-        .key("tv2-demo-group-hdr")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .header_heights([50.0, 40.0, 50.0])
-        .header_groups(groups)
-        .header_row_style(|h_idx, theme| {
-            if h_idx == 1 {
-                Some((theme.primary.base, theme.color_white))
-            } else {
-                None
-            }
-        })
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        TableV2::new(make_generic_rows(200, 15, "row-"))
+            .key("tv2-demo-group-hdr")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .header_heights([50.0, 40.0, 50.0])
+            .header_groups(groups)
+            .header_group_title(|_, span_w| format!("Group width {}", span_w.round() as i32))
+            .header_row_style(|h_idx, theme| {
+                if h_idx == 1 {
+                    Some((theme.primary.base, theme.color_white))
+                } else {
+                    None
+                }
+            })
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_filter(cx: &UiCtx) -> El {
-    let cols: Vec<TableV2Column<GenericRow>> = (0..10)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(100.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c < 2 {
-                col_def = col_def.fixed_left();
-            } else if c > 8 {
-                col_def = col_def.fixed_right();
-            }
-            if c == 0 {
-                col_def = col_def
-                    .filters([
-                        TableV2FilterOption::new("Even rows", "even"),
-                        TableV2FilterOption::new("Odd rows", "odd"),
-                    ])
-                    .filter_method(|val, r| match val {
-                        "even" => r.index % 2 == 0,
-                        "odd" => r.index % 2 == 1,
-                        _ => true,
-                    });
-            }
-            col_def
-        })
-        .collect();
+    fixed_table_box("tv2-demo-filter-ar", cx, |w, h, ar_cx| {
+        let cols: Vec<TableV2Column<GenericRow>> = (0..10)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(100.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c < 2 {
+                    col_def = col_def.fixed_left();
+                } else if c > 8 {
+                    col_def = col_def.fixed_right();
+                }
+                if c == 0 {
+                    col_def = col_def
+                        .filters([
+                            TableV2FilterOption::new("Even rows", "even"),
+                            TableV2FilterOption::new("Odd rows", "odd"),
+                        ])
+                        .filter_method(|val, r| match val {
+                            "even" => r.index % 2 == 0,
+                            "odd" => r.index % 2 == 1,
+                            _ => true,
+                        });
+                }
+                col_def
+            })
+            .collect();
 
-    TableV2::new(make_generic_rows(200, 10, "row-"))
-        .key("tv2-demo-filter")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        TableV2::new(make_generic_rows(200, 10, "row-"))
+            .key("tv2-demo-filter")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_sort(cx: &UiCtx) -> El {
-    let mut cols = make_generic_cols(10, 150.0);
-    let c0 = TableV2Column::new("column-0", "Column 0")
-        .width(150.0)
-        .sortable(true)
-        .value(|r: &GenericRow| r.cells.first().cloned().unwrap_or_default());
-    cols[0] = c0;
+    fixed_table_box("tv2-demo-sort-ar", cx, |w, h, ar_cx| {
+        let mut cols = make_generic_cols(10, 150.0);
+        let c0 = TableV2Column::new("column-0", "Column 0")
+            .width(150.0)
+            .sortable(true)
+            .value(|r: &GenericRow| r.cells.first().cloned().unwrap_or_default());
+        cols[0] = c0;
 
-    TableV2::new(make_generic_rows(200, 10, "row-"))
-        .key("tv2-demo-sort")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .default_sort_by(TableV2SortBy::new("column-0", TableV2SortOrder::Asc))
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        TableV2::new(make_generic_rows(200, 10, "row-"))
+            .key("tv2-demo-sort")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .default_sort_by(TableV2SortBy::new("column-0", TableV2SortOrder::Asc))
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_controlled_sort(ui: &TableV2DocState, cx: &UiCtx) -> El {
-    let cols: Vec<TableV2Column<GenericRow>> = (0..10)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(150.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c <= 1 {
-                col_def = col_def.sortable(true);
-            }
-            col_def
-        })
-        .collect();
+    let sort_state = ui.sort_state.clone();
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
 
-    TableV2::new(make_generic_rows(200, 10, "row-"))
-        .key("tv2-demo-ctrl-sort")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .sort_state(ui.sort_state.clone())
-        .on_sort_state_change_any(move |next_state, _| {
-            store.update(&scope, DOC_STATE_KEY, TableV2DocState::default, |d| {
-                d.sort_state = next_state;
-                d.last_action = "Updated controlled sort_state".to_owned();
-            });
-        })
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+    fixed_table_box("tv2-demo-ctrl-sort-ar", cx, move |w, h, ar_cx| {
+        let cols: Vec<TableV2Column<GenericRow>> = (0..10)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(150.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c <= 1 {
+                    col_def = col_def.sortable(true);
+                }
+                col_def
+            })
+            .collect();
+        let s_cb = store.clone();
+        let sc_cb = scope.clone();
+
+        TableV2::new(make_generic_rows(200, 10, "row-"))
+            .key("tv2-demo-ctrl-sort")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .sort_state(sort_state.clone())
+            .on_sort_state_change_any(move |next_state, _| {
+                s_cb.update(&sc_cb, DOC_STATE_KEY, TableV2DocState::default, |d| {
+                    d.sort_state = next_state;
+                    d.last_action = "Updated controlled sort_state".to_owned();
+                });
+            })
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_selection(cx: &UiCtx) -> El {
@@ -711,7 +742,16 @@ fn build_selection(cx: &UiCtx) -> El {
             .render(move |sz, ar_cx| {
                 let s_cb = store.clone();
                 let sc_cb = scope.clone();
-                TableV2::new(make_generic_rows(200, 10, "row-"))
+                let rows: Vec<GenericRow> = make_generic_rows(200, 10, "row-")
+                    .into_iter()
+                    .map(|mut r| {
+                        r.cells = (0..10)
+                            .map(|c| format!("Row {} - Col {}", r.index, c + 1))
+                            .collect();
+                        r
+                    })
+                    .collect();
+                TableV2::new(rows)
                     .key("tv2-demo-selection")
                     .width(sz.width)
                     .height(sz.height)
@@ -860,500 +900,540 @@ fn build_cell_templating(cx: &UiCtx) -> El {
     let store2 = cx.store().clone();
     let scope2 = cx.scope().to_owned();
 
-    TableV2::new(make_person_rows(200))
-        .key("tv2-demo-cell-tpl")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .row_key(|r, _| r.id.clone())
-        .column(
-            TableV2Column::new("date", "Date")
-                .width(150.0)
-                .fixed_left()
-                .render(|r: &PersonRow, _, cell_cx| {
-                    let t = cell_cx.theme();
-                    let formatted = format_date_slash(r.date);
-                    let trig = row()
-                        .gap(6.0)
-                        .center_y()
-                        .child(
-                            ElIcon::new(&icons::TIMER)
-                                .size(14.0)
-                                .color(t.text_color_secondary)
-                                .build(cell_cx),
-                        )
-                        .child(
-                            text(formatted.clone())
-                                .font(t.font_tabular(t.font_size_base))
-                                .color(t.text_color_regular),
-                        );
-                    Tooltip::new(formatted, trig)
-                        .key(format!("tv2-tpl-tip-{}", r.id))
-                        .build(cell_cx)
-                }),
-        )
-        .column(
-            TableV2Column::new("name", "Name")
-                .width(150.0)
-                .align(TableV2Align::Center)
-                .render(|r: &PersonRow, _, cell_cx| {
-                    Tag::new(r.name)
-                        .key(format!("tv2-tpl-tag-{}", r.id))
-                        .size(ComponentSize::Small)
-                        .build(cell_cx)
-                }),
-        )
-        .column(
-            TableV2Column::new("operations", "Operations")
-                .width(180.0)
-                .align(TableV2Align::Center)
-                .render(move |r: &PersonRow, idx, cell_cx| {
-                    let s1 = store1.clone();
-                    let sc1 = scope1.clone();
-                    let s2 = store2.clone();
-                    let sc2 = scope2.clone();
-                    let id = r.id.clone();
-                    let id2 = r.id.clone();
-                    row()
-                        .gap(6.0)
-                        .center_y()
-                        .child(
-                            Button::new("Edit")
-                                .key(format!("tv2-tpl-edit-{id}"))
-                                .size(ComponentSize::Small)
-                                .on_press_any(move |_| {
-                                    s1.update(&sc1, DOC_STATE_KEY, TableV2DocState::default, |d| {
-                                        d.last_action = format!("Edited row {idx}");
-                                    });
-                                })
-                                .build(cell_cx),
-                        )
-                        .child(
-                            Button::new("Delete")
-                                .key(format!("tv2-tpl-del-{id2}"))
-                                .size(ComponentSize::Small)
-                                .button_type(ButtonType::Danger)
-                                .on_press_any(move |_| {
-                                    s2.update(&sc2, DOC_STATE_KEY, TableV2DocState::default, |d| {
-                                        d.last_action = format!("Deleted row {idx}");
-                                    });
-                                })
-                                .build(cell_cx),
-                        )
-                }),
-        )
-        .build(cx)
+    fixed_table_box("tv2-demo-cell-tpl-ar", cx, move |w, h, ar_cx| {
+        let store1 = store1.clone();
+        let scope1 = scope1.clone();
+        let store2 = store2.clone();
+        let scope2 = scope2.clone();
+        TableV2::new(make_person_rows(200))
+            .key("tv2-demo-cell-tpl")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .row_key(|r, _| r.id.clone())
+            .column(
+                TableV2Column::new("date", "Date")
+                    .width(150.0)
+                    .fixed_left()
+                    .render(|r: &PersonRow, _, cell_cx| {
+                        let t = cell_cx.theme();
+                        let formatted = format_date_slash(r.date);
+                        let trig = row()
+                            .gap(6.0)
+                            .center_y()
+                            .child(
+                                ElIcon::new(&icons::TIMER)
+                                    .size(14.0)
+                                    .color(t.text_color_secondary)
+                                    .build(cell_cx),
+                            )
+                            .child(
+                                text(formatted.clone())
+                                    .font(t.font_tabular(t.font_size_base))
+                                    .color(t.text_color_regular),
+                            );
+                        Tooltip::new(formatted, trig)
+                            .key(format!("tv2-tpl-tip-{}", r.id))
+                            .build(cell_cx)
+                    }),
+            )
+            .column(
+                TableV2Column::new("name", "Name")
+                    .width(150.0)
+                    .align(TableV2Align::Center)
+                    .render(|r: &PersonRow, _, cell_cx| {
+                        Tag::new(r.name)
+                            .key(format!("tv2-tpl-tag-{}", r.id))
+                            .size(ComponentSize::Small)
+                            .build(cell_cx)
+                    }),
+            )
+            .column(
+                TableV2Column::new("operations", "Operations")
+                    .width(180.0)
+                    .align(TableV2Align::Center)
+                    .render(move |r: &PersonRow, idx, cell_cx| {
+                        let s1 = store1.clone();
+                        let sc1 = scope1.clone();
+                        let s2 = store2.clone();
+                        let sc2 = scope2.clone();
+                        let id = r.id.clone();
+                        let id2 = r.id.clone();
+                        row()
+                            .gap(6.0)
+                            .center_y()
+                            .child(
+                                Button::new("Edit")
+                                    .key(format!("tv2-tpl-edit-{id}"))
+                                    .size(ComponentSize::Small)
+                                    .on_press_any(move |_| {
+                                        s1.update(&sc1, DOC_STATE_KEY, TableV2DocState::default, |d| {
+                                            d.last_action = format!("Edited row {idx}");
+                                        });
+                                    })
+                                    .build(cell_cx),
+                            )
+                            .child(
+                                Button::new("Delete")
+                                    .key(format!("tv2-tpl-del-{id2}"))
+                                    .size(ComponentSize::Small)
+                                    .button_type(ButtonType::Danger)
+                                    .on_press_any(move |_| {
+                                        s2.update(&sc2, DOC_STATE_KEY, TableV2DocState::default, |d| {
+                                            d.last_action = format!("Deleted row {idx}");
+                                        });
+                                    })
+                                    .build(cell_cx),
+                            )
+                    }),
+            )
+            .build(ar_cx)
+    })
 }
 
 fn build_row_class(cx: &UiCtx) -> El {
-    TableV2::new(make_person_rows(200))
-        .key("tv2-demo-row-class")
-        .width(700.0)
-        .height(400.0)
-        .row_key(|r, _| r.id.clone())
-        .row_class(|_, idx| {
-            if idx % 10 == 5 {
-                "bg-red-100".to_owned()
-            } else if idx % 10 == 0 {
-                "bg-blue-200".to_owned()
-            } else {
-                String::new()
-            }
-        })
-        .row_class_style(|cls, theme| match cls {
-            "bg-red-100" => Some(theme.danger.light_9),
-            "bg-blue-200" => Some(theme.primary.light_9),
-            _ => None,
-        })
-        .column(
-            TableV2Column::new("date", "Date")
-                .width(150.0)
-                .fixed_left()
-                .value(|r: &PersonRow| format_date_slash(r.date)),
-        )
-        .column(
-            TableV2Column::new("name", "Name")
-                .width(150.0)
-                .align(TableV2Align::Center)
-                .render(|r: &PersonRow, _, cell_cx| Tag::new(r.name).build(cell_cx)),
-        )
-        .column(
-            TableV2Column::new("operations", "Operations")
-                .width(180.0)
-                .flex_grow(1.0)
-                .align(TableV2Align::Center)
-                .render(|r: &PersonRow, _, cell_cx| {
-                    row()
-                        .gap(6.0)
-                        .center_y()
-                        .child(
-                            Button::new("Edit")
-                                .key(format!("tv2-rc-edit-{}", r.id))
-                                .size(ComponentSize::Small)
-                                .build(cell_cx),
-                        )
-                        .child(
-                            Button::new("Delete")
-                                .key(format!("tv2-rc-del-{}", r.id))
-                                .size(ComponentSize::Small)
-                                .button_type(ButtonType::Danger)
-                                .build(cell_cx),
-                        )
-                }),
-        )
-        .build(cx)
+    fixed_table_box("tv2-demo-row-class-ar", cx, |w, h, ar_cx| {
+        TableV2::new(make_person_rows(200))
+            .key("tv2-demo-row-class")
+            .width(w)
+            .height(h)
+            .row_key(|r, _| r.id.clone())
+            .row_class(|_, idx| {
+                if idx % 10 == 5 {
+                    "bg-red-100".to_owned()
+                } else if idx % 10 == 0 {
+                    "bg-blue-200".to_owned()
+                } else {
+                    String::new()
+                }
+            })
+            .row_class_style(|cls, theme| match cls {
+                "bg-red-100" => Some(theme.danger.light_9),
+                "bg-blue-200" => Some(theme.primary.light_9),
+                _ => None,
+            })
+            .column(
+                TableV2Column::new("date", "Date")
+                    .width(150.0)
+                    .fixed_left()
+                    .value(|r: &PersonRow| format_date_slash(r.date)),
+            )
+            .column(
+                TableV2Column::new("name", "Name")
+                    .width(150.0)
+                    .align(TableV2Align::Center)
+                    .render(|r: &PersonRow, _, cell_cx| Tag::new(r.name).build(cell_cx)),
+            )
+            .column(
+                TableV2Column::new("operations", "Operations")
+                    .width(180.0)
+                    .flex_grow(1.0)
+                    .align(TableV2Align::Center)
+                    .render(|r: &PersonRow, _, cell_cx| {
+                        row()
+                            .gap(6.0)
+                            .center_y()
+                            .child(
+                                Button::new("Edit")
+                                    .key(format!("tv2-rc-edit-{}", r.id))
+                                    .size(ComponentSize::Small)
+                                    .build(cell_cx),
+                            )
+                            .child(
+                                Button::new("Delete")
+                                    .key(format!("tv2-rc-del-{}", r.id))
+                                    .size(ComponentSize::Small)
+                                    .button_type(ButtonType::Danger)
+                                    .build(cell_cx),
+                            )
+                    }),
+            )
+            .build(ar_cx)
+    })
 }
 
 fn build_colspan(cx: &UiCtx) -> El {
-    let cols: Vec<TableV2Column<GenericRow>> = (0..10)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(150.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c == 1 {
-                col_def = col_def
-                    .align(TableV2Align::Center)
-                    .col_span(|_, idx| (idx % 4) + 1)
-                    .span_bg(|_, _, theme| Some(theme.primary.light_5));
-            }
-            col_def
-        })
-        .collect();
+    fixed_table_box("tv2-demo-colspan-ar", cx, |w, h, ar_cx| {
+        let cols: Vec<TableV2Column<GenericRow>> = (0..10)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(150.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c == 1 {
+                    col_def = col_def
+                        .align(TableV2Align::Center)
+                        .col_span(|_, idx| (idx % 4) + 1)
+                        .span_bg(|_, _, theme| Some(theme.primary.light_3));
+                }
+                col_def
+            })
+            .collect();
 
-    TableV2::new(make_generic_rows(200, 10, "row-"))
-        .key("tv2-demo-colspan")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        TableV2::new(make_generic_rows(200, 10, "row-"))
+            .key("tv2-demo-colspan")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_rowspan(cx: &UiCtx) -> El {
-    let data_len = 200usize;
-    let cols: Vec<TableV2Column<GenericRow>> = (0..10)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(150.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c == 0 {
-                col_def = col_def
-                    .row_span(move |_, idx| {
-                        if idx % 2 == 0 && idx + 2 <= data_len {
-                            2
-                        } else {
-                            1
-                        }
-                    })
-                    .span_bg(|_, _, theme| Some(theme.primary.light_5));
-            }
-            col_def
-        })
-        .collect();
+    fixed_table_box("tv2-demo-rowspan-ar", cx, |w, h, ar_cx| {
+        let data_len = 200usize;
+        let cols: Vec<TableV2Column<GenericRow>> = (0..10)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(150.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c == 0 {
+                    col_def = col_def
+                        .row_span(move |_, idx| {
+                            if idx % 2 == 0 && idx + 2 <= data_len {
+                                2
+                            } else {
+                                1
+                            }
+                        })
+                        .span_bg(|_, _, theme| Some(theme.primary.light_5));
+                }
+                col_def
+            })
+            .collect();
 
-    TableV2::new(make_generic_rows(data_len, 10, "row-"))
-        .key("tv2-demo-rowspan")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        TableV2::new(make_generic_rows(data_len, 10, "row-"))
+            .key("tv2-demo-rowspan")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_spans(cx: &UiCtx) -> El {
-    let data_len = 200usize;
-    let cols: Vec<TableV2Column<GenericRow>> = (0..10)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(150.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c == 0 {
-                col_def = col_def
-                    .row_span(move |_, idx| {
-                        if idx % 2 == 0 && idx + 2 <= data_len {
-                            2
-                        } else {
-                            1
-                        }
-                    })
-                    .span_bg(|_, _, theme| Some(theme.danger.light_5));
-            } else if c == 1 {
-                col_def = col_def
-                    .align(TableV2Align::Center)
-                    .col_span(|_, idx| (idx % 4) + 1)
-                    .span_bg(|_, _, theme| Some(theme.primary.light_5));
-            }
-            col_def
-        })
-        .collect();
+    fixed_table_box("tv2-demo-spans-ar", cx, |w, h, ar_cx| {
+        let data_len = 200usize;
+        let cols: Vec<TableV2Column<GenericRow>> = (0..10)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(150.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c == 0 {
+                    col_def = col_def
+                        .row_span(move |_, idx| {
+                            if idx % 2 == 0 && idx + 2 <= data_len {
+                                2
+                            } else {
+                                1
+                            }
+                        })
+                        .span_bg(|_, _, theme| Some(theme.danger.light_5));
+                } else if c == 1 {
+                    col_def = col_def
+                        .align(TableV2Align::Center)
+                        .col_span(|_, idx| (idx % 4) + 1)
+                        .span_bg(|_, _, theme| Some(theme.primary.light_5));
+                }
+                col_def
+            })
+            .collect();
 
-    TableV2::new(make_generic_rows(data_len, 10, "row-"))
-        .key("tv2-demo-spans")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        TableV2::new(make_generic_rows(data_len, 10, "row-"))
+            .key("tv2-demo-spans")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_sticky_rows(ui: &TableV2DocState, cx: &UiCtx) -> El {
-    let all = make_generic_rows(200, 10, "row-");
-    let sticky_idx = ui.sticky_index.min(all.len().saturating_sub(1));
-    let sticky = vec![all[sticky_idx].clone()];
-    let body = all[1..].to_vec();
+    let sticky_index = ui.sticky_index;
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
 
-    TableV2::new(body)
-        .key("tv2-demo-sticky")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .sticky_rows(sticky)
-        .row_key(|r, _| r.id.clone())
-        .columns(make_generic_cols(10, 150.0))
-        .on_scroll_any(move |ev, _| {
-            let next_idx = ((ev.scroll_top / 250.0).floor() as usize) * 5;
-            let cur_idx = store
-                .read_with(&scope, DOC_STATE_KEY, |d: &TableV2DocState| d.sticky_index)
-                .unwrap_or(0);
-            if cur_idx != next_idx {
-                store.update(&scope, DOC_STATE_KEY, TableV2DocState::default, |d| {
-                    d.sticky_index = next_idx;
-                });
-            }
-        })
-        .build(cx)
+    fixed_table_box("tv2-demo-sticky-ar", cx, move |w, h, ar_cx| {
+        let all = make_generic_rows(200, 10, "row-");
+        let sticky_idx = sticky_index.min(all.len().saturating_sub(1));
+        let sticky = vec![all[sticky_idx].clone()];
+        let body = all[1..].to_vec();
+        let store = store.clone();
+        let scope = scope.clone();
+
+        TableV2::new(body)
+            .key("tv2-demo-sticky")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .sticky_rows(sticky)
+            .row_key(|r, _| r.id.clone())
+            .columns(make_generic_cols(10, 150.0))
+            .on_scroll_any(move |ev, _| {
+                let next_idx = ((ev.scroll_top / 250.0).floor() as usize) * 5;
+                let cur_idx = store
+                    .read_with(&scope, DOC_STATE_KEY, |d: &TableV2DocState| d.sticky_index)
+                    .unwrap_or(0);
+                if cur_idx != next_idx {
+                    store.update(&scope, DOC_STATE_KEY, TableV2DocState::default, |d| {
+                        d.sticky_index = next_idx;
+                    });
+                }
+            })
+            .build(ar_cx)
+    })
 }
 
 fn build_tree_data(cx: &UiCtx) -> El {
-    let mut roots = make_generic_rows(60, 10, "row-");
-    for root_idx in [0usize, 2usize] {
-        let mut kids = Vec::new();
-        for i in 0..10 {
-            let mut sub_cells = (0..10).map(|c| format!("Row {root_idx} - Col {c}")).collect::<Vec<_>>();
-            sub_cells[0] = format!("Sub {i}");
-            let sub_kids = if root_idx == 2 {
-                (0..3)
-                    .map(|j| {
-                        let mut ss_cells = sub_cells.clone();
-                        ss_cells[0] = format!("Sub-Sub {i}-{j}");
-                        GenericRow {
-                            id: format!("row-{root_idx}-sub-{i}-{j}"),
-                            index: i * 10 + j,
-                            cells: ss_cells,
-                            children: Vec::new(),
-                            detail: None,
-                        }
-                    })
-                    .collect()
-            } else {
-                Vec::new()
-            };
-            kids.push(GenericRow {
-                id: format!("row-{root_idx}-sub-{i}"),
-                index: i,
-                cells: sub_cells,
-                children: sub_kids,
-                detail: None,
-            });
-        }
-        roots[root_idx].children = kids;
-    }
-
-    let cols: Vec<TableV2Column<GenericRow>> = (0..10)
-        .map(|c| {
-            let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
-                .width(150.0)
-                .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
-            if c < 2 {
-                col_def = col_def.fixed_left();
-            } else if c > 8 {
-                col_def = col_def.fixed_right();
+    fixed_table_box("tv2-demo-tree-ar", cx, |w, h, ar_cx| {
+        let mut roots = make_generic_rows(60, 10, "row-");
+        for root_idx in [0usize, 2usize] {
+            let mut kids = Vec::new();
+            for i in 0..10 {
+                let mut sub_cells = (0..10).map(|c| format!("Row {root_idx} - Col {c}")).collect::<Vec<_>>();
+                sub_cells[0] = format!("Sub {i}");
+                let sub_kids = if root_idx == 2 {
+                    (0..3)
+                        .map(|j| {
+                            let mut ss_cells = sub_cells.clone();
+                            ss_cells[0] = format!("Sub-Sub {i}-{j}");
+                            GenericRow {
+                                id: format!("row-{root_idx}-sub-{i}-{j}"),
+                                index: i * 10 + j,
+                                cells: ss_cells,
+                                children: Vec::new(),
+                                detail: None,
+                            }
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                kids.push(GenericRow {
+                    id: format!("row-{root_idx}-sub-{i}"),
+                    index: i,
+                    cells: sub_cells,
+                    children: sub_kids,
+                    detail: None,
+                });
             }
-            col_def
-        })
-        .collect();
+            roots[root_idx].children = kids;
+        }
 
-    TableV2::new(roots)
-        .key("tv2-demo-tree")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .expand_column_key("column-0")
-        .children_fn(|r: &GenericRow| r.children.clone())
-        .row_key(|r, _| r.id.clone())
-        .columns(cols)
-        .build(cx)
+        let cols: Vec<TableV2Column<GenericRow>> = (0..10)
+            .map(|c| {
+                let mut col_def = TableV2Column::new(format!("column-{c}"), format!("Column {c}"))
+                    .width(150.0)
+                    .value(move |r: &GenericRow| r.cells.get(c).cloned().unwrap_or_default());
+                if c < 2 {
+                    col_def = col_def.fixed_left();
+                } else if c > 8 {
+                    col_def = col_def.fixed_right();
+                }
+                col_def
+            })
+            .collect();
+
+        TableV2::new(roots)
+            .key("tv2-demo-tree")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .expand_column_key("column-0")
+            .children_fn(|r: &GenericRow| r.children.clone())
+            .row_key(|r, _| r.id.clone())
+            .columns(cols)
+            .build(ar_cx)
+    })
 }
 
 fn build_detailed_view(cx: &UiCtx) -> El {
     const DETAIL: &str = "Velit sed aspernatur tempora. Natus consequatur officiis dicta vel assumenda. Itaque est temporibus minus quis. Ipsum commodiab porro vel voluptas illum.";
-    let rows: Vec<GenericRow> = make_generic_rows(120, 10, "row-")
-        .into_iter()
-        .map(|mut r| {
-            let det_id = format!("{}-detail-content", r.id);
-            r.children.push(GenericRow {
-                id: det_id,
-                index: r.index,
-                cells: Vec::new(),
-                children: Vec::new(),
-                detail: Some(DETAIL.to_owned()),
-            });
-            r
-        })
-        .collect();
+    fixed_table_box("tv2-demo-detail-ar", cx, |w, h, ar_cx| {
+        let rows: Vec<GenericRow> = make_generic_rows(120, 10, "row-")
+            .into_iter()
+            .map(|mut r| {
+                let det_id = format!("{}-detail-content", r.id);
+                r.children.push(GenericRow {
+                    id: det_id,
+                    index: r.index,
+                    cells: Vec::new(),
+                    children: Vec::new(),
+                    detail: Some(DETAIL.to_owned()),
+                });
+                r
+            })
+            .collect();
 
-    TableV2::new(rows)
-        .key("tv2-demo-detail")
-        .width(700.0)
-        .height(400.0)
-        .estimated_row_height(50.0)
-        .expand_column_key("column-0")
-        .children_fn(|r: &GenericRow| r.children.clone())
-        .is_detail_row(|r: &GenericRow, _| r.detail.is_some())
-        .detail_renderer(|r: &GenericRow, _, d_cx| {
-            let t = d_cx.theme();
-            text(r.detail.clone().unwrap_or_default())
-                .w_full()
-                .min_w(0.0)
-                .font(t.font_sm())
-                .color(t.text_color_regular)
-                .wrap()
-        })
-        .row_key(|r, _| r.id.clone())
-        .columns(make_generic_cols(10, 150.0))
-        .build(cx)
+        TableV2::new(rows)
+            .key("tv2-demo-detail")
+            .width(w)
+            .height(h)
+            .estimated_row_height(50.0)
+            .expand_column_key("column-0")
+            .children_fn(|r: &GenericRow| r.children.clone())
+            .is_detail_row(|r: &GenericRow, _| r.detail.is_some())
+            .detail_renderer(|r: &GenericRow, _, d_cx| {
+                let t = d_cx.theme();
+                text(r.detail.clone().unwrap_or_default())
+                    .w_full()
+                    .min_w(0.0)
+                    .font(t.font_sm())
+                    .color(t.text_color_regular)
+                    .wrap()
+            })
+            .row_key(|r, _| r.id.clone())
+            .columns(make_generic_cols(10, 150.0))
+            .build(ar_cx)
+    })
 }
 
 fn build_dynamic_height(cx: &UiCtx) -> El {
-    TableV2::new(make_person_rows(200))
-        .key("tv2-demo-dyn-h")
-        .width(700.0)
-        .height(400.0)
-        .fixed(true)
-        .estimated_row_height(40.0)
-        .row_height_fn(|r: &PersonRow, _| {
-            if r.description.len() > 60 {
-                72.0
-            } else if r.description.len() > 35 {
-                54.0
-            } else {
-                40.0
-            }
-        })
-        .default_sort_by(TableV2SortBy::new("id", TableV2SortOrder::Asc))
-        .row_key(|r, _| r.id.clone())
-        .column(
-            TableV2Column::new("id", "Id")
-                .width(150.0)
-                .sortable(true)
-                .fixed_left()
-                .value(|r: &PersonRow| r.id.clone()),
-        )
-        .column(
-            TableV2Column::new("name", "Name")
-                .width(120.0)
-                .align(TableV2Align::Center)
-                .render(|r: &PersonRow, _, cell_cx| Tag::new(r.name).build(cell_cx)),
-        )
-        .column(
-            TableV2Column::new("description", "Description")
-                .width(240.0)
-                .render(|r: &PersonRow, _, cell_cx| {
-                    let t = cell_cx.theme();
-                    text(r.description)
-                        .w_full()
-                        .min_w(0.0)
-                        .font(t.font_sm())
-                        .color(t.text_color_regular)
-                        .wrap()
-                }),
-        )
-        .column(
-            TableV2Column::new("operations", "Operations")
-                .width(160.0)
-                .align(TableV2Align::Center)
-                .render(|r: &PersonRow, _, cell_cx| {
-                    row()
-                        .gap(6.0)
-                        .center_y()
-                        .child(
-                            Button::new("Edit")
-                                .key(format!("tv2-dh-edit-{}", r.id))
-                                .size(ComponentSize::Small)
-                                .build(cell_cx),
-                        )
-                        .child(
-                            Button::new("Delete")
-                                .key(format!("tv2-dh-del-{}", r.id))
-                                .size(ComponentSize::Small)
-                                .button_type(ButtonType::Danger)
-                                .build(cell_cx),
-                        )
-                }),
-        )
-        .build(cx)
+    fixed_table_box("tv2-demo-dyn-h-ar", cx, |w, h, ar_cx| {
+        let rows: Vec<PersonRow> = make_person_rows(200)
+            .into_iter()
+            .enumerate()
+            .map(|(i, mut r)| {
+                r.id = format!("random-{}", 200 - i);
+                r
+            })
+            .collect();
+
+        TableV2::new(rows)
+            .key("tv2-demo-dyn-h")
+            .width(w)
+            .height(h)
+            .fixed(true)
+            .estimated_row_height(40.0)
+            .row_height_fn(|r: &PersonRow, _| {
+                if r.description.len() > 60 {
+                    72.0
+                } else if r.description.len() > 35 {
+                    54.0
+                } else {
+                    40.0
+                }
+            })
+            .row_key(|r, _| r.id.clone())
+            .column(
+                TableV2Column::new("id", "Id")
+                    .width(150.0)
+                    .sortable(true)
+                    .fixed_left()
+                    .value(|r: &PersonRow| r.id.clone()),
+            )
+            .column(
+                TableV2Column::new("name", "Name")
+                    .width(120.0)
+                    .align(TableV2Align::Center)
+                    .render(|_: &PersonRow, _, _| el()),
+            )
+            .column(
+                TableV2Column::new("description", "Description")
+                    .width(240.0)
+                    .render(|r: &PersonRow, _, cell_cx| {
+                        let t = cell_cx.theme();
+                        text(r.description)
+                            .w_full()
+                            .min_w(0.0)
+                            .font(t.font_sm())
+                            .color(t.text_color_regular)
+                            .wrap()
+                    }),
+            )
+            .column(
+                TableV2Column::new("operations", "Operations")
+                    .width(160.0)
+                    .align(TableV2Align::Center)
+                    .render(|r: &PersonRow, _, cell_cx| {
+                        row()
+                            .gap(6.0)
+                            .center_y()
+                            .child(
+                                Button::new("Edit")
+                                    .key(format!("tv2-dh-edit-{}", r.id))
+                                    .size(ComponentSize::Small)
+                                    .build(cell_cx),
+                            )
+                            .child(
+                                Button::new("Delete")
+                                    .key(format!("tv2-dh-del-{}", r.id))
+                                    .size(ComponentSize::Small)
+                                    .button_type(ButtonType::Danger)
+                                    .build(cell_cx),
+                            )
+                    }),
+            )
+            .build(ar_cx)
+    })
 }
 
 fn build_footer(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    TableV2::new(make_generic_rows(200, 10, "row-"))
-        .key("tv2-demo-footer")
-        .width(700.0)
-        .height(400.0)
-        .row_height(40.0)
-        .footer_height(50.0)
-        .fixed(true)
-        .footer(
-            row()
-                .w_full()
-                .h_full()
-                .center()
-                .fill(theme.primary.light_7)
-                .child(
-                    text("Display a message in the footer")
-                        .font(theme.font_base())
-                        .color(theme.text_color_primary),
-                ),
-        )
-        .row_key(|r, _| r.id.clone())
-        .columns(make_generic_cols(10, 150.0))
-        .build(cx)
+    fixed_table_box("tv2-demo-footer-ar", cx, |w, h, ar_cx| {
+        let theme = ar_cx.theme();
+        TableV2::new(make_generic_rows(200, 10, "row-"))
+            .key("tv2-demo-footer")
+            .width(w)
+            .height(h)
+            .row_height(40.0)
+            .footer_height(50.0)
+            .fixed(true)
+            .footer(
+                row()
+                    .w_full()
+                    .h_full()
+                    .center()
+                    .fill(theme.primary.light_7)
+                    .child(
+                        text("Display a message in the footer")
+                            .font(theme.font_base())
+                            .color(theme.text_color_primary),
+                    ),
+            )
+            .row_key(|r, _| r.id.clone())
+            .columns(make_generic_cols(10, 150.0))
+            .build(ar_cx)
+    })
 }
 
 fn build_empty(cx: &UiCtx) -> El {
-    TableV2::<GenericRow>::new(Vec::new())
-        .key("tv2-demo-empty")
-        .width(700.0)
-        .height(400.0)
-        .row_height(40.0)
-        .footer_height(50.0)
-        .empty(Empty::new().key("tv2-demo-empty-slot").build(cx))
-        .columns(make_generic_cols(10, 150.0))
-        .build(cx)
+    fixed_table_box("tv2-demo-empty-ar", cx, |w, h, ar_cx| {
+        TableV2::<GenericRow>::new(Vec::new())
+            .key("tv2-demo-empty")
+            .width(w)
+            .height(h)
+            .row_height(40.0)
+            .footer_height(50.0)
+            .empty(Empty::new().key("tv2-demo-empty-slot").build(ar_cx))
+            .columns(make_generic_cols(10, 150.0))
+            .build(ar_cx)
+    })
 }
 
 fn build_overlay(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    TableV2::new(make_generic_rows(200, 10, "row-"))
-        .key("tv2-demo-overlay")
-        .width(700.0)
-        .height(400.0)
-        .row_height(40.0)
-        .overlay(
-            ElIcon::new(&icons::LOADING)
-                .size(26.0)
-                .color(theme.primary.base)
-                .spin(true)
-                .build(cx),
-        )
-        .row_key(|r, _| r.id.clone())
-        .columns(make_generic_cols(10, 150.0))
-        .build(cx)
+    fixed_table_box("tv2-demo-overlay-ar", cx, |w, h, ar_cx| {
+        let theme = ar_cx.theme();
+        TableV2::new(make_generic_rows(200, 10, "row-"))
+            .key("tv2-demo-overlay")
+            .width(w)
+            .height(h)
+            .row_height(40.0)
+            .overlay(
+                ElIcon::new(&icons::LOADING)
+                    .size(26.0)
+                    .color(theme.primary.base)
+                    .spin(true)
+                    .build(ar_cx),
+            )
+            .row_key(|r, _| r.id.clone())
+            .columns(make_generic_cols(10, 150.0))
+            .build(ar_cx)
+    })
 }
 
 fn build_manual_scroll(ui: &TableV2DocState, cx: &UiCtx) -> El {

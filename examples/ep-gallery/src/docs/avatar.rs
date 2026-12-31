@@ -202,12 +202,13 @@ fn build_basic(cx: &UiCtx) -> El {
         (AvatarSize::Large, "large"),
     ];
 
-    let build_group_col = |key: &str, title: &str, shape: AvatarShape, px: &Pixels| {
-        col()
+    let build_group_col = |key: &str, title: &str, shape: AvatarShape, px: &Pixels, has_right_border: bool| {
+        let mut group_col = col()
             .key(key.to_owned())
             .grow(1.0)
             .min_w(220.0)
-            .gap(12.0)
+            .items_center()
+            .gap(10.0)
             .child(
                 text(title.to_owned())
                     .font(theme.font_sm())
@@ -216,14 +217,13 @@ fn build_basic(cx: &UiCtx) -> El {
             .child(
                 row()
                     .w_full()
-                    .flex_wrap()
+                    .justify_between()
                     .center_y()
-                    .gap(16.0)
                     .children(sizes.iter().enumerate().map(|(i, &(sz, lbl))| {
-                        col()
+                        let mut block = col()
                             .key(format!("{key}-{lbl}"))
+                            .grow(1.0)
                             .center()
-                            .gap(6.0)
                             .child(
                                 Avatar::new()
                                     .key(format!("{key}-av-{i}"))
@@ -232,31 +232,35 @@ fn build_basic(cx: &UiCtx) -> El {
                                     .pixels(px.clone())
                                     .alt(format!("{title} {lbl}"))
                                     .build(cx),
-                            )
-                            .child(
-                                text(lbl)
-                                    .font(theme.font_extra_small())
-                                    .color(theme.text_color_secondary),
-                            )
+                            );
+                        if i + 1 < sizes.len() {
+                            block = block.border_sides([0.0, 1.0, 0.0, 0.0], theme.border_color);
+                        }
+                        block
                     })),
-            )
+            );
+        if has_right_border {
+            group_col = group_col.border_sides([0.0, 1.0, 0.0, 0.0], theme.border_color);
+        }
+        group_col
     };
 
     row()
         .w_full()
         .flex_wrap()
-        .gap(24.0)
         .child(build_group_col(
             "avatar-basic-circle",
             "circle",
             AvatarShape::Circle,
             &circle_px,
+            true,
         ))
         .child(build_group_col(
             "avatar-basic-square",
             "square",
             AvatarShape::Square,
             &square_px,
+            false,
         ))
 }
 
@@ -327,32 +331,27 @@ fn build_fit(cx: &UiCtx) -> El {
     row()
         .w_full()
         .flex_wrap()
-        .gap(20.0)
+        .justify_between()
         .children(fits.iter().map(|&fit| {
             let lbl = fit.as_str();
             col()
                 .key(format!("avatar-fit-{lbl}"))
                 .center()
-                .gap(8.0)
+                .gap(10.0)
                 .child(
                     text(lbl)
                         .font(theme.font_sm())
                         .color(theme.text_color_secondary),
                 )
                 .child(
-                    el()
-                        .radius(theme.border_radius_base)
-                        .border(1.0, theme.border_color_lighter)
-                        .child(
-                            Avatar::new()
-                                .key(format!("avatar-fit-av-{lbl}"))
-                                .shape(AvatarShape::Square)
-                                .size_px(100.0)
-                                .fit(fit)
-                                .pixels(landscape.clone())
-                                .alt(format!("fit {lbl}"))
-                                .build(cx),
-                        ),
+                    Avatar::new()
+                        .key(format!("avatar-fit-av-{lbl}"))
+                        .shape(AvatarShape::Square)
+                        .size_px(100.0)
+                        .fit(fit)
+                        .pixels(landscape.clone())
+                        .alt(format!("fit {lbl}"))
+                        .build(cx),
                 )
         }))
 }

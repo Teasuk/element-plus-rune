@@ -1,0 +1,16 @@
+{
+  "component": "page-header",
+  "mapped_demos": 7,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 7,
+  "total_findings": 118,
+  "findings_by_category": {
+    "layout-minor": 14,
+    "layout-major": 50,
+    "typography": 14,
+    "color": 21,
+    "extra-element": 13,
+    "missing-element": 6
+  }
+}

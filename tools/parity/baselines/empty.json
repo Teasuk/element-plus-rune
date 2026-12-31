@@ -1,0 +1,15 @@
+{
+  "component": "empty",
+  "mapped_demos": 4,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 4,
+  "total_findings": 28,
+  "findings_by_category": {
+    "layout-major": 4,
+    "color": 1,
+    "typography": 4,
+    "extra-element": 14,
+    "layout-minor": 5
+  }
+}

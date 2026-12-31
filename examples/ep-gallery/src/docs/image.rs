@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use element_plus_rune::basic::{Button, ButtonType, Scrollbar};
+use element_plus_rune::basic::{Button, Scrollbar};
 use element_plus_rune::data::image::{
     Image, ImageFit, ImageHandle, ImageLoadState, ImageResolver, ImageSource, ImageViewer,
     ImageViewerAction, ImageViewerActionOptions,
@@ -29,7 +29,6 @@ const KEY_FAIL_VIEWER_OPEN: &str = "fail-viewer-open";
 const KEY_MANUAL_VIEWER_OPEN: &str = "manual-viewer-open";
 const KEY_DOWNLOAD_LOG: &str = "custom-toolbar-download";
 const KEY_VIEWER_PH_LOADING: &str = "viewer-ph-loading";
-const KEY_LAZY_GEN: &str = "lazy-reset-gen";
 
 const SAMPLE_URLS: [&str; 7] = [
     "gallery://alpine-sunrise",
@@ -79,7 +78,6 @@ impl ProceduralAssets {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct PlaceholderDemoState {
     loading: bool,
-    reload_count: usize,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -237,9 +235,11 @@ fn build_basic_usage(cx: &UiCtx) -> El {
         .children(fits.into_iter().enumerate().map(|(idx, (fit, lbl))| {
             let mut block = col()
                 .key(format!("img-fit-block-{lbl}"))
-                .w(160.0)
-                .py(20.0)
-                .gap(16.0)
+                .w(0.0)
+                .grow(1.0)
+                .min_w(100.0)
+                .py(30.0)
+                .gap(20.0)
                 .center()
                 .child(
                     text(lbl)
@@ -359,36 +359,20 @@ fn build_placeholder(cx: &UiCtx) -> El {
                 ),
         )
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .center_y()
-                .child(
-                    Button::new(toggle_label)
-                        .key("img-ph-reload-btn")
-                        .button_type(ButtonType::Primary)
-                        .plain(true)
-                        .on_press_any(move |tx| {
-                            store_toggle.update(
-                                STORE_SCOPE,
-                                KEY_PLACEHOLDER_STATE,
-                                PlaceholderDemoState::default,
-                                |s| {
-                                    s.loading = !s.loading;
-                                    if s.loading {
-                                        s.reload_count += 1;
-                                    }
-                                },
-                            );
-                            tx.instant();
-                        })
-                        .build(cx),
-                )
-                .child(
-                    text(format!("Reloads: {}", st.reload_count))
-                        .font(theme.font_tabular(theme.font_size_small))
-                        .color(theme.text_color_secondary),
-                ),
+            Button::new(toggle_label)
+                .key("img-ph-reload-btn")
+                .on_press_any(move |tx| {
+                    store_toggle.update(
+                        STORE_SCOPE,
+                        KEY_PLACEHOLDER_STATE,
+                        PlaceholderDemoState::default,
+                        |s| {
+                            s.loading = !s.loading;
+                        },
+                    );
+                    tx.instant();
+                })
+                .build(cx),
         )
 }
 
@@ -471,8 +455,6 @@ fn build_load_failed(cx: &UiCtx) -> El {
                 .child(
                     Button::new("preview controlled")
                         .key("img-err-ctrl-btn")
-                        .button_type(ButtonType::Primary)
-                        .plain(true)
                         .on_press_any(move |tx| {
                             store_open.set(STORE_SCOPE, KEY_FAIL_VIEWER_OPEN, true);
                             tx.instant();
@@ -499,68 +481,34 @@ fn build_load_failed(cx: &UiCtx) -> El {
 
 fn build_lazy_load(cx: &UiCtx) -> El {
     let theme = cx.theme();
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let assets = ProceduralAssets::get_or_build(cx);
-    let lazy_gen = cx.store().get::<u64>(STORE_SCOPE, KEY_LAZY_GEN).unwrap_or(0);
-    let store_reset = cx.store().clone();
 
-    col()
-        .w_full()
-        .gap(10.0)
+    Scrollbar::new("img-lazy-scroll")
+        .height(400.0)
         .child(
-            row()
-                .flex_wrap()
-                .gap(8.0)
-                .center_y()
-                .child(
-                    Button::new(if is_zh { "重置懒加载" } else { "Reset lazy state" })
-                        .key("img-lazy-reset-btn")
-                        .size(ComponentSize::Small)
-                        .on_press_any(move |tx| {
-                            store_reset.update(STORE_SCOPE, KEY_LAZY_GEN, || 0u64, |g| *g += 1);
-                            tx.instant();
-                        })
-                        .build(cx),
-                )
-                .child(
-                    text(if is_zh {
-                        "向下滚动容器以触发懒加载"
-                    } else {
-                        "Scroll down inside the viewport to reveal deferred images"
-                    })
-                    .font(theme.font_sm())
-                    .color(theme.text_color_secondary),
-                ),
-        )
-        .child(
-            Scrollbar::new("img-lazy-scroll")
-                .height(400.0)
-                .child(
-                    col()
+            col()
+                .w_full()
+                .gap(10.0)
+                .children((0..SAMPLE_URLS.len()).map(|idx| {
+                    Image::new()
+                        .key(format!("img-lazy-item-{idx}"))
                         .w_full()
-                        .gap(10.0)
-                        .padding(8.0)
-                        .children((0..SAMPLE_URLS.len()).map(|idx| {
-                            Image::new()
-                                .key(format!("img-lazy-item-{lazy_gen}-{idx}"))
-                                .w_full()
-                                .h(200.0)
-                                .fit(ImageFit::Cover)
-                                .lazy(true)
-                                .pixels(assets.scene(idx))
-                                .alt(SAMPLE_URLS[idx])
-                                .radius(theme.border_radius_base)
-                                .placeholder(Slot::render(move |cx| {
-                                    let th = cx.theme();
-                                    text(format!("Lazy slot #{}", idx + 1))
-                                        .font(th.font_sm())
-                                        .color(th.text_color_placeholder)
-                                }))
-                                .build(cx)
-                        })),
-                )
-                .build(cx),
+                        .h(200.0)
+                        .fit(ImageFit::Cover)
+                        .lazy(true)
+                        .pixels(assets.scene(idx))
+                        .alt(SAMPLE_URLS[idx])
+                        .radius(theme.border_radius_base)
+                        .placeholder(Slot::render(move |cx| {
+                            let th = cx.theme();
+                            text(format!("Lazy slot #{}", idx + 1))
+                                .font(th.font_sm())
+                                .color(th.text_color_placeholder)
+                        }))
+                        .build(cx)
+                })),
         )
+        .build(cx)
 }
 
 fn build_image_preview(cx: &UiCtx) -> El {
@@ -624,8 +572,6 @@ fn build_manually_preview(cx: &UiCtx) -> El {
                 .child(
                     Button::new("openPreview with showPreview method")
                         .key("img-manual-method-btn")
-                        .button_type(ButtonType::Primary)
-                        .plain(true)
                         .on_press_any(move |tx| {
                             handle_click.show_preview(&store_h, &scope_h, tx);
                         })
@@ -650,7 +596,6 @@ fn build_manually_preview(cx: &UiCtx) -> El {
                 .child(
                     Button::new("preview controlled")
                         .key("img-manual-ctrl-btn")
-                        .button_type(ButtonType::Primary)
                         .on_press_any(move |tx| {
                             store_open.set(STORE_SCOPE, KEY_MANUAL_VIEWER_OPEN, true);
                             tx.instant();
@@ -883,14 +828,13 @@ fn build_viewer_placeholder(cx: &UiCtx) -> El {
             .collect()
     };
 
-    let store_toggle = cx.store().clone();
     let store_open = cx.store().clone();
     let scope_open = cx.scope().to_owned();
     let hd_open = handle.clone();
 
     col()
         .w_full()
-        .gap(12.0)
+        .gap(16.0)
         .child(
             Image::new()
                 .key("img-vph-target")
@@ -921,33 +865,13 @@ fn build_viewer_placeholder(cx: &UiCtx) -> El {
                 .build(cx),
         )
         .child(
-            row()
-                .flex_wrap()
-                .gap(8.0)
-                .child(
-                    Button::new("Reload preview")
-                        .key("img-vph-reload-btn")
-                        .button_type(ButtonType::Primary)
-                        .plain(true)
-                        .on_press_any(move |tx| {
-                            store_open.set(STORE_SCOPE, KEY_VIEWER_PH_LOADING, true);
-                            hd_open.show_preview(&store_open, &scope_open, tx);
-                        })
-                        .build(cx),
-                )
-                .child(
-                    Button::new(if loading {
-                        "Simulate loaded"
-                    } else {
-                        "Simulate loading"
-                    })
-                    .key("img-vph-toggle-btn")
-                    .on_press_any(move |tx| {
-                        store_toggle.set(STORE_SCOPE, KEY_VIEWER_PH_LOADING, !loading);
-                        tx.instant();
-                    })
-                    .build(cx),
-                ),
+            Button::new("Reload preview")
+                .key("img-vph-reload-btn")
+                .on_press_any(move |tx| {
+                    store_open.set(STORE_SCOPE, KEY_VIEWER_PH_LOADING, true);
+                    hd_open.show_preview(&store_open, &scope_open, tx);
+                })
+                .build(cx),
         )
 }
 

@@ -121,10 +121,8 @@ fn build_basic(cx: &UiCtx) -> El {
 }
 
 fn build_customize(cx: &UiCtx) -> El {
-    let today = CalendarDate::today();
     Calendar::new()
         .key("cal-customize")
-        .default_value(today)
         .date_cell(Rc::new(|data, inner_cx| {
             let theme = inner_cx.theme();
             let short = if data.day.len() >= 10 {
@@ -144,7 +142,13 @@ fn build_customize(cx: &UiCtx) -> El {
             } else {
                 theme.text_color_primary
             };
-            text(label).font(theme.font_tabular(theme.font_size_base)).color(fg)
+            text(label)
+                .font(
+                    theme
+                        .font_tabular(theme.font_size_base)
+                        .lh((theme.font_size_base * 1.5).round()),
+                )
+                .color(fg)
         }))
         .build(cx)
 }

@@ -54,7 +54,7 @@ pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
         .child(demo_card(
             "typography-demo-convention",
             if is_zh { "字号规范 (convention)" } else { "Font Convention" },
-            "Six-step scale from `extra-large (20px)` down to `extra-small (12px)` reacting live to the active `DensityProfile`.",
+            "Six-step scale from `extra-small (12px)` up to `extra-large (20px)` reacting live to the active `DensityProfile`.",
             build_convention(cx),
             cx,
         ))
@@ -352,32 +352,11 @@ fn build_convention(cx: &UiCtx) -> El {
 
     let scales: [(&str, &str, &str, f32, TextStyle); 6] = [
         (
-            if is_zh { "主标题" } else { "Main Title" },
-            "extra-large",
-            "--el-font-size-extra-large",
-            theme.font_size_extra_large,
-            theme.font_xl(),
-        ),
-        (
-            if is_zh { "标题" } else { "Title" },
-            "large",
-            "--el-font-size-large",
-            theme.font_size_large,
-            theme.font_lg(),
-        ),
-        (
-            if is_zh { "小标题" } else { "Small Title" },
-            "medium",
-            "--el-font-size-medium",
-            theme.font_size_medium,
-            theme.font_md(),
-        ),
-        (
-            if is_zh { "正文" } else { "Body" },
-            "base",
-            "--el-font-size-base",
-            theme.font_size_base,
-            theme.font_base(),
+            if is_zh { "辅助文字" } else { "Supplementary text" },
+            "extra-small",
+            "--el-font-size-extra-small",
+            theme.font_size_extra_small,
+            theme.font_extra_small(),
         ),
         (
             if is_zh { "正文（小）" } else { "Body (small)" },
@@ -387,11 +366,32 @@ fn build_convention(cx: &UiCtx) -> El {
             theme.font_sm(),
         ),
         (
-            if is_zh { "辅助文字" } else { "Supplementary text" },
-            "extra-small",
-            "--el-font-size-extra-small",
-            theme.font_size_extra_small,
-            theme.font_extra_small(),
+            if is_zh { "正文" } else { "Body" },
+            "base",
+            "--el-font-size-base",
+            theme.font_size_base,
+            theme.font_base(),
+        ),
+        (
+            if is_zh { "小标题" } else { "Small Title" },
+            "medium",
+            "--el-font-size-medium",
+            theme.font_size_medium,
+            theme.font_md(),
+        ),
+        (
+            if is_zh { "标题" } else { "Title" },
+            "large",
+            "--el-font-size-large",
+            theme.font_size_large,
+            theme.font_lg(),
+        ),
+        (
+            if is_zh { "主标题" } else { "Main Title" },
+            "extra-large",
+            "--el-font-size-extra-large",
+            theme.font_size_extra_large,
+            theme.font_xl(),
         ),
     ];
 
@@ -411,7 +411,7 @@ fn build_convention(cx: &UiCtx) -> El {
             ),
         )
         .child(
-            el().w(170.0).shrink_by(0.0).child(
+            el().w(196.0).shrink_by(0.0).child(
                 text(if is_zh { "字号 / 令牌" } else { "Font Size / Token" })
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
@@ -460,7 +460,7 @@ fn build_convention(cx: &UiCtx) -> El {
             )
             .child(
                 col()
-                    .w(170.0)
+                    .w(196.0)
                     .shrink_by(0.0)
                     .gap(2.0)
                     .child(
@@ -472,8 +472,11 @@ fn build_convention(cx: &UiCtx) -> El {
                     )
                     .child(
                         text(css_var)
+                            .w_full()
+                            .min_w(0.0)
                             .font(code_style)
                             .color(theme.text_color_secondary)
+                            .wrap()
                             .selectable(true)
                             .selection_color(sel_tint),
                     ),

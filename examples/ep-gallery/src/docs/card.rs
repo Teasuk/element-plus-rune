@@ -2,17 +2,14 @@
 //!
 //! Mirrors `.ref/element-plus/docs/examples/card/{basic,simple,with-images,shadow}.vue`.
 
-use element_plus_rune::basic::Button;
 use element_plus_rune::data::{Card, CardShadow};
 use element_plus_rune::prelude::*;
-use element_plus_rune::types::{ComponentSize, hex, rgba};
+use element_plus_rune::types::{hex, rgba};
 use rune::{El, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
-
-const STORE_KEY_FLUSH_IMAGE: &str = "card-demo-with-images-flush";
 
 pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
@@ -178,34 +175,8 @@ fn build_simple(cx: &UiCtx) -> El {
 fn build_with_images(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
-    let flush = cx
-        .store()
-        .get::<bool>(cx.scope(), STORE_KEY_FLUSH_IMAGE)
-        .unwrap_or(false);
 
-    let st = cx.store().clone();
-    let sc = cx.scope().to_owned();
-    let toggle_btn = Button::new(if flush {
-        if is_zh {
-            "恢复默认内边距"
-        } else {
-            "Use default padding"
-        }
-    } else if is_zh {
-        "切换无边距图片"
-    } else {
-        "Use flush image (body_no_padding)"
-    })
-    .key("card-img-pad-toggle")
-    .size(ComponentSize::Small)
-    .primary()
-    .plain(!flush)
-    .on_press_any(move |_| {
-        st.set(&sc, STORE_KEY_FLUSH_IMAGE, !flush);
-    })
-    .build(cx);
-
-    let mut card = Card::new()
+    let card = Card::new()
         .key("card-image-sample")
         .w_full()
         .max_w(480.0)
@@ -215,16 +186,8 @@ fn build_with_images(cx: &UiCtx) -> El {
             "Yummy hamburger"
         })
         .child(hamburger_illustration(theme.dark));
-    if flush {
-        card = card.body_no_padding();
-    }
 
-    col()
-        .w_full()
-        .min_w(0.0)
-        .gap(12.0)
-        .child(row().flex_wrap().gap(8.0).center_y().child(toggle_btn))
-        .child(card.build(cx))
+    col().w_full().min_w(0.0).child(card.build(cx))
 }
 
 /// Pure vector hamburger illustration rendered offline with Rune primitives (zero network fetches).
@@ -278,7 +241,7 @@ fn hamburger_illustration(dark: bool) -> El {
     }
 
     let lettuce_layer = row()
-        .w(214.0)
+        .w(226.0)
         .h(16.0)
         .justify_between()
         .center_y()
@@ -370,35 +333,35 @@ fn build_shadow(cx: &UiCtx) -> El {
         .flex_wrap()
         .gap(16.0)
         .child(
-            Card::new()
-                .key("card-shadow-always")
-                .grow(1.0)
-                .min_w(220.0)
-                .max_w(480.0)
-                .shadow(CardShadow::Always)
-                .body(if is_zh { "总是显示" } else { "Always" })
-                .build(cx),
+            el().w(480.0).max_w_frac(1.0).child(
+                Card::new()
+                    .key("card-shadow-always")
+                    .w_full()
+                    .shadow(CardShadow::Always)
+                    .body(if is_zh { "总是显示" } else { "Always" })
+                    .build(cx),
+            ),
         )
         .child(
-            Card::new()
-                .key("card-shadow-hover")
-                .grow(1.0)
-                .min_w(220.0)
-                .max_w(480.0)
-                .shadow(CardShadow::Hover)
-                .focusable(true)
-                .body(if is_zh { "悬停 / 聚焦显示" } else { "Hover" })
-                .build(cx),
+            el().w(480.0).max_w_frac(1.0).child(
+                Card::new()
+                    .key("card-shadow-hover")
+                    .w_full()
+                    .shadow(CardShadow::Hover)
+                    .focusable(true)
+                    .body(if is_zh { "悬停 / 聚焦显示" } else { "Hover" })
+                    .build(cx),
+            ),
         )
         .child(
-            Card::new()
-                .key("card-shadow-never")
-                .grow(1.0)
-                .min_w(220.0)
-                .max_w(480.0)
-                .shadow(CardShadow::Never)
-                .body(if is_zh { "从不显示" } else { "Never" })
-                .build(cx),
+            el().w(480.0).max_w_frac(1.0).child(
+                Card::new()
+                    .key("card-shadow-never")
+                    .w_full()
+                    .shadow(CardShadow::Never)
+                    .body(if is_zh { "从不显示" } else { "Never" })
+                    .build(cx),
+            ),
         )
 }
 

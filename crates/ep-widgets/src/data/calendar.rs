@@ -511,7 +511,7 @@ impl Calendar {
             on_change: self.on_change,
         };
 
-        let header_title = dp.format_year_month(display_date.year, display_date.month);
+        let header_title = format_calendar_header(dp, display_date.year, display_date.month);
         let select_date_cb: Rc<dyn Fn(StateAccess<'_>, CalendarDateType, &mut Tx)> = {
             let rt_nav = rt.clone();
             Rc::new(move |s, action, tx| {
@@ -1105,7 +1105,7 @@ fn build_date_table(
                     .center()
                     .child(
                         text(wlabel.to_owned())
-                            .font(theme.font_base())
+                            .font(theme.font_base().lh((theme.font_size_base * 1.5).round()))
                             .color(theme.text_color_regular)
                             .truncate()
                             .shrink_by(0.0)
@@ -1154,7 +1154,11 @@ fn build_date_table(
                 render_cell(&data, cx)
             } else {
                 text(cell.date.day.to_string())
-                    .font(theme.font_tabular(theme.font_size_base))
+                    .font(
+                        theme
+                            .font_tabular(theme.font_size_base)
+                            .lh((theme.font_size_base * 1.15).round()),
+                    )
                     .color(fg)
             };
 
@@ -1194,6 +1198,11 @@ fn build_date_table(
     }
 
     parts.apply_part(CalendarPart::Table, table, theme)
+}
+
+/// Formats the calendar header matching Element Plus `calendar.vue` (`YYYY MMMM`).
+fn format_calendar_header(dp: &DatepickerLocale, year: i32, month: u8) -> String {
+    format!("{} {}", dp.format_year(year), dp.month_label(month))
 }
 
 /// Builds a 7-column month grid starting on `first_day_of_week` (`0 = Sun .. 6 = Sat`).
@@ -1355,7 +1364,7 @@ mod tests {
             .iter()
             .find(|e| e.key.as_deref() == Some("cal-en/title"))
             .expect("en title");
-        assert_eq!(en_title.text.as_deref(), Some("September 2026"));
+        assert_eq!(en_title.text.as_deref(), Some("2026 September"));
 
         let en_rows = build_month_rows(2026, 9, 0);
         // Sun Aug 30, Mon Aug 31, Tue Sep 1
@@ -1431,23 +1440,23 @@ mod tests {
                 .and_then(|e| e.text)
                 .unwrap_or_default()
         };
-        assert_eq!(title_of(&h), "June 2026");
+        assert_eq!(title_of(&h), "2026 June");
 
         h.click_key("cal-nav/prev-month");
-        assert_eq!(title_of(&h), "May 2026");
+        assert_eq!(title_of(&h), "2026 May");
 
         h.click_key("cal-nav/next-month");
-        assert_eq!(title_of(&h), "June 2026");
+        assert_eq!(title_of(&h), "2026 June");
 
         h.click_key("cal-nav/next-month");
-        assert_eq!(title_of(&h), "July 2026");
+        assert_eq!(title_of(&h), "2026 July");
 
         h.click_key("cal-nav/today");
-        assert_eq!(title_of(&h), "June 2026");
+        assert_eq!(title_of(&h), "2026 June");
 
         // Clicking a leading prev-month cell switches month to May 2026.
         h.click_key("cal-nav/table/cell-2026-05-31");
-        assert_eq!(title_of(&h), "May 2026");
+        assert_eq!(title_of(&h), "2026 May");
         h.assert_no_sticky_mouse_focus();
         h.assert_no_duplicate_keys();
     }

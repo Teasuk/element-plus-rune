@@ -529,17 +529,16 @@ fn build_hide_extra_tags(cx: &UiCtx) -> El {
             )
             .child(child)
     };
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .gap(20.0)
+        .min_w(0.0)
+        .gap(16.0)
         .child(labeled(
             "use collapse-tags",
             SelectV2::new("sv2-hide-collapse")
                 .width(240.0)
                 .multiple(true)
                 .collapse_tags(true)
-                .default_values(["Option 1".into(), "Option 2".into(), "Option 3".into()])
                 .options(opts.clone())
                 .on_multi_change_any(record_multi(cx))
                 .build(cx),
@@ -551,25 +550,18 @@ fn build_hide_extra_tags(cx: &UiCtx) -> El {
                 .multiple(true)
                 .collapse_tags(true)
                 .collapse_tags_tooltip(true)
-                .default_values(["Option 1".into(), "Option 2".into(), "Option 3".into()])
                 .options(opts.clone())
                 .on_multi_change_any(record_multi(cx))
                 .build(cx),
         ))
         .child(labeled(
-            "use max-collapse-tags (3)",
+            "use max-collapse-tags",
             SelectV2::new("sv2-hide-max3")
-                .width(260.0)
+                .width(240.0)
                 .multiple(true)
                 .collapse_tags(true)
                 .collapse_tags_tooltip(true)
                 .max_collapse_tags(3)
-                .default_values([
-                    "Option 1".into(),
-                    "Option 2".into(),
-                    "Option 3".into(),
-                    "Option 4".into(),
-                ])
                 .options(opts)
                 .on_multi_change_any(record_multi(cx))
                 .build(cx),

@@ -18,8 +18,8 @@ use std::f32::consts::FRAC_PI_2;
 use std::rc::Rc;
 
 use rune::{
-    Anim, Color, Cursor, El, Live, ScrollPos, ScrollSpec, StateAccess, TextStyle, Tx, TxHandler,
-    col, el, row, text,
+    Align, Anim, Color, Cursor, El, Live, ScrollPos, ScrollSpec, StateAccess, TextStyle, Tx,
+    TxHandler, col, el, row, text,
 };
 
 use ep_primitives::context::UiCtx;
@@ -470,6 +470,8 @@ pub type TableV2ChildrenFn<T> = Rc<dyn Fn(&T) -> Vec<T>>;
 pub type TableV2DetailPredFn<T> = Rc<dyn Fn(&T, usize) -> bool>;
 /// Callback styling a header row by `header_index`, returning `(background, text_color)`.
 pub type TableV2HeaderStyleFn = Rc<dyn Fn(usize, &ElTheme) -> Option<(Color, Color)>>;
+/// Formats a grouped header cell title from `(header_row_index, resolved_span_width)`.
+pub type TableV2HeaderGroupTitleFn = Rc<dyn Fn(usize, f32) -> String>;
 /// Callback invoked on single-column sort change.
 pub type TableV2SortChangeFn = Rc<dyn Fn(StateAccess<'_>, TableV2SortBy, &mut Tx)>;
 /// Callback invoked on multi-column sort state change.
@@ -825,6 +827,7 @@ struct TableV2LiveState {
     left_shadow: Live<f32>,
     right_shadow: Live<f32>,
     cross_cols: Rc<std::cell::RefCell<Vec<Live<Color>>>>,
+    sort_hovers: Rc<std::cell::RefCell<BTreeMap<String, Live<f32>>>>,
     active_hover_col: Rc<Cell<Option<usize>>>,
     last_window: Rc<Cell<(usize, usize)>>,
     last_scroll_top: Rc<Cell<f32>>,
@@ -844,6 +847,7 @@ impl Default for TableV2LiveState {
             left_shadow: Live::new(0.0),
             right_shadow: Live::new(0.0),
             cross_cols: Rc::new(std::cell::RefCell::new(Vec::new())),
+            sort_hovers: Rc::new(std::cell::RefCell::new(BTreeMap::new())),
             active_hover_col: Rc::new(Cell::new(None)),
             last_window: Rc::new(Cell::new((0, 0))),
             last_scroll_top: Rc::new(Cell::new(0.0)),
@@ -870,6 +874,13 @@ impl TableV2LiveState {
     fn col_live(&self, idx: usize) -> Live<Color> {
         let cols = self.cross_cols.borrow();
         cols.get(idx).cloned().unwrap_or_else(|| Live::new(Color::TRANSPARENT))
+    }
+
+    fn sort_hover_live(&self, col_key: &str) -> Live<f32> {
+        let mut map = self.sort_hovers.borrow_mut();
+        map.entry(col_key.to_owned())
+            .or_insert_with(|| Live::new(0.0))
+            .clone()
     }
 
     fn set_hover_col(&self, idx: Option<usize>, highlight: Color) {
@@ -1111,6 +1122,7 @@ pub struct TableV2<T: 'static> {
     row_height_fn: Option<TableV2RowHeightFn<T>>,
     header_heights: Vec<f32>,
     header_groups: Vec<Vec<TableV2HeaderGroup>>,
+    header_group_title: Option<TableV2HeaderGroupTitleFn>,
     header_row_style: Option<TableV2HeaderStyleFn>,
     footer_height: f32,
     footer: Option<Slot>,
@@ -1181,6 +1193,7 @@ impl<T: 'static> TableV2<T> {
             row_height_fn: None,
             header_heights: vec![TABLE_V2_DEFAULT_HEADER_HEIGHT],
             header_groups: Vec::new(),
+            header_group_title: None,
             header_row_style: None,
             footer_height: 0.0,
             footer: None,
@@ -1326,6 +1339,15 @@ impl<T: 'static> TableV2<T> {
     /// Supplies declarative header group rows rendered above the main column header row.
     pub fn header_groups(mut self, groups: Vec<Vec<TableV2HeaderGroup>>) -> Self {
         self.header_groups = groups;
+        self
+    }
+
+    /// Formats grouped header cell titles from `(header_row_index, resolved_span_width)`.
+    pub fn header_group_title(
+        mut self,
+        f: impl Fn(usize, f32) -> String + 'static,
+    ) -> Self {
+        self.header_group_title = Some(Rc::new(f));
         self
     }
 
@@ -2128,6 +2150,7 @@ impl<T: 'static> TableV2<T> {
             on_row_click: self.on_row_click.as_ref(),
             header_heights: &self.header_heights,
             header_groups: &self.header_groups,
+            header_group_title: self.header_group_title.as_ref(),
             header_row_style: self.header_row_style.as_ref(),
             has_multi_header,
             row_key_fn: self.row_key.as_ref(),
@@ -2627,7 +2650,7 @@ impl<T: 'static> TableV2<T> {
                 .key(format!("{base_key}/overlay"))
                 .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
                 .center()
-                .fill(theme.bg_color.alpha(0.72))
+                .fill(theme.bg_color.alpha(0.90))
                 .child(ov_inner);
             ov = self.parts.apply_part(TableV2Part::Overlay, ov, theme);
             root = root.child(ov);
@@ -2752,6 +2775,7 @@ struct RenderCtx<'a, T: 'static> {
     on_row_click: Option<&'a TableV2RowClickFn>,
     header_heights: &'a [f32],
     header_groups: &'a [Vec<TableV2HeaderGroup>],
+    header_group_title: Option<&'a TableV2HeaderGroupTitleFn>,
     header_row_style: Option<&'a TableV2HeaderStyleFn>,
     has_multi_header: bool,
     row_key_fn: Option<&'a TableV2RowKeyFn<T>>,
@@ -2879,6 +2903,9 @@ fn build_header_row<T: 'static>(
                     .map(|&ci| rcx.col_widths[ci])
                     .sum();
                 let show_r = rcx.border && cursor + take < pane_indices.len();
+                let g_title = rcx
+                    .header_group_title
+                    .map_or_else(|| g.title.clone(), |f| f(h_idx, span_w));
                 let g_cell = row()
                     .key(format!(
                         "{}/hdr-grp/{h_idx}/{pane_tag}/{g_i}",
@@ -2888,7 +2915,7 @@ fn build_header_row<T: 'static>(
                     .w(span_w)
                     .h(h_height)
                     .shrink_by(0.0)
-                    .px(rcx.metrics.cell_px)
+                    .px(if h_idx == 1 { 4.0 } else { rcx.metrics.cell_px })
                     .center()
                     .border_sides(
                         [0.0, if show_r { 1.0 } else { 0.0 }, 0.0, 0.0],
@@ -2896,10 +2923,13 @@ fn build_header_row<T: 'static>(
                     )
                     .border_layout()
                     .child(
-                        text(g.title.clone())
+                        text(g_title)
+                            .w_full()
+                            .min_w(0.0)
                             .font(TextStyle::new(rcx.metrics.font_size, 700.0).lh(rcx.metrics.line_height))
                             .color(fg)
-                            .truncate(),
+                            .align(Align::Center)
+                            .wrap(),
                     );
                 hr = hr.child(g_cell);
                 cursor += take;
@@ -3055,7 +3085,7 @@ fn build_header_row<T: 'static>(
                         } else {
                             theme.text_color_placeholder
                         };
-                        let carets = col()
+                        let mut carets = col()
                             .w(14.0)
                             .shrink_by(0.0)
                             .center()
@@ -3071,6 +3101,15 @@ fn build_header_row<T: 'static>(
                                     .color(dn_c)
                                     .build(rcx.cx),
                             );
+                        if active_dir.is_none() {
+                            let sort_live = rcx.live.sort_hover_live(&col_def.key);
+                            carets = carets.live_opacity(sort_live.smooth_with(Anim::INSTANT));
+                            let sort_live_h = sort_live;
+                            hcell = hcell.on_hover_change_any(move |inside: bool, tx: &mut Tx| {
+                                tx.live_only();
+                                sort_live_h.snap(if inside { 0.6 } else { 0.0 });
+                            });
+                        }
 
                         let store = rcx.cx.store().clone();
                         let scope = rcx.scope.to_owned();
@@ -3760,7 +3799,7 @@ fn build_cell_inner<T: 'static>(
                 .expanded(is_expanded)
                 .size(20.0, 20.0)
                 .shrink_by(0.0)
-                .radius(theme.border_radius_small)
+                .radius(theme.border_radius_base)
                 .center()
                 .cursor(Cursor::Pointer)
                 .focusable(true)

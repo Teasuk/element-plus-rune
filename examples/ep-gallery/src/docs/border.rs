@@ -102,11 +102,16 @@ pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
             "border-demo-style",
             if is_zh { "边框样式 (border)" } else { "Border style" },
             if is_zh {
-                "提供实线、虚线与点线样式，并展示实时响应明暗模式的 6 级边框色阶。"
+                "提供实线与虚线样式（1px / 2px），并展示实时响应明暗模式的边框色阶。"
             } else {
-                "Solid (1px), dashed (2px), and dotted (2px) border styles plus the 6 live Element Plus border color levels."
+                "Solid (1px) and dashed (2px) border styles plus the live Element Plus border color levels."
             },
-            build_border_styles(cx),
+            col()
+                .w_full()
+                .min_w(0.0)
+                .gap(16.0)
+                .child(build_border_styles(cx))
+                .child(build_border_color_levels(cx)),
             cx,
         ))
         .child(demo_card(
@@ -220,23 +225,12 @@ fn build_border_styles(cx: &UiCtx) -> El {
             ),
         );
 
-    let style_rows: [(&str, f32, Option<(f32, f32)>, &str); 3] = [
-        ("Solid", 1.0, None, "border-top: 1px solid var(--el-border-color)"),
-        (
-            "Dashed",
-            2.0,
-            Some((6.0, 4.0)),
-            "border-top: 2px dashed var(--el-border-color)",
-        ),
-        (
-            "Dotted",
-            2.0,
-            Some((2.0, 3.0)),
-            "border-top: 2px dotted var(--el-border-color)",
-        ),
+    let style_rows: [(&str, f32, Option<(f32, f32)>); 2] = [
+        ("Solid", 1.0, None),
+        ("Dashed", 2.0, Some((6.0, 4.0))),
     ];
 
-    let rows_el = style_rows.into_iter().enumerate().map(|(idx, (name, thickness, dash, spec))| {
+    let rows_el = style_rows.into_iter().enumerate().map(|(idx, (name, thickness, dash))| {
         let mut line = el()
             .w_full()
             .h(thickness)
@@ -276,22 +270,24 @@ fn build_border_styles(cx: &UiCtx) -> El {
                         .selection_color(sel_tint),
                 ),
             )
-            .child(
-                col()
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .gap(6.0)
-                    .child(line)
-                    .child(
-                        text(spec)
-                            .font(mono)
-                            .color(theme.text_color_secondary)
-                            .wrap()
-                            .selectable(true)
-                            .selection_color(sel_tint),
-                    ),
-            )
+            .child(el().grow(1.0).min_w(0.0).child(line))
     });
+
+    col()
+        .w_full()
+        .min_w(0.0)
+        .selection_group(true)
+        .radius(theme.border_radius_base)
+        .border(1.0, theme.border_color_lighter)
+        .clip_x()
+        .child(header)
+        .children(rows_el)
+}
+
+fn build_border_color_levels(cx: &UiCtx) -> El {
+    let theme = cx.theme();
+    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
+    let mono = mono_style(theme);
 
     let color_levels = [
         ("Darker", "--el-border-color-darker", theme.border_color_darker),
@@ -368,34 +364,17 @@ fn build_border_styles(cx: &UiCtx) -> El {
     col()
         .w_full()
         .min_w(0.0)
-        .gap(16.0)
+        .gap(8.0)
         .child(
-            col()
-                .w_full()
-                .min_w(0.0)
-                .selection_group(true)
-                .radius(theme.border_radius_base)
-                .border(1.0, theme.border_color_lighter)
-                .clip_x()
-                .child(header)
-                .children(rows_el),
+            text(if is_zh {
+                "边框色阶（随明暗模式自动派生）"
+            } else {
+                "Border Color Levels (live light/dark palette)"
+            })
+            .font(theme.font_strong())
+            .color(theme.text_color_regular),
         )
-        .child(
-            col()
-                .w_full()
-                .min_w(0.0)
-                .gap(8.0)
-                .child(
-                    text(if is_zh {
-                        "边框色阶（随明暗模式自动派生）"
-                    } else {
-                        "Border Color Levels (live light/dark palette)"
-                    })
-                    .font(theme.font_strong())
-                    .color(theme.text_color_regular),
-                )
-                .child(swatches),
-        )
+        .child(swatches)
 }
 
 fn build_radius_demo(cx: &UiCtx) -> El {
@@ -473,7 +452,7 @@ fn build_radius_demo(cx: &UiCtx) -> El {
                 .role("button")
                 .label(format!("{title} {display_val}"))
                 .grow(1.0)
-                .min_w(148.0)
+                .min_w(156.0)
                 .padding(14.0)
                 .gap(8.0)
                 .radius(theme.border_radius_base)
@@ -493,21 +472,27 @@ fn build_radius_demo(cx: &UiCtx) -> El {
                 )
                 .child(
                     row()
+                        .w_full()
+                        .min_w(0.0)
                         .flex_wrap()
                         .gap(6.0)
                         .center_y()
                         .child(
                             text(format!("border-radius: {display_val}"))
+                                .w_full()
+                                .min_w(0.0)
                                 .font(mono)
-                                .color(theme.text_color_primary),
+                                .color(theme.text_color_primary)
+                                .wrap(),
                         ),
                 )
                 .child(
                     text(css_var)
+                        .w_full()
+                        .min_w(0.0)
                         .font(mono)
                         .color(theme.text_color_secondary)
-                        .truncate()
-                        .max_w(200.0),
+                        .truncate(),
                 )
                 .child(el().w_full().pt(4.0).child(swatch))
         }))

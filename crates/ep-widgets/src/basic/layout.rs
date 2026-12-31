@@ -252,10 +252,6 @@ impl Row {
         if let Some(align) = self.align {
             container = apply_align(container, align);
         }
-        if let Some(k) = self.key {
-            container = container.key(k);
-        }
-
         let built: Vec<El> = self
             .items
             .into_iter()
@@ -265,7 +261,18 @@ impl Row {
             })
             .collect();
 
-        container.children(built)
+        if half_gutter > 0.0 {
+            let mut outer = col().w_full().min_w(0.0).clip_x();
+            if let Some(k) = self.key {
+                outer = outer.key(k);
+            }
+            outer.child(container.children(built))
+        } else {
+            if let Some(k) = self.key {
+                container = container.key(k);
+            }
+            container.children(built)
+        }
     }
 }
 

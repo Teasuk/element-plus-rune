@@ -1,0 +1,15 @@
+{
+  "component": "rate",
+  "mapped_demos": 7,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 7,
+  "total_findings": 59,
+  "findings_by_category": {
+    "extra-element": 45,
+    "layout-major": 9,
+    "color": 1,
+    "typography": 3,
+    "layout-minor": 1
+  }
+}

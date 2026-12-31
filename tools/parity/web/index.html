@@ -8,10 +8,9 @@
     <style>
       :root {
         --ep-parity-font:
-          'Inter', 'Helvetica Neue', Helvetica, 'PingFang SC',
-          'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif,
-          'Segoe UI Emoji', 'Segoe UI Symbol', 'Apple Color Emoji',
-          'Noto Color Emoji';
+          'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB',
+          Arial, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol',
+          'Apple Color Emoji', 'Noto Color Emoji';
       }
 
       *,
@@ -34,6 +33,13 @@
         background-color: var(--el-bg-color, #ffffff);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font-family: inherit;
       }
 
       html.dark,

@@ -247,7 +247,7 @@ fn build_sizes(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let lbl = |s: &'static str| {
         text(s)
-            .font(theme.font_sm())
+            .font(theme.font_base().lh(21.0))
             .color(theme.text_color_secondary)
     };
     col()
@@ -283,8 +283,9 @@ fn build_disabled(cx: &UiCtx) -> El {
     let theme = cx.theme();
     let lbl = |s: &'static str| {
         text(s)
-            .font(theme.font_sm())
+            .font(theme.font_base().lh(21.0))
             .color(theme.text_color_secondary)
+            .pb(8.0)
     };
     col()
         .w_full()

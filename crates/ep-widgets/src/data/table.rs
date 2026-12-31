@@ -696,8 +696,8 @@ impl TableMetrics {
             }
             ComponentSize::Default => {
                 let fs = theme.font_size_base;
-                let lh = theme.line_height_base;
-                let py = 8.0;
+                let lh: f32 = 23.0;
+                let py: f32 = 8.0;
                 let h = (lh + py * 2.0).round();
                 Self {
                     font_size: fs,
@@ -1506,17 +1506,32 @@ impl<T: 'static> Table<T> {
 
         let col_flex_specs =
             compute_col_flex_specs(&self.columns, &visible_row_refs, self.table_layout, metrics);
+        let min_total_w: f32 = col_flex_specs
+            .iter()
+            .map(|s| s.width.unwrap_or(s.min_w))
+            .sum();
 
         let layout_w_key = format!("{base_key}/layout-w");
-        let need_layout_measure = !has_fixed && (has_group_header || has_span);
-        let resolved_widths: Option<Vec<f32>> = if need_layout_measure {
+        let need_layout_measure = !has_fixed;
+        let measured_w: Option<f32> = if need_layout_measure {
             store
                 .get::<TableLayoutWidth>(&scope, &layout_w_key)
                 .filter(|w| w.0.is_finite() && w.0 > 1.0)
-                .map(|w| resolve_col_widths(&col_flex_specs, w.0))
+                .map(|w| w.0)
         } else {
             None
         };
+        let resolved_widths: Option<Vec<f32>> = if !has_fixed && (has_group_header || has_span) {
+            measured_w.map(|w| resolve_col_widths(&col_flex_specs, w))
+        } else {
+            None
+        };
+        let h_scroll_w: Option<f32> = measured_w.and_then(|cw| {
+            let required_w = resolved_widths
+                .as_ref()
+                .map_or(min_total_w, |rw| rw.iter().sum::<f32>());
+            (required_w > cw + 0.5).then_some(required_w)
+        });
 
         let first_data_col_idx = self
             .columns
@@ -1604,6 +1619,7 @@ impl<T: 'static> Table<T> {
                 &summary_values,
                 empty_text,
                 has_v_scroll,
+                h_scroll_w,
             )
         };
 
@@ -1663,6 +1679,7 @@ impl<T: 'static> Table<T> {
         self.parts.apply_part(TablePart::Root, root, theme)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn build_standard_layout(
         &self,
         rcx: &TableRenderCtx<'_, T>,
@@ -1671,10 +1688,26 @@ impl<T: 'static> Table<T> {
         summary_values: &[String],
         empty_text: &str,
         has_v_scroll: bool,
+        h_scroll_w: Option<f32>,
     ) -> El {
         let all_col_indices: Vec<usize> = (0..self.columns.len()).collect();
+        let has_summary = self.show_summary && !summary_values.is_empty();
+        let has_h_scroll = h_scroll_w.is_some();
         let header_total_h = rcx.max_header_depth as f32 * rcx.metrics.header_h;
-        let mut container = col().w_full().min_w(0.0);
+        let sb_key = format!("{}/sb", rcx.base_key);
+        let h_vp_key = format!("{}/h-vp", rcx.base_key);
+        let hdr_h_vp_key = format!("{}/hdr-h-vp", rcx.base_key);
+        let sum_h_vp_key = format!("{}/sum-h-vp", rcx.base_key);
+        let vp_key = format!("{}/v-vp", rcx.base_key);
+
+        let mut container = col();
+        if let Some(content_w) = h_scroll_w
+            && !has_v_scroll
+        {
+            container = container.w(content_w).shrink_by(0.0);
+        } else {
+            container = container.w_full().min_w(0.0);
+        }
         if self.height.is_some() {
             container = container.grow(1.0).min_h(0.0);
         } else if let Some(mh) = self.max_height {
@@ -1690,13 +1723,29 @@ impl<T: 'static> Table<T> {
                 false,
                 "hdr",
             );
+            let hdr = if let Some(content_w) = h_scroll_w
+                && has_v_scroll
+            {
+                el().key(hdr_h_vp_key.clone())
+                    .w_full()
+                    .min_w(0.0)
+                    .shrink_by(0.0)
+                    .scroll_x()
+                    .child(el().w(content_w).shrink_by(0.0).child(hdr))
+            } else {
+                hdr
+            };
             container = container.child(hdr);
         }
 
-        let mut body_rows = col()
-            .key(format!("{}/body", rcx.base_key))
-            .w_full()
-            .min_w(0.0);
+        let mut body_rows = col().key(format!("{}/body", rcx.base_key));
+        if let Some(content_w) = h_scroll_w
+            && has_v_scroll
+        {
+            body_rows = body_rows.w(content_w).shrink_by(0.0);
+        } else {
+            body_rows = body_rows.w_full().min_w(0.0);
+        }
         if visible_indices.is_empty() {
             body_rows = body_rows.child(build_empty_block(rcx, empty_text));
         } else if let Some(span_fn) = rcx.span_method {
@@ -1747,21 +1796,42 @@ impl<T: 'static> Table<T> {
         let body_rows = rcx.parts.apply_part(TablePart::Body, body_rows, rcx.theme);
 
         if has_v_scroll {
-            let sb_key = format!("{}/sb", rcx.base_key);
-            let vp_key = format!("{}/v-vp", rcx.base_key);
             let handles = get_or_init_overlay_scrollbar_handles(rcx.cx.store(), rcx.scope, &sb_key);
             let sb_style = OverlayScrollBarStyle::table(rcx.theme);
             handles.configure(ScrollBarConfig {
                 visibility: self.scrollbar_visibility,
                 allow_v: true,
-                allow_h: false,
-                split_axes: false,
+                allow_h: has_h_scroll,
+                split_axes: has_h_scroll,
                 gutter_h: false,
                 insets: OverlayScrollBarInsets::ZERO,
                 style: sb_style,
             });
-            let h_sync = Rc::clone(&handles);
+            let v_sync = Rc::clone(&handles);
             let h_hov = Rc::clone(&handles);
+            let body_content = if has_h_scroll {
+                let h_sync = Rc::clone(&handles);
+                let hdr_sync_key = hdr_h_vp_key;
+                let sum_sync_key = sum_h_vp_key.clone();
+                let sync_hdr = self.show_header;
+                el().key(h_vp_key.clone())
+                    .w_full()
+                    .min_w(0.0)
+                    .scroll_x()
+                    .chain_scroll_offset(move |pos: ScrollPos| h_sync.sync_h(pos))
+                    .chain_scroll_offset_handler(move |_, pos: ScrollPos, tx: &mut Tx| {
+                        tx.live_only();
+                        if sync_hdr {
+                            tx.scroll_bar_to(&hdr_sync_key, pos.offset[0], 0.0);
+                        }
+                        if has_summary {
+                            tx.scroll_bar_to(&sum_sync_key, pos.offset[0], 0.0);
+                        }
+                    })
+                    .child(body_rows)
+            } else {
+                body_rows
+            };
             let mut vp = col()
                 .key(vp_key.clone())
                 .w_full()
@@ -1770,8 +1840,14 @@ impl<T: 'static> Table<T> {
                 .scroll(ScrollSpec {
                     stick_bottom: false,
                 })
-                .chain_scroll_offset(move |pos: ScrollPos| h_sync.sync(pos))
-                .child(body_rows);
+                .chain_scroll_offset(move |pos: ScrollPos| {
+                    if has_h_scroll {
+                        v_sync.sync_v(pos);
+                    } else {
+                        v_sync.sync(pos);
+                    }
+                })
+                .child(body_content);
             if self.height.is_some() {
                 vp = vp.grow(1.0);
             } else if let Some(mh) = self.max_height {
@@ -1779,7 +1855,7 @@ impl<T: 'static> Table<T> {
                     header_total_h
                 } else {
                     0.0
-                } + if self.show_summary && !summary_values.is_empty() {
+                } + if has_summary {
                     rcx.metrics.row_h
                 } else {
                     0.0
@@ -1800,13 +1876,23 @@ impl<T: 'static> Table<T> {
                 })
                 .child(vp)
                 .child(build_overlay_scrollbar_track(
-                    handles,
+                    Rc::clone(&handles),
                     1,
                     rcx.base_key,
                     vp_key,
                     self.scrollbar_visibility,
                     sb_style,
                 ));
+            if has_h_scroll {
+                body_area = body_area.child(build_overlay_scrollbar_track(
+                    handles,
+                    0,
+                    rcx.base_key,
+                    h_vp_key.clone(),
+                    self.scrollbar_visibility,
+                    sb_style,
+                ));
+            }
             if self.height.is_some() {
                 body_area = body_area.grow(1.0);
             }
@@ -1815,8 +1901,8 @@ impl<T: 'static> Table<T> {
             container = container.child(body_rows);
         }
 
-        if self.show_summary && !summary_values.is_empty() {
-            container = container.child(self.build_summary_row(
+        if has_summary {
+            let sum_row = self.build_summary_row(
                 rcx,
                 &all_col_indices,
                 self.columns.len(),
@@ -1824,10 +1910,63 @@ impl<T: 'static> Table<T> {
                 false,
                 has_v_scroll,
                 "sum",
-            ));
+            );
+            let sum_row = if let Some(content_w) = h_scroll_w
+                && has_v_scroll
+            {
+                el().key(sum_h_vp_key)
+                    .w_full()
+                    .min_w(0.0)
+                    .shrink_by(0.0)
+                    .scroll_x()
+                    .child(el().w(content_w).shrink_by(0.0).child(sum_row))
+            } else {
+                sum_row
+            };
+            container = container.child(sum_row);
         }
 
-        container
+        if has_h_scroll && !has_v_scroll {
+            let handles = get_or_init_overlay_scrollbar_handles(rcx.cx.store(), rcx.scope, &sb_key);
+            let sb_style = OverlayScrollBarStyle::table(rcx.theme);
+            handles.configure(ScrollBarConfig {
+                visibility: self.scrollbar_visibility,
+                allow_v: false,
+                allow_h: true,
+                split_axes: false,
+                gutter_h: false,
+                insets: OverlayScrollBarInsets::ZERO,
+                style: sb_style,
+            });
+            let h_sync = Rc::clone(&handles);
+            let h_hov = Rc::clone(&handles);
+            let h_vp = el()
+                .key(h_vp_key.clone())
+                .w_full()
+                .min_w(0.0)
+                .scroll_x()
+                .chain_scroll_offset(move |pos: ScrollPos| h_sync.sync(pos))
+                .child(container);
+            el().key(format!("{}/h-wrap", rcx.base_key))
+                .w_full()
+                .min_w(0.0)
+                .clip_x()
+                .on_hover_change_any(move |inside: bool, tx: &mut Tx| {
+                    tx.live_only();
+                    h_hov.set_area_hovered(inside);
+                })
+                .child(h_vp)
+                .child(build_overlay_scrollbar_track(
+                    handles,
+                    0,
+                    rcx.base_key,
+                    h_vp_key,
+                    self.scrollbar_visibility,
+                    sb_style,
+                ))
+        } else {
+            container
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -2421,7 +2560,7 @@ impl<T: 'static> Table<T> {
             .leaf_indices
             .last()
             .is_some_and(|&last| last + 1 == total_cols);
-        let show_r = rcx.border && !is_last_col;
+        let show_r = (rcx.border || is_group) && !is_last_col;
         let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
 
         let label_node = if let Some(h_render) = &node.header_render {
@@ -2497,7 +2636,7 @@ impl<T: 'static> Table<T> {
         let header_fg = theme.text_color_secondary;
         let border_c = theme.border_color_lighter;
         let is_last_col = col_idx + 1 == total_cols;
-        let show_r = rcx.border && !is_last_col;
+        let show_r = (rcx.border || is_group) && !is_last_col;
         let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
 
         let mut cell = row()
@@ -3302,7 +3441,7 @@ impl<T: 'static> Table<T> {
         let row_data = entry.row_ref.get();
         let row_key = &entry.key;
         let is_last_col = col_end == total_cols;
-        let show_r = rcx.border && !is_last_col;
+        let show_r = (rcx.border || rcx.max_header_depth > 1) && !is_last_col;
         let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
         let border_c = theme.border_color_lighter;
 
@@ -3700,7 +3839,7 @@ impl<T: 'static> Table<T> {
         for &col_idx in col_indices {
             let col_def = &self.columns[col_idx];
             let is_last_col = col_idx + 1 == total_cols;
-            let show_r = rcx.border && !is_last_col;
+            let show_r = (rcx.border || rcx.max_header_depth > 1) && !is_last_col;
             let sides = [
                 if top_border { 1.0 } else { 0.0 },
                 if show_r { 1.0 } else { 0.0 },

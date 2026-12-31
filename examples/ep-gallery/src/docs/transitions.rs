@@ -83,6 +83,7 @@ fn build_collapse(cx: &UiCtx) -> El {
         .key("transitions-demo-collapse")
         .w_full()
         .min_w(0.0)
+        .items_start()
         .gap(STAGE_MARGIN_TOP)
         .child(toggle_button(
             "transitions-collapse-btn",
@@ -123,6 +124,7 @@ fn build_fade(cx: &UiCtx) -> El {
         .key("transitions-demo-fade")
         .w_full()
         .min_w(0.0)
+        .items_start()
         .gap(STAGE_MARGIN_TOP)
         .child(toggle_button(
             "transitions-fade-btn",
@@ -184,6 +186,7 @@ fn build_zoom(cx: &UiCtx) -> El {
         .key("transitions-demo-zoom")
         .w_full()
         .min_w(0.0)
+        .items_start()
         .gap(STAGE_MARGIN_TOP)
         .child(toggle_button(
             "transitions-zoom-btn",

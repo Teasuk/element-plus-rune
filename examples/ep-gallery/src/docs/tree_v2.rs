@@ -354,6 +354,7 @@ fn build_custom_node(cx: &UiCtx) -> El {
             } else {
                 theme.primary.base
             };
+            let node_font = theme.font_base().lh((theme.font_size_base * 1.5).round());
             row()
                 .min_w(0.0)
                 .center_y()
@@ -365,15 +366,15 @@ fn build_custom_node(cx: &UiCtx) -> El {
                 )
                 .child(
                     text("[ElementPlus]")
-                        .font(theme.font_base())
+                        .font(node_font)
                         .color(prefix_color)
-                        .pl(6.0)
+                        .pl(5.0)
                         .pr(10.0)
                         .shrink_by(0.0),
                 )
                 .child(
                     text(node.label.clone())
-                        .font(theme.font_base())
+                        .font(node_font)
                         .color(theme.text_color_regular)
                         .truncate()
                         .shrink_by(0.0)
@@ -409,7 +410,7 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 )
                 .child(
                     text(node.label.clone())
-                        .font(theme.font_base())
+                        .font(theme.font_base().lh((theme.font_size_base * 1.5).round()))
                         .color(theme.text_color_regular)
                         .truncate()
                         .shrink_by(0.0)

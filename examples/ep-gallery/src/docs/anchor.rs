@@ -6,7 +6,7 @@ use element_plus_rune::navigation::anchor::{
     Anchor, AnchorDirection, AnchorLink, AnchorType,
 };
 use element_plus_rune::prelude::*;
-use rune::{El, ScrollSpec, col, el, row, text};
+use rune::{Color, El, ScrollSpec, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
 use crate::routes::RouteMeta;
@@ -140,7 +140,6 @@ fn build_basic(cx: &UiCtx) -> El {
     Anchor::new()
         .key("anc-basic")
         .offset(70.0)
-        .default_href("#basic-usage")
         .links(official_nested_links(is_zh, "anc-basic-l"))
         .build(cx)
 }
@@ -187,7 +186,7 @@ fn build_scroll(cx: &UiCtx) -> El {
         if theme.dark {
             rgba(r, g, b, 0.14)
         } else {
-            rgba(r, g, b, 0.05)
+            rgba(r, g, b, 0.02)
         }
     };
 
@@ -214,9 +213,9 @@ fn build_scroll(cx: &UiCtx) -> El {
         .child(el().w_full().h(30.0).shrink_by(0.0))
         .child(section("anc-scroll-p1", "part1", part_bg(255, 0, 0)))
         .child(el().w_full().h(30.0).shrink_by(0.0))
-        .child(section("anc-scroll-p2", "part2", part_bg(0, 200, 0)))
+        .child(section("anc-scroll-p2", "part2", part_bg(0, 255, 0)))
         .child(el().w_full().h(30.0).shrink_by(0.0))
-        .child(section("anc-scroll-p3", "part3", part_bg(0, 120, 255)));
+        .child(section("anc-scroll-p3", "part3", part_bg(0, 0, 255)));
 
     let viewport = anchor.bind_viewport(raw_viewport, cx);
 
@@ -229,7 +228,7 @@ fn build_scroll(cx: &UiCtx) -> El {
         .fill(if theme.dark {
             theme.fill_color_darker
         } else {
-            theme.text_color_primary
+            Color::BLACK
         })
         .child(
             text(if is_zh { "顶部固定块" } else { "Fixed Top Block" })

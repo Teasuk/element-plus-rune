@@ -1,0 +1,16 @@
+{
+  "component": "color-picker-panel",
+  "mapped_demos": 5,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 5,
+  "total_findings": 178,
+  "findings_by_category": {
+    "layout-major": 51,
+    "color": 51,
+    "layout-minor": 17,
+    "missing-element": 25,
+    "extra-element": 33,
+    "typography": 1
+  }
+}

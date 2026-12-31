@@ -145,8 +145,8 @@ pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
         ))
         .child(demo_card(
             "mb-demo-customized",
-            if is_zh { "自定义与区分取消关闭 (customized)" } else { "Customized & distinguish cancel/close" },
-            "Rich Slot content, custom Delete icon, round buttons, and distinct Cancel vs Close actions.",
+            if is_zh { "自定义 (customization)" } else { "Customization" },
+            "Custom Slot (VNode) content inside a confirmation MessageBox.",
             build_customized(&doc_state, cx),
             cx,
         ))
@@ -421,7 +421,7 @@ fn build_draggable(st: &MessageBoxDocState, cx: &UiCtx) -> El {
     row()
         .w_full()
         .flex_wrap()
-        .gap(10.0)
+        .gap(12.0)
         .child(
             Button::new(if is_zh {
                 "打开可拖拽弹窗"
@@ -437,7 +437,7 @@ fn build_draggable(st: &MessageBoxDocState, cx: &UiCtx) -> El {
             Button::new(if is_zh {
                 "可溢出视口拖拽"
             } else {
-                "Open an overflow draggable Message Box"
+                "Open a overflow draggable Message Box"
             })
             .key("mb-btn-drag-overflow")
             .plain(true)
@@ -519,22 +519,17 @@ fn build_draggable(st: &MessageBoxDocState, cx: &UiCtx) -> El {
 fn build_customized(st: &MessageBoxDocState, cx: &UiCtx) -> El {
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let custom_open = st.active_demo.as_deref() == Some("custom-slot");
-    let icon_open = st.active_demo.as_deref() == Some("custom-icon");
-    let distinguish_open = st.active_demo.as_deref() == Some("distinguish");
-
-    let s1 = cx.store().clone();
-    let s2 = cx.store().clone();
-    let s3 = cx.store().clone();
+    let store = cx.store().clone();
 
     row()
         .w_full()
         .flex_wrap()
-        .gap(10.0)
+        .gap(12.0)
         .child(
             Button::new(if is_zh {
-                "自定义 Slot 与圆角按钮"
+                "点击打开 Message Box"
             } else {
-                "Custom Slot & Round Buttons"
+                "Click to open Message Box"
             })
             .key("mb-btn-custom-slot")
             .plain(true)
@@ -542,32 +537,9 @@ fn build_customized(st: &MessageBoxDocState, cx: &UiCtx) -> El {
             .build(cx),
         )
         .child(
-            Button::new(if is_zh {
-                "自定义图标"
-            } else {
-                "Customized Icon"
-            })
-            .key("mb-btn-custom-icon")
-            .plain(true)
-            .on_press_handler(open_handler(cx, "custom-icon"))
-            .build(cx),
-        )
-        .child(
-            Button::new(if is_zh {
-                "区分取消与关闭"
-            } else {
-                "Distinguish Cancel & Close"
-            })
-            .key("mb-btn-distinguish")
-            .plain(true)
-            .on_press_handler(open_handler(cx, "distinguish"))
-            .build(cx),
-        )
-        .child(
             MessageBox::confirm(Slot::render(|c| {
                 let t = c.theme();
                 row()
-                    .gap(4.0)
                     .flex_wrap()
                     .center_y()
                     .child(
@@ -576,62 +548,19 @@ fn build_customized(st: &MessageBoxDocState, cx: &UiCtx) -> El {
                             .color(t.text_color_regular),
                     )
                     .child(
-                        text("custom Slot content")
-                            .font(t.font_strong())
-                            .color(t.success.base),
+                        text("VNode")
+                            .font(t.font_base().italic())
+                            .color(hex(0x008080)),
                     )
             }))
             .key("mb-modal-custom-slot")
-            .title(if is_zh { "自定义消息" } else { "Message" })
-            .round_button(true)
+            .title(if is_zh { "消息" } else { "Message" })
+            .confirm_button_text(if is_zh { "确定" } else { "OK" })
+            .cancel_button_text(if is_zh { "取消" } else { "Cancel" })
             .open(custom_open)
             .focus_return("mb-btn-custom-slot")
             .on_action_any(move |act, _| {
-                record_action(&s1, format!("custom slot: {act:?}"), None);
-            })
-            .build(cx),
-        )
-        .child(
-            MessageBox::confirm(if is_zh {
-                "将使用自定义 Delete 图标永久删除文件，是否继续？"
-            } else {
-                "It will permanently delete the file. Continue?"
-            })
-            .key("mb-modal-custom-icon")
-            .title(if is_zh { "警告" } else { "Warning" })
-            .warning()
-            .icon(&icons::DELETE)
-            .open(icon_open)
-            .focus_return("mb-btn-custom-icon")
-            .on_action_any(move |act, _| {
-                record_action(&s2, format!("custom icon: {act:?}"), None);
-            })
-            .build(cx),
-        )
-        .child(
-            MessageBox::confirm(if is_zh {
-                "检测到未保存的修改，离开页面前是否保存？"
-            } else {
-                "You have unsaved changes, save and proceed?"
-            })
-            .key("mb-modal-distinguish")
-            .title(if is_zh { "确认" } else { "Confirm" })
-            .confirm_button_text(if is_zh { "保存" } else { "Save" })
-            .cancel_button_text(if is_zh {
-                "放弃修改"
-            } else {
-                "Discard Changes"
-            })
-            .distinguish_cancel_and_close(true)
-            .open(distinguish_open)
-            .focus_return("mb-btn-distinguish")
-            .on_action_any(move |act, _| {
-                let msg = match act {
-                    MessageBoxAction::Confirm => "distinguish: Changes saved",
-                    MessageBoxAction::Cancel => "distinguish: Changes discarded",
-                    MessageBoxAction::Close => "distinguish: Stay on current page",
-                };
-                record_action(&s3, String::from(msg), None);
+                record_action(&store, format!("action: {act:?}"), None);
             })
             .build(cx),
         )

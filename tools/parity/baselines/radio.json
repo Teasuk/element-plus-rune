@@ -1,0 +1,15 @@
+{
+  "component": "radio",
+  "mapped_demos": 6,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 6,
+  "total_findings": 204,
+  "findings_by_category": {
+    "layout-major": 79,
+    "typography": 34,
+    "color": 39,
+    "extra-element": 26,
+    "layout-minor": 26
+  }
+}

@@ -432,9 +432,14 @@ impl Segmented {
             ComponentSize::Default | ComponentSize::Large => theme.border_radius_base,
         });
         let inner_radius = (outer_radius - SEGMENTED_PADDING).max(0.0);
-        let font = match size {
+        let base_font = match size {
             ComponentSize::Large => theme.font_md(),
             ComponentSize::Default | ComponentSize::Small => theme.font_base(),
+        };
+        let font = if is_horizontal {
+            base_font
+        } else {
+            base_font.lh((base_font.size * 1.2).round())
         };
         let (pad_x, pad_y) = item_padding(size, is_horizontal);
         let hover_anim: Anim = if theme.motion {

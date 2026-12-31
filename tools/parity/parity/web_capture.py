@@ -36,30 +36,127 @@ ROLE_TO_ARIA: dict[str, str] = {
 _FALLBACK_PROBE_JS = r"""() => {
   const root = document.querySelector('#parity-root') || document.body;
   const rr = root.getBoundingClientRect();
+  const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
   const rgbToHex8 = (str) => {
     if (!str || str === 'transparent') return '#00000000';
-    const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+    const s = str.trim();
+    if (s.startsWith('#')) {
+      const hex = s.slice(1);
+      if (hex.length === 3) return `#${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}ff`.toLowerCase();
+      if (hex.length === 4) return `#${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`.toLowerCase();
+      if (hex.length === 6) return `#${hex}ff`.toLowerCase();
+      if (hex.length === 8) return `#${hex}`.toLowerCase();
+    }
+    const m = s.match(/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)/i);
     if (!m) return '#00000000';
-    const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
-    const a = m[4] === undefined ? 255 : Math.round(parseFloat(m[4]) * 255);
-    return `#${h(+m[1])}${h(+m[2])}${h(+m[3])}${h(a)}`;
+    let alpha = 1;
+    if (m[4] !== undefined) {
+      alpha = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+    }
+    return `#${h(parseFloat(m[1]))}${h(parseFloat(m[2]))}${h(parseFloat(m[3]))}${h(alpha * 255)}`;
   };
-  const nodes = root.querySelectorAll('button,a,input,textarea,select,[role],span,p,div,h1,h2,h3,h4,label');
+  const splitTopLevelCommas = (raw) => {
+    const out = [];
+    let cur = '';
+    let depth = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      if (ch === ',' && depth === 0) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  };
+  const parseBoxShadows = (raw, fallbackColor) => {
+    if (!raw || raw === 'none') return [];
+    const shadows = [];
+    for (const partRaw of splitTopLevelCommas(raw)) {
+      if (!partRaw || partRaw === 'none') continue;
+      const inset = /\binset\b/i.test(partRaw);
+      let rest = partRaw.replace(/\binset\b/gi, ' ');
+      let colorStr = fallbackColor;
+      const colorMatch = rest.match(/(?:rgba?|hsla?|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i);
+      if (colorMatch) {
+        colorStr = colorMatch[0];
+        rest = rest.replace(colorMatch[0], ' ');
+      }
+      const nums = rest.match(/-?\d*\.?\d+(?=px\b|\s|$)/gi);
+      if (!nums || nums.length < 2) continue;
+      shadows.push({
+        x: +parseFloat(nums[0]).toFixed(2),
+        y: +parseFloat(nums[1]).toFixed(2),
+        blur: +(nums[2] !== undefined ? parseFloat(nums[2]) : 0).toFixed(2),
+        spread: +(nums[3] !== undefined ? parseFloat(nums[3]) : 0).toFixed(2),
+        color: rgbToHex8(colorStr),
+        inset,
+      });
+    }
+    return shadows;
+  };
+  const TEXT_TAGS = new Set(['span', 'p', 'div', 'h1', 'h2', 'h3', 'h4', 'label', 'li', 'td', 'th']);
+  const nodes = (document.body || root).querySelectorAll('button,a,input,textarea,select,[role],span,p,div,h1,h2,h3,h4,label,li,td,th');
   const elements = [];
   let idx = 0;
   for (const el of nodes) {
-    if (el.id === 'parity-root') continue;
+    if (el === root || el === document.body || el.id === 'parity-root' || el.id === 'app') continue;
+    if (el.contains(root)) continue;
     const r = el.getBoundingClientRect();
     if (r.width <= 0.1 || r.height <= 0.1) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) <= 0.001) continue;
     const tag = el.tagName.toLowerCase();
-    const role = el.getAttribute('role') || (tag === 'button' ? 'button' : tag === 'a' ? 'link' : tag === 'input' ? 'textbox' : 'group');
+    const attrRole = (el.getAttribute('role') || '').trim().toLowerCase();
     const directText = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent || '').join(' ').trim();
+    let role;
+    if (attrRole) {
+      role = attrRole;
+    } else if (tag === 'button') {
+      role = 'button';
+    } else if (tag === 'a') {
+      role = 'link';
+    } else if (tag === 'textarea') {
+      role = 'textbox';
+    } else if (tag === 'input') {
+      const itype = (el.getAttribute('type') || 'text').trim().toLowerCase();
+      if (itype === 'checkbox') role = 'checkbox';
+      else if (itype === 'radio') role = 'radio';
+      else if (itype === 'range') role = 'slider';
+      else if (itype === 'button' || itype === 'submit' || itype === 'reset') role = 'button';
+      else role = 'textbox';
+    } else if (TEXT_TAGS.has(tag) && directText) {
+      role = 'text';
+    } else {
+      role = 'group';
+    }
     const fill = rgbToHex8(cs.backgroundColor);
-    const borderColor = rgbToHex8(cs.borderTopColor);
-    const bw = [parseFloat(cs.borderTopWidth) || 0, parseFloat(cs.borderRightWidth) || 0, parseFloat(cs.borderBottomWidth) || 0, parseFloat(cs.borderLeftWidth) || 0];
-    if (role === 'group' && !directText && fill.endsWith('00') && bw.every(v => v === 0)) continue;
+    const bw = [
+      parseFloat(cs.borderTopWidth) || 0,
+      parseFloat(cs.borderRightWidth) || 0,
+      parseFloat(cs.borderBottomWidth) || 0,
+      parseFloat(cs.borderLeftWidth) || 0,
+    ];
+    const borderColors = [
+      rgbToHex8(cs.borderTopColor),
+      rgbToHex8(cs.borderRightColor),
+      rgbToHex8(cs.borderBottomColor),
+      rgbToHex8(cs.borderLeftColor),
+    ];
+    let borderColor = '#00000000';
+    for (let s = 0; s < 4; s++) {
+      if (bw[s] > 0 && !borderColors[s].endsWith('00')) {
+        borderColor = borderColors[s];
+        break;
+      }
+    }
+    const shadows = parseBoxShadows(cs.boxShadow, cs.color);
+    if (role === 'group' && !directText && fill.endsWith('00') && bw.every(v => v === 0) && shadows.length === 0) continue;
+    const isPortal = !root.contains(el);
     elements.push({
       id: el.id || `web-${idx++}`,
       tag,
@@ -71,9 +168,10 @@ _FALLBACK_PROBE_JS = r"""() => {
       fill,
       backgroundImage: cs.backgroundImage || '',
       borderColor,
+      borderColors,
       borderWidths: bw,
       radius: parseFloat(cs.borderTopLeftRadius) || 0,
-      shadows: [],
+      shadows,
       color: rgbToHex8(cs.color),
       fontFamily: cs.fontFamily || '',
       fontSize: parseFloat(cs.fontSize) || 14,
@@ -84,7 +182,7 @@ _FALLBACK_PROBE_JS = r"""() => {
       focusVisible: (() => { try { return el.matches(':focus-visible'); } catch { return false; } })(),
       focused: document.activeElement === el,
       outline: cs.outline || '',
-      isPortal: false,
+      isPortal,
       disabled: Boolean(el.disabled || el.getAttribute('aria-disabled') === 'true'),
     });
   }

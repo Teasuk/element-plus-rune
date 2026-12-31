@@ -20,7 +20,7 @@ use rune::{
 
 use ep_primitives::context::UiCtx;
 use ep_primitives::core_icons::{
-    ARROW_LEFT, ARROW_RIGHT, CALENDAR, CIRCLE_CLOSE_FILLED, CLOCK, D_ARROW_LEFT, D_ARROW_RIGHT,
+    ARROW_LEFT, ARROW_RIGHT, CIRCLE_CLOSE_FILLED, CLOCK, D_ARROW_LEFT, D_ARROW_RIGHT,
 };
 use ep_primitives::icons::ElIcon;
 use ep_primitives::primitives::{
@@ -1084,7 +1084,7 @@ impl DateTimePicker {
         self
     }
 
-    /// Overrides leading prefix icon (defaults to official Element Plus `CALENDAR`).
+    /// Overrides leading prefix icon (defaults to official Element Plus `CLOCK`).
     pub fn prefix_icon(mut self, icon: impl Into<IconSource>) -> Self {
         self.prefix_icon = Some(icon.into());
         self
@@ -1352,7 +1352,7 @@ impl DateTimePicker {
         let prefix_icon = self
             .prefix_icon
             .clone()
-            .unwrap_or_else(|| IconSource::from(&CALENDAR));
+            .unwrap_or_else(|| IconSource::from(&CLOCK));
         let prefix_el = self.parts.apply_part(
             DateTimePickerPart::Prefix,
             el().shrink_by(0.0)

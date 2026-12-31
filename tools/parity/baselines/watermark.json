@@ -1,0 +1,15 @@
+{
+  "component": "watermark",
+  "mapped_demos": 4,
+  "missing_demos": 0,
+  "passed_scenarios": 1,
+  "total_scenarios": 4,
+  "total_findings": 189,
+  "findings_by_category": {
+    "extra-element": 150,
+    "layout-major": 24,
+    "color": 1,
+    "typography": 8,
+    "missing-element": 6
+  }
+}

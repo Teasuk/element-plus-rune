@@ -1476,8 +1476,8 @@ fn build_tree_and_lazy(size: ComponentSize, cx: &UiCtx) -> El {
                 .border(true)
                 .default_expand_all(true)
                 .tree_children(|r: &TreeUserRow| r.children.clone())
-                .column(TableColumn::new("date", "Date").sortable(true).width(190.0).value(|r: &TreeUserRow| r.date.to_owned()))
-                .column(TableColumn::new("name", "Name").sortable(true).width(160.0).value(|r: &TreeUserRow| r.name.to_owned()))
+                .column(TableColumn::new("date", "Date").sortable(true).value(|r: &TreeUserRow| r.date.to_owned()))
+                .column(TableColumn::new("name", "Name").sortable(true).value(|r: &TreeUserRow| r.name.to_owned()))
                 .column(TableColumn::new("address", "Address").sortable(true).value(|r: &TreeUserRow| r.address.to_owned()))
                 .build(cx),
         )
@@ -1511,8 +1511,8 @@ fn build_tree_and_lazy(size: ComponentSize, cx: &UiCtx) -> El {
                         },
                     ]
                 })
-                .column(TableColumn::new("date", "Date").width(190.0).value(|r: &TreeUserRow| r.date.to_owned()))
-                .column(TableColumn::new("name", "Name").width(160.0).value(|r: &TreeUserRow| r.name.to_owned()))
+                .column(TableColumn::new("date", "Date").value(|r: &TreeUserRow| r.date.to_owned()))
+                .column(TableColumn::new("name", "Name").value(|r: &TreeUserRow| r.name.to_owned()))
                 .column(TableColumn::new("address", "Address").value(|r: &TreeUserRow| r.address.to_owned()))
                 .build(cx),
         )
@@ -1731,6 +1731,7 @@ fn build_tooltip_formatter(size: ComponentSize, cx: &UiCtx) -> El {
                 })
                 .render(|r: &TooltipFmtRow, _, cell_cx| {
                     row()
+                        .w_full()
                         .min_w(0.0)
                         .gap(4.0)
                         .center_y()

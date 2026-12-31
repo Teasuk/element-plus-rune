@@ -6,6 +6,7 @@ use element_plus_rune::basic::Button;
 use element_plus_rune::data::{
     Descriptions, DescriptionsAlign, DescriptionsDirection, DescriptionsItem,
 };
+use element_plus_rune::form::{RadioGroup, RadioOption};
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, Icon, col, row, text};
@@ -159,25 +160,29 @@ fn size_from_idx(idx: u8) -> ComponentSize {
 fn build_size_selector(store_key: &'static str, key_prefix: &str, active_idx: u8, cx: &UiCtx) -> El {
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
-    let opts = [(0_u8, "Large"), (1_u8, "Default"), (2_u8, "Small")];
+    let active_val = match active_idx {
+        0 => "large",
+        2 => "small",
+        _ => "default",
+    };
 
-    row()
+    RadioGroup::new()
         .key(format!("{key_prefix}-size-bar"))
-        .flex_wrap()
-        .gap(8.0)
-        .items_center()
-        .children(opts.into_iter().map(|(idx, lbl)| {
-            let store = store.clone();
-            let scope = scope.clone();
-            let is_active = idx == active_idx;
-            Button::new(lbl)
-                .key(format!("{key_prefix}-size-{lbl}"))
-                .size(ComponentSize::Small)
-                .primary()
-                .plain(!is_active)
-                .on_press_any(move |_| store.set(&scope, store_key, idx))
-                .build(cx)
-        }))
+        .model_value(active_val)
+        .options([
+            RadioOption::new("Large", "large"),
+            RadioOption::new("Default", "default"),
+            RadioOption::new("Small", "small"),
+        ])
+        .on_change_any(move |_, val, _| {
+            let idx = match val {
+                "large" => 0_u8,
+                "small" => 2_u8,
+                _ => 1_u8,
+            };
+            store.set(&scope, store_key, idx);
+        })
+        .build(cx)
 }
 
 fn build_basic_usage(cx: &UiCtx) -> El {
@@ -196,11 +201,9 @@ fn build_basic_usage(cx: &UiCtx) -> El {
 }
 
 fn build_sizes(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
     let size_idx = store.get_or_insert_with(&scope, STORE_SIZES_SIZE, || 1_u8);
-    let op_clicks = store.get_or_insert_with(&scope, STORE_OP_CLICKS, || 0_u32);
     let size = size_from_idx(size_idx);
 
     let icon_gap = match size {
@@ -233,22 +236,7 @@ fn build_sizes(cx: &UiCtx) -> El {
         })
     };
 
-    let header_bar = row()
-        .w_full()
-        .flex_wrap()
-        .justify_between()
-        .items_center()
-        .gap(8.0)
-        .child(build_size_selector(STORE_SIZES_SIZE, "desc-sz", size_idx, cx))
-        .child(
-            pill_badge(
-                &format!("Operations: {op_clicks}"),
-                theme.fill_color_light,
-                theme.text_color_regular,
-                Some(theme.border_color_lighter),
-                cx,
-            ),
-        );
+    let header_bar = build_size_selector(STORE_SIZES_SIZE, "desc-sz", size_idx, cx);
 
     let bordered = Descriptions::new()
         .key("desc-sizes-bordered")

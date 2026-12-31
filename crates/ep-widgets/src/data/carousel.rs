@@ -1088,7 +1088,9 @@ fn build_indicators(
         let label_text = labels.get(idx).map(String::as_str).unwrap_or("");
         let ind_key = format!("{root_key}/indicator/{idx}");
 
-        let mut bar = el().key(format!("{root_key}/indicator-bar/{idx}")).fill(bar_bg);
+        let mut bar = el()
+            .key(format!("{root_key}/indicator-bar/{idx}"))
+            .fill(bar_bg);
         if has_label {
             let fg = if outside {
                 theme.text_color_primary

@@ -1,0 +1,15 @@
+{
+  "component": "badge",
+  "mapped_demos": 5,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 5,
+  "total_findings": 35,
+  "findings_by_category": {
+    "layout-minor": 5,
+    "layout-major": 7,
+    "extra-element": 20,
+    "typography": 2,
+    "color": 1
+  }
+}

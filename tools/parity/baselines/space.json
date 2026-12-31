@@ -1,0 +1,16 @@
+{
+  "component": "space",
+  "mapped_demos": 10,
+  "missing_demos": 0,
+  "passed_scenarios": 1,
+  "total_scenarios": 10,
+  "total_findings": 591,
+  "findings_by_category": {
+    "layout-major": 296,
+    "layout-minor": 30,
+    "typography": 125,
+    "color": 94,
+    "extra-element": 43,
+    "missing-element": 3
+  }
+}

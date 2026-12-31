@@ -1,0 +1,14 @@
+{
+  "component": "backtop",
+  "mapped_demos": 3,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 3,
+  "total_findings": 190,
+  "findings_by_category": {
+    "extra-element": 68,
+    "layout-major": 61,
+    "color": 31,
+    "typography": 30
+  }
+}

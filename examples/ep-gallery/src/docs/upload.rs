@@ -354,8 +354,12 @@ fn build_photo_wall(cx: &UiCtx) -> El {
         .default_file_list(vec![
             UploadFile::new("food.jpeg").uid(301),
             UploadFile::new("plant-1.png").uid(302),
-            UploadFile::new("plant-2.png").uid(303),
-            UploadFile::new("figure-1.png").uid(304),
+            UploadFile::new("food.jpeg").uid(303),
+            UploadFile::new("plant-2.png").uid(304),
+            UploadFile::new("food.jpeg").uid(305),
+            UploadFile::new("figure-1.png").uid(306),
+            UploadFile::new("food.jpeg").uid(307),
+            UploadFile::new("figure-2.png").uid(308),
         ])
         .on_preview_handler(Rc::new(move |_, file, _| {
             open_preview(
@@ -505,9 +509,10 @@ fn build_file_list_with_thumbnail(cx: &UiCtx) -> El {
     Upload::new()
         .key("up-pic-list")
         .list_type(UploadListType::Picture)
+        .trigger(primary_trigger_visual("Click to upload", cx))
         .default_file_list(vec![
-            UploadFile::new("food.jpeg").uid(501).size(148_200),
-            UploadFile::new("food2.jpeg").uid(502).size(221_440),
+            UploadFile::new("food.jpeg").uid(501),
+            UploadFile::new("food2.jpeg").uid(502),
         ])
         .tip("jpg/png files with a size less than 500kb")
         .build(cx)
@@ -522,7 +527,7 @@ fn build_file_list_control(cx: &UiCtx) -> El {
             UploadFile::new("food.jpeg").uid(601),
             UploadFile::new("food2.jpeg").uid(602),
         ])
-        .tip("jpg/png files with a size less than 500kb (keeps last 3 entries)")
+        .tip("jpg/png files with a size less than 500kb")
         .on_change_handler(Rc::new(move |_, _, list, _| {
             if list.len() > 3 {
                 ctrl.set_files(list[list.len() - 3..].to_vec());

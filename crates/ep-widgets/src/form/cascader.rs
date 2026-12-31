@@ -1338,9 +1338,6 @@ fn build_panel_columns(
                     theme.primary.base
                 };
             }
-            if !row_disabled && in_active_path {
-                pal.bg = theme.fill_color_light;
-            }
 
             let mut prefix_el: Option<El> = None;
             if cfg.show_prefix {
@@ -1379,8 +1376,6 @@ fn build_panel_columns(
                     };
                     let inner_bg = if row_disabled {
                         theme.disabled_bg_color
-                    } else if in_active_path {
-                        theme.fill_color_light
                     } else {
                         theme.bg_color_overlay
                     };
@@ -1450,7 +1445,7 @@ fn build_panel_columns(
             };
 
             let pr = if is_last_col { 20.0 } else { 10.0 };
-            let pl = if cfg.show_prefix { 8.0 } else { 16.0 };
+            let pl = if cfg.show_prefix { 8.0 } else { 20.0 };
             let mut row_builder = MenuRow::new(row_key.clone(), pal)
                 .role("option")
                 .label(node.label.clone())
@@ -2328,7 +2323,12 @@ impl Cascader {
                         }
                     })
                     .collect();
-                tags_row = tags_row.child(render_tag_fn(&tag_items, cx));
+                tags_row = tags_row.child(
+                    el().w_full()
+                        .min_w(0.0)
+                        .clip_x()
+                        .child(render_tag_fn(&tag_items, cx)),
+                );
             } else {
                 let shown_len = if self.collapse_tags {
                     self.max_collapse_tags.min(visible_multi.len())

@@ -1,0 +1,14 @@
+{
+  "component": "divider",
+  "mapped_demos": 4,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 4,
+  "total_findings": 57,
+  "findings_by_category": {
+    "layout-major": 22,
+    "color": 19,
+    "typography": 14,
+    "layout-minor": 2
+  }
+}

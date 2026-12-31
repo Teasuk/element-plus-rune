@@ -1,0 +1,13 @@
+{
+  "component": "loading",
+  "mapped_demos": 3,
+  "missing_demos": 0,
+  "passed_scenarios": 1,
+  "total_scenarios": 3,
+  "total_findings": 219,
+  "findings_by_category": {
+    "layout-major": 146,
+    "color": 36,
+    "typography": 37
+  }
+}

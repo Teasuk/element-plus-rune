@@ -1,0 +1,16 @@
+{
+  "component": "border",
+  "mapped_demos": 3,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 3,
+  "total_findings": 85,
+  "findings_by_category": {
+    "layout-major": 31,
+    "color": 9,
+    "typography": 14,
+    "layout-minor": 1,
+    "missing-element": 1,
+    "extra-element": 29
+  }
+}

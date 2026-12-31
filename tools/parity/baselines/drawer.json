@@ -1,0 +1,15 @@
+{
+  "component": "drawer",
+  "mapped_demos": 7,
+  "missing_demos": 0,
+  "passed_scenarios": 4,
+  "total_scenarios": 7,
+  "total_findings": 48,
+  "findings_by_category": {
+    "layout-major": 23,
+    "typography": 8,
+    "color": 5,
+    "extra-element": 10,
+    "layout-minor": 2
+  }
+}

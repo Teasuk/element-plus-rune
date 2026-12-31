@@ -1,0 +1,11 @@
+{
+  "component": "message-box",
+  "mapped_demos": 11,
+  "missing_demos": 0,
+  "passed_scenarios": 10,
+  "total_scenarios": 11,
+  "total_findings": 2,
+  "findings_by_category": {
+    "layout-major": 2
+  }
+}

@@ -10,7 +10,7 @@ use ep_primitives::icons::ElIcon;
 use ep_primitives::primitives::{IconSource, Slot};
 use ep_tokens::theme::{ElColorRamp, ElTheme, LinkTypeConfig, LinkUnderlineConfig};
 
-const ICON_GAP: f32 = 6.0;
+const ICON_GAP: f32 = 5.0;
 const UNDERLINE_THICKNESS: f32 = 1.0;
 
 /// Semantic link type matching Element Plus `LinkProps['type']`.

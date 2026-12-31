@@ -542,18 +542,6 @@ fn build_dialog_options(
     opts
 }
 
-fn format_file_size(bytes: u64) -> String {
-    const KB: f64 = 1024.0;
-    const MB: f64 = 1024.0 * 1024.0;
-    if bytes >= 1024 * 1024 {
-        format!("{:.1} MB", bytes as f64 / MB)
-    } else if bytes >= 1024 {
-        format!("{:.1} KB", bytes as f64 / KB)
-    } else {
-        format!("{bytes} B")
-    }
-}
-
 /// Callback invoked when a file is selected, updated, or removed.
 pub type UploadFileListHook =
     Rc<dyn Fn(StateAccess<'_>, &UploadFile, &[UploadFile], &mut Tx)>;
@@ -1163,11 +1151,7 @@ impl Upload {
                     })
                     .on_press(pick_handler)
                     .child(slot.render_el(cx)),
-                None => Button::new(if self.multiple {
-                    "Click to upload"
-                } else {
-                    locale.upload.continue_text.as_str()
-                })
+                None => Button::new(locale.upload.continue_text.as_str())
                 .key(trigger_key)
                 .primary()
                 .disabled(disabled)
@@ -1888,13 +1872,6 @@ fn build_picture_list(
                         theme.primary.base
                     }),
             );
-        if let Some(sz) = file.size {
-            info = info.child(
-                text(format_file_size(sz))
-                    .font(theme.font_extra_small())
-                    .color(theme.text_color_secondary),
-            );
-        }
         if is_uploading {
             info = info.child(build_progress_line(file.percentage, cx));
         }
@@ -2363,6 +2340,28 @@ mod tests {
             .find(|e| e.key.as_deref() == Some("u-wall/item/3/delete"))
             .and_then(|e| e.label);
         assert_eq!(zh_del.as_deref(), Some("删除"));
+
+        // Default upload trigger resolves `continue_text` lazily across en-US and zh-CN.
+        let mut h_loc = RuneTestHarness::with_config(
+            TestState::default(),
+            |_, cx| Upload::new().key("u-loc").build(cx),
+            (400.0, 200.0),
+            ThemeConfig::default(),
+            ElLocale::en_us(),
+        );
+        let en_btn = h_loc
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some("u-loc/trigger"))
+            .and_then(|e| e.label);
+        assert_eq!(en_btn.as_deref(), Some("Continue"));
+        h_loc.set_locale(ElLocale::zh_cn());
+        let zh_btn = h_loc
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some("u-loc/trigger"))
+            .and_then(|e| e.label);
+        assert_eq!(zh_btn.as_deref(), Some("继续上传"));
 
         // Dragger click routes through host.pick_files.
         h.host().push_files(["/dropped.txt"]);

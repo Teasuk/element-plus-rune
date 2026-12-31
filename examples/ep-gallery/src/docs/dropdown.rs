@@ -3,10 +3,13 @@
 //! Mirrors `.ref/element-plus/docs/examples/dropdown/{basic-usage,triggering-element,how-to-trigger,menu-hiding-behavior,command-event,dropdown-methods,sizes,placements,virtual-trigger}.vue`.
 
 use element_plus_rune::basic::{Button, ButtonType};
+use element_plus_rune::data::{Card, CardShadow};
 use element_plus_rune::icons;
-use element_plus_rune::navigation::{Dropdown, DropdownItem, DropdownMenu, DropdownTrigger};
+use element_plus_rune::navigation::{
+    Dropdown, DropdownItem, DropdownMenu, DropdownPart, DropdownTrigger,
+};
 use element_plus_rune::prelude::*;
-use rune::{El, col, el, row, text};
+use rune::{El, TextStyle, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
 use crate::routes::RouteMeta;
@@ -356,28 +359,32 @@ fn build_dropdown_methods(cx: &UiCtx) -> El {
     let s_d2 = cx.store().clone();
     let sc_d2 = cx.scope().to_owned();
 
+    let link_font = TextStyle::new(theme.font_size_base, 400.0).lh(22.0);
     col()
         .w_full()
-        .gap(12.0)
+        .gap(0.0)
         .child(
-            text("Open/close Dropdown List2 closes/opens Dropdown List1.")
-                .font(theme.font_sm())
+            text("open(close) the Dropdown list2 will close(open) the Dropdown List1.")
+                .font(theme.font_base())
                 .color(theme.text_color_regular),
         )
         .child(
-            Button::new("show")
-                .key("dd-methods-show-btn")
-                .on_press_any(move |_| {
-                    s_show.update(
-                        &sc_show,
-                        METHODS_STATE_KEY,
-                        DropdownMethodsState::default,
-                        |m| {
-                            m.d1_open = true;
-                        },
-                    );
-                })
-                .build(cx),
+            el().padding(15.0).w_fit().child(
+                Button::new("show")
+                    .key("dd-methods-show-btn")
+                    .on_press_any(move |_| {
+                        s_show.update(
+                            &sc_show,
+                            METHODS_STATE_KEY,
+                            DropdownMethodsState::default,
+                            |m| {
+                                m.d1_open = true;
+                            },
+                        );
+                    })
+                    .build(cx)
+                    .w_fit(),
+            ),
         )
         .child(
             row()
@@ -388,7 +395,11 @@ fn build_dropdown_methods(cx: &UiCtx) -> El {
                     Dropdown::new("dd-methods-1")
                         .trigger(DropdownTrigger::ContextMenu)
                         .open(st.d1_open)
-                        .trigger_label("Dropdown List1")
+                        .trigger_el(
+                            text("Dropdown List1")
+                                .font(link_font)
+                                .color(theme.text_color_regular),
+                        )
                         .menu(standard_menu())
                         .on_open_change_any(move |open, _| {
                             s_d1.update(
@@ -407,7 +418,11 @@ fn build_dropdown_methods(cx: &UiCtx) -> El {
                     Dropdown::new("dd-methods-2")
                         .trigger(DropdownTrigger::ContextMenu)
                         .open(st.d2_open)
-                        .trigger_label("Dropdown List2")
+                        .trigger_el(
+                            text("Dropdown List2")
+                                .font(link_font)
+                                .color(theme.text_color_regular),
+                        )
                         .menu(standard_menu())
                         .on_open_change_any(move |open, _| {
                             s_d2.update(
@@ -438,7 +453,7 @@ fn build_sizes(cx: &UiCtx) -> El {
     row()
         .flex_wrap()
         .gap(15.0)
-        .center_y()
+        .items_start()
         .child(
             Dropdown::new("dd-size-lg")
                 .size(ComponentSize::Large)
@@ -507,18 +522,25 @@ fn build_virtual_trigger(cx: &UiCtx) -> El {
         .virtual_trigger(true)
         .show_arrow(false)
         .placement(Placement::BottomStart)
+        .map_part(DropdownPart::Trigger, |e, _| e.w_full())
+        .map_root(|e, _| e.w_full())
         .trigger_el(
-            el().w(if theme.screens().is_mobile() { 260.0 } else { 360.0 })
-                .h(140.0)
-                .center()
-                .radius(theme.border_radius_base)
-                .fill(theme.fill_color_light)
-                .border(1.0, theme.border_color_lighter)
+            Card::new()
+                .key("dd-virtual-card")
+                .w_full()
+                .h(200.0)
+                .shadow(CardShadow::Always)
                 .child(
-                    text("Right click")
-                        .font(theme.font_base())
-                        .color(theme.text_color_regular),
-                ),
+                    el().w_full()
+                        .grow(1.0)
+                        .center()
+                        .child(
+                            text("Right click")
+                                .font(theme.font_base())
+                                .color(theme.text_color_primary),
+                        ),
+                )
+                .build(cx),
         )
         .menu(icon_menu())
         .on_command_any(record_command(cx))

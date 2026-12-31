@@ -6,7 +6,7 @@ use element_plus_rune::basic::Button;
 use element_plus_rune::icons;
 use element_plus_rune::navigation::page_header::PageHeader;
 use element_plus_rune::prelude::*;
-use rune::{Cursor, El, TextStyle, col, el, row, text};
+use rune::{Cursor, El, Span, TextStyle, col, el, rich, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
 use crate::routes::RouteMeta;
@@ -416,44 +416,85 @@ fn build_complete(cx: &UiCtx) -> El {
             .wrap()
     };
 
+    const COMPLETE_PROSE: &str = "Element Plus team uses weekly release strategy under normal circumstance, but critical bug fixes would require hotfix so the actual release number could be more than 1 per week.";
+    let mut prose_spans = Vec::with_capacity(2);
+    if let Some(pos) = COMPLETE_PROSE.find("weekly") {
+        prose_spans.push(Span::new(pos, pos + "weekly".len()).bold());
+    }
+    if let Some(pos) = COMPLETE_PROSE.find("could be") {
+        prose_spans.push(Span::new(pos, pos + "could be".len()).bold());
+    }
+
     let main_body = col()
         .w_full()
         .min_w(0.0)
         .pt(16.0)
         .gap(16.0)
         .child(
-            row()
+            col()
                 .w_full()
                 .min_w(0.0)
-                .flex_wrap()
                 .gap(12.0)
-                .child(desc_item("Username", val_text("kooriookami")))
-                .child(desc_item("Telephone", val_text("18100000000")))
-                .child(desc_item("Place", val_text("Suzhou")))
-                .child(desc_item(
-                    "Remarks",
-                    pill_badge(
-                        "School",
-                        theme.primary.light_9,
-                        theme.primary.base,
-                        Some(theme.primary.light_5),
-                        cx,
-                    ),
-                ))
-                .child(desc_item(
-                    "Address",
-                    val_text("No.1188, Wuzhong Avenue, Wuzhong District, Suzhou, Jiangsu Province"),
-                )),
+                .child(
+                    row()
+                        .w_full()
+                        .min_w(0.0)
+                        .flex_wrap()
+                        .gap(12.0)
+                        .child(desc_item("Username", val_text("kooriookami")))
+                        .child(desc_item("Telephone", val_text("18100000000")))
+                        .child(desc_item("Place", val_text("Suzhou"))),
+                )
+                .child(
+                    row()
+                        .w_full()
+                        .min_w(0.0)
+                        .flex_wrap()
+                        .gap(12.0)
+                        .child(
+                            row()
+                                .w_fit()
+                                .min_w(140.0)
+                                .shrink_by(0.0)
+                                .gap(8.0)
+                                .center_y()
+                                .child(
+                                    text("Remarks:")
+                                        .font(theme.font_extra_small())
+                                        .color(theme.text_color_secondary),
+                                )
+                                .child(pill_badge(
+                                    "School",
+                                    theme.primary.light_9,
+                                    theme.primary.base,
+                                    Some(theme.primary.light_5),
+                                    cx,
+                                )),
+                        )
+                        .child(
+                            row()
+                                .grow(3.0)
+                                .min_w(0.0)
+                                .gap(8.0)
+                                .center_y()
+                                .child(
+                                    text("Address:")
+                                        .font(theme.font_extra_small())
+                                        .color(theme.text_color_secondary),
+                                )
+                                .child(val_text(
+                                    "No.1188, Wuzhong Avenue, Wuzhong District, Suzhou, Jiangsu Province",
+                                )),
+                        ),
+                ),
         )
         .child(
-            text(
-                "Element Plus team uses weekly release strategy under normal circumstance, but critical bug fixes would require hotfix so the actual release number could be more than 1 per week.",
-            )
-            .w_full()
-            .min_w(0.0)
-            .font(theme.font_sm())
-            .color(theme.text_color_regular)
-            .wrap(),
+            rich(COMPLETE_PROSE, prose_spans)
+                .w_full()
+                .min_w(0.0)
+                .font(theme.font_sm())
+                .color(theme.text_color_regular)
+                .wrap(),
         );
 
     PageHeader::new()

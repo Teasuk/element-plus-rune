@@ -1,0 +1,16 @@
+{
+  "component": "input-tag",
+  "mapped_demos": 12,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 12,
+  "total_findings": 211,
+  "findings_by_category": {
+    "layout-major": 71,
+    "layout-minor": 23,
+    "extra-element": 60,
+    "typography": 28,
+    "missing-element": 24,
+    "color": 5
+  }
+}

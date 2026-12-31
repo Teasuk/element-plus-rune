@@ -5,7 +5,7 @@
 
 use element_plus_rune::form::radio::{Radio, RadioButton, RadioGroup, RadioOption};
 use element_plus_rune::prelude::*;
-use rune::{El, col, row, text};
+use rune::{El, col, el, row};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
@@ -103,32 +103,38 @@ fn build_basic_usage(cx: &UiCtx) -> El {
     col()
         .w_full()
         .min_w(0.0)
-        .gap(12.0)
+        .gap(0.0)
         .child(
-            RadioGroup::new()
-                .key("doc-radio-basic-lg")
-                .size(ComponentSize::Large)
-                .default_value("1")
-                .radio(Radio::new("Option 1").key("doc-radio-basic-lg-1").value("1"))
-                .radio(Radio::new("Option 2").key("doc-radio-basic-lg-2").value("2"))
-                .build(cx),
+            el().pl(16.0).pb(8.0).child(
+                RadioGroup::new()
+                    .key("doc-radio-basic-lg")
+                    .size(ComponentSize::Large)
+                    .default_value("1")
+                    .radio(Radio::new("Option 1").key("doc-radio-basic-lg-1").value("1"))
+                    .radio(Radio::new("Option 2").key("doc-radio-basic-lg-2").value("2"))
+                    .build(cx),
+            ),
         )
         .child(
-            RadioGroup::new()
-                .key("doc-radio-basic-def")
-                .default_value("1")
-                .radio(Radio::new("Option 1").key("doc-radio-basic-def-1").value("1"))
-                .radio(Radio::new("Option 2").key("doc-radio-basic-def-2").value("2"))
-                .build(cx),
+            el().pl(16.0).pb(16.0).child(
+                RadioGroup::new()
+                    .key("doc-radio-basic-def")
+                    .default_value("1")
+                    .radio(Radio::new("Option 1").key("doc-radio-basic-def-1").value("1"))
+                    .radio(Radio::new("Option 2").key("doc-radio-basic-def-2").value("2"))
+                    .build(cx),
+            ),
         )
         .child(
-            RadioGroup::new()
-                .key("doc-radio-basic-sm")
-                .size(ComponentSize::Small)
-                .default_value("1")
-                .radio(Radio::new("Option 1").key("doc-radio-basic-sm-1").value("1"))
-                .radio(Radio::new("Option 2").key("doc-radio-basic-sm-2").value("2"))
-                .build(cx),
+            el().pl(16.0).pb(16.0).child(
+                RadioGroup::new()
+                    .key("doc-radio-basic-sm")
+                    .size(ComponentSize::Small)
+                    .default_value("1")
+                    .radio(Radio::new("Option 1").key("doc-radio-basic-sm-1").value("1"))
+                    .radio(Radio::new("Option 2").key("doc-radio-basic-sm-2").value("2"))
+                    .build(cx),
+            ),
         )
 }
 
@@ -157,33 +163,21 @@ fn build_disabled(cx: &UiCtx) -> El {
 }
 
 fn build_radio_group(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let val = cx
         .store()
         .get_or_insert_with(RADIO_DOC_SCOPE, "group-value", || String::from("3"));
     let store_for_cb = cx.store().clone();
 
-    col()
-        .w_full()
-        .min_w(0.0)
-        .gap(10.0)
-        .child(
-            RadioGroup::new()
-                .key("doc-radio-group")
-                .model_value(val.clone())
-                .radio(Radio::new("Option A").key("doc-radio-group-3").value("3"))
-                .radio(Radio::new("Option B").key("doc-radio-group-6").value("6"))
-                .radio(Radio::new("Option C").key("doc-radio-group-9").value("9"))
-                .on_change_any(move |_, next, _| {
-                    store_for_cb.set(RADIO_DOC_SCOPE, "group-value", next.to_owned());
-                })
-                .build(cx),
-        )
-        .child(
-            text(format!("Selected: {val}"))
-                .font(theme.font_sm())
-                .color(theme.text_color_secondary),
-        )
+    RadioGroup::new()
+        .key("doc-radio-group")
+        .model_value(val)
+        .radio(Radio::new("Option A").key("doc-radio-group-3").value("3"))
+        .radio(Radio::new("Option B").key("doc-radio-group-6").value("6"))
+        .radio(Radio::new("Option C").key("doc-radio-group-9").value("9"))
+        .on_change_any(move |_, next, _| {
+            store_for_cb.set(RADIO_DOC_SCOPE, "group-value", next.to_owned());
+        })
+        .build(cx)
 }
 
 fn build_radio_button(cx: &UiCtx) -> El {

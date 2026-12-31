@@ -26,7 +26,7 @@ use ep_primitives::primitives::{ConcentricRing, DragSession, FieldChrome, PartMo
 use ep_primitives::store::WidgetStore;
 use ep_tokens::theme::ElTheme;
 use ep_tokens::types::{
-    ComponentSize, Variant, alpha_over, hex, hsv_to_rgb, linear_to_srgb, rgb_to_hsv, rgba,
+    ComponentSize, Variant, hex, hsv_to_rgb, linear_to_srgb, rgb_to_hsv, rgba,
 };
 use rune::{
     BoolHandler, Color, Cursor, Drag, DragHandler, El, Key, KeyEvent, KeyHandler, Phase, Shadow,
@@ -54,16 +54,16 @@ pub const COLOR_PICKER_SWATCH_GAP: f32 = 8.0;
 
 const SV_CURSOR_OUTER: f32 = 12.0;
 const SV_CURSOR_RING: f32 = 10.0;
-const SLIDER_THUMB_OUTER: f32 = 12.0;
-const SLIDER_THUMB_RING: f32 = 10.0;
+const SLIDER_THUMB_THICKNESS: f32 = 4.0;
+const SLIDER_THUMB_RADIUS: f32 = 1.0;
 const CURSOR_MARGIN: f32 = SV_CURSOR_OUTER * 0.5;
 const RING_STROKE_PX: f32 = 2.0;
 const DISABLED_OPACITY: f32 = 0.3;
 const CHECKER_TILE_PX: f32 = 6.0;
 const SWATCH_CHECKER_TILE_PX: f32 = 5.0;
-const INPUT_WIDTH: f32 = 156.0;
+const INPUT_WIDTH: f32 = 160.0;
 const FORMAT_BTN_WIDTH: f32 = 54.0;
-const DEFAULT_INITIAL_HEX: &str = "#409EFF";
+const DEFAULT_INITIAL_HEX: &str = "#409eff";
 const COLOR_EPS: f32 = 1e-4;
 
 /// Output string format for [`ColorPickerPanel`] (matching Element Plus `colorFormat`).
@@ -224,9 +224,9 @@ impl HsvaColor {
             ColorFormat::Hex => {
                 if show_alpha {
                     let a_u8 = (eff_alpha * 255.0).round().clamp(0.0, 255.0) as u8;
-                    format!("#{r:02X}{g:02X}{b:02X}{a_u8:02X}")
+                    format!("#{r:02x}{g:02x}{b:02x}{a_u8:02x}")
                 } else {
-                    format!("#{r:02X}{g:02X}{b:02X}")
+                    format!("#{r:02x}{g:02x}{b:02x}")
                 }
             }
             ColorFormat::Rgb => {
@@ -619,7 +619,7 @@ impl ColorPickerPanel {
             color_format: None,
             disabled: None,
             predefine: Vec::new(),
-            show_format_switcher: true,
+            show_format_switcher: false,
             show_actions: false,
             clear_text: None,
             confirm_text: None,
@@ -692,7 +692,7 @@ impl ColorPickerPanel {
         self
     }
 
-    /// Shows or hides the compact `HEX`/`RGB`/`HSL`/`HSV` format switcher button (default `true`).
+    /// Shows or hides the compact `HEX`/`RGB`/`HSL`/`HSV` format switcher button (default `false`).
     pub fn show_format_switcher(mut self, show: bool) -> Self {
         self.show_format_switcher = show;
         self
@@ -1032,6 +1032,8 @@ impl ColorPickerPanel {
         let mut sv = el()
             .key(format!("{}/sv", pctx.root_key))
             .size(COLOR_PICKER_SV_WIDTH, COLOR_PICKER_SV_HEIGHT)
+            .radius(2.0)
+            .clip_rounded(2.0)
             .role("slider")
             .label(locale.sv_label.clone())
             .a11y_value(locale.format_sv_description(
@@ -1128,11 +1130,12 @@ impl ColorPickerPanel {
         let theme = cx.theme();
         let locale = &cx.locale().colorpicker;
         let hue_deg = hsva.h.round() as i32;
-        let pure_hue = hsv_to_rgb(hsva.h, 1.0, 1.0);
 
         let bar = el()
             .key(format!("{}/hue/bar", pctx.root_key))
             .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+            .radius(1.0)
+            .clip_rounded(1.0)
             .linear_gradient(
                 PI,
                 [
@@ -1148,30 +1151,20 @@ impl ColorPickerPanel {
             .inert()
             .a11y_hidden();
 
-        let thumb_ring = ConcentricRing::new(
-            SLIDER_THUMB_RING,
-            RING_STROKE_PX,
-            Color::WHITE,
-            pure_hue,
-        )
-        .key(format!("{}/hue/ring", pctx.root_key))
-        .build();
+        // Official `color-picker-panel.scss`: vertical rectangular white bar thumb (100% × 4px).
+        let thumb_y = CURSOR_MARGIN
+            + ((hsva.h / 360.0) * COLOR_PICKER_HUE_HEIGHT - SLIDER_THUMB_THICKNESS * 0.5)
+                .clamp(0.0, COLOR_PICKER_HUE_HEIGHT - SLIDER_THUMB_THICKNESS);
+        let thumb_x = CURSOR_MARGIN + COLOR_PICKER_PANEL_WIDTH - COLOR_PICKER_HUE_WIDTH;
 
-        // Positioned in `top_area` (`CURSOR_MARGIN` padding around `hue`) with `SLIDER_THUMB_OUTER == COLOR_PICKER_HUE_WIDTH`.
-        let thumb_y = ((hsva.h / 360.0) * COLOR_PICKER_HUE_HEIGHT)
-            .clamp(0.0, COLOR_PICKER_HUE_HEIGHT);
-        let thumb_x = CURSOR_MARGIN + COLOR_PICKER_PANEL_WIDTH - COLOR_PICKER_HUE_WIDTH
-            + (COLOR_PICKER_HUE_WIDTH - SLIDER_THUMB_OUTER) * 0.5;
-
-        let mut thumb = el()
-            .key(format!("{}/hue/thumb", pctx.root_key))
-            .pin(Some(thumb_x), Some(thumb_y), None, None)
-            .size(SLIDER_THUMB_OUTER, SLIDER_THUMB_OUTER)
-            .radius(SLIDER_THUMB_OUTER * 0.5)
-            .fill(rgba(0, 0, 0, 0.35))
-            .center()
-            .inert()
-            .child(thumb_ring);
+        let mut thumb = build_slider_bar_thumb(
+            format!("{}/hue/thumb", pctx.root_key),
+            COLOR_PICKER_HUE_WIDTH,
+            SLIDER_THUMB_THICKNESS,
+            thumb_x,
+            thumb_y,
+            theme,
+        );
 
         let mut hue = el()
             .key(format!("{}/hue", pctx.root_key))
@@ -1268,7 +1261,6 @@ impl ColorPickerPanel {
         let locale = &cx.locale().colorpicker;
         let alpha_pct = (hsva.a * 100.0).round() as i32;
         let opaque = hsva.to_opaque_color();
-        let thumb_fill = alpha_over(hsva.to_color(), theme.bg_color_overlay);
 
         let checker = build_checkerboard(
             &format!("{}/alpha/checker", pctx.root_key),
@@ -1276,11 +1268,15 @@ impl ColorPickerPanel {
             COLOR_PICKER_ALPHA_HEIGHT,
             CHECKER_TILE_PX,
             theme,
-        );
+        )
+        .radius(1.0)
+        .clip_rounded(1.0);
 
         let grad = el()
             .key(format!("{}/alpha/grad", pctx.root_key))
             .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
+            .radius(1.0)
+            .clip_rounded(1.0)
             .linear_gradient(
                 FRAC_PI_2,
                 [(0.0, opaque.alpha(0.0)), (1.0, opaque.alpha(1.0))],
@@ -1288,28 +1284,19 @@ impl ColorPickerPanel {
             .inert()
             .a11y_hidden();
 
-        let thumb_ring = ConcentricRing::new(
-            SLIDER_THUMB_RING,
-            RING_STROKE_PX,
-            Color::WHITE,
-            thumb_fill,
-        )
-        .key(format!("{}/alpha/ring", pctx.root_key))
-        .build();
+        // Official `color-picker-panel.scss`: horizontal rectangular white bar thumb (4px × 100%).
+        let thumb_x = CURSOR_MARGIN
+            + (hsva.a * COLOR_PICKER_ALPHA_WIDTH - SLIDER_THUMB_THICKNESS * 0.5)
+                .clamp(0.0, COLOR_PICKER_ALPHA_WIDTH - SLIDER_THUMB_THICKNESS);
 
-        // Positioned in `alpha_area` (`CURSOR_MARGIN` padding on left/right) with `SLIDER_THUMB_OUTER == COLOR_PICKER_ALPHA_HEIGHT`.
-        let thumb_x = (hsva.a * COLOR_PICKER_ALPHA_WIDTH).clamp(0.0, COLOR_PICKER_ALPHA_WIDTH);
-        let thumb_y = (COLOR_PICKER_ALPHA_HEIGHT - SLIDER_THUMB_OUTER) * 0.5;
-
-        let mut thumb = el()
-            .key(format!("{}/alpha/thumb", pctx.root_key))
-            .pin(Some(thumb_x), Some(thumb_y), None, None)
-            .size(SLIDER_THUMB_OUTER, SLIDER_THUMB_OUTER)
-            .radius(SLIDER_THUMB_OUTER * 0.5)
-            .fill(rgba(0, 0, 0, 0.35))
-            .center()
-            .inert()
-            .child(thumb_ring);
+        let mut thumb = build_slider_bar_thumb(
+            format!("{}/alpha/thumb", pctx.root_key),
+            SLIDER_THUMB_THICKNESS,
+            COLOR_PICKER_ALPHA_HEIGHT,
+            thumb_x,
+            0.0,
+            theme,
+        );
 
         let mut alpha = el()
             .key(format!("{}/alpha", pctx.root_key))
@@ -1740,15 +1727,17 @@ impl ColorPickerPanel {
             right_row = right_row.child(slot.render_el(cx));
         }
 
-        let main_footer = row()
+        let mut main_footer = row()
             .key(format!("{}/footer", pctx.root_key))
             .w(COLOR_PICKER_PANEL_WIDTH)
             .pt(6.0)
             .justify_between()
             .center_y()
             .gap(8.0)
-            .child(input_el)
-            .child(right_row);
+            .child(input_el);
+        if self.show_format_switcher || self.footer.is_some() {
+            main_footer = main_footer.child(right_row);
+        }
 
         let footer_node = if self.show_actions {
             let clear_label = self
@@ -1821,6 +1810,34 @@ impl ColorPickerPanel {
         self.parts
             .apply_part(ColorPickerPanelPart::Footer, footer_node, theme)
     }
+}
+
+/// Builds a rectangular white bar slider thumb matching `color-picker-panel.scss`
+/// (`border-radius: 1px`, `#FFF`, `1px solid border-color-lighter`, `0 0 2px rgba(0, 0, 0, 0.6)`).
+fn build_slider_bar_thumb(
+    key: String,
+    w: f32,
+    h: f32,
+    left: f32,
+    top: f32,
+    theme: &ElTheme,
+) -> El {
+    el().key(key)
+        .pin(Some(left), Some(top), None, None)
+        .size(w, h)
+        .radius(SLIDER_THUMB_RADIUS)
+        .fill(Color::WHITE)
+        .border(1.0, theme.border_color_lighter)
+        .border_layout()
+        .box_shadow(Shadow {
+            blur: 2.0,
+            spread: 0.0,
+            color: Color::BLACK.alpha(0.6),
+            ..Shadow::default()
+        })
+        .shadow_outside()
+        .inert()
+        .a11y_hidden()
 }
 
 /// Builds a crisp tiled checkerboard backdrop matching `color-picker-panel.scss` (`#CCC` light /
@@ -1938,7 +1955,7 @@ mod tests {
             parse_color_str("#409EFF")
                 .unwrap()
                 .format(ColorFormat::Hex, false),
-            "#409EFF"
+            "#409eff"
         );
         assert!(parse_color_str("not-a-color").is_none());
         assert!(parse_color_str("#12").is_none());
@@ -1977,7 +1994,7 @@ mod tests {
         assert!(h.state().committed.is_empty(), "cancelled drag must not commit");
         let last_active = h.state().active.last().expect("rollback emitted");
         assert!(
-            last_active.starts_with("#FF0000"),
+            last_active.starts_with("#ff0000"),
             "expected exact rollback to red, got {last_active}"
         );
 
@@ -2014,8 +2031,9 @@ mod tests {
                 col().w_full().padding(8.0).child(
                     ColorPickerPanel::new()
                         .key("cp2")
-                        .default_value("#409EFF")
+                        .default_value("#409eff")
                         .show_alpha(true)
+                        .show_format_switcher(true)
                         .show_actions(true)
                         .predefine(["#ff4500", "#1e90ff", "rgba(19, 206, 102, 0.8)"])
                         .on_change(|st: &mut St, v| st.last_color = v.to_owned())
@@ -2067,6 +2085,7 @@ mod tests {
                         .default_value("#ff6900")
                         .disabled(true)
                         .show_alpha(true)
+                        .show_format_switcher(true)
                         .border(false)
                         .predefine(["#ff4500", "#1e90ff"])
                         .on_change(|st: &mut St, _| st.changes += 1)
@@ -2119,7 +2138,7 @@ mod tests {
         }
         h.type_text("#00FF88");
         h.press_key(Key::Enter);
-        assert_eq!(h.state().last, "#00FF88");
+        assert_eq!(h.state().last, "#00ff88");
     }
 
     #[test]

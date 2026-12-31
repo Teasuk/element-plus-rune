@@ -224,22 +224,14 @@ fn build_predefined_color(cx: &UiCtx) -> El {
     let val = read_color(cx, KEY_PREDEFINE, "rgba(255, 69, 0, 0.68)");
     let st = cx.store().clone();
     let st_a = cx.store().clone();
-    col()
-        .w_full()
-        .gap(10.0)
-        .child(
-            ColorPickerPanel::new()
-                .key("cpp-doc-predefine")
-                .value(val.clone())
-                .show_alpha(true)
-                .predefine(PREDEFINE_COLORS.iter().copied())
-                .on_active_change_any(move |v, _| {
-                    st_a.set(DOC_SCOPE, KEY_PREDEFINE, v.to_owned())
-                })
-                .on_change_any(move |v, _| st.set(DOC_SCOPE, KEY_PREDEFINE, v.to_owned()))
-                .build(cx),
-        )
-        .child(value_caption(&val, cx))
+    ColorPickerPanel::new()
+        .key("cpp-doc-predefine")
+        .value(val)
+        .show_alpha(true)
+        .predefine(PREDEFINE_COLORS.iter().copied())
+        .on_active_change_any(move |v, _| st_a.set(DOC_SCOPE, KEY_PREDEFINE, v.to_owned()))
+        .on_change_any(move |v, _| st.set(DOC_SCOPE, KEY_PREDEFINE, v.to_owned()))
+        .build(cx)
 }
 
 fn build_disabled(cx: &UiCtx) -> El {
@@ -297,7 +289,7 @@ fn build_border(cx: &UiCtx) -> El {
         .min_w(0.0)
         .gap(12.0)
         .child(
-            row().w_full().center().child(
+            row().w_full().justify_start().child(
                 text("No border:")
                     .font(theme.font_sm())
                     .color(theme.text_color_regular)
@@ -310,7 +302,7 @@ fn build_border(cx: &UiCtx) -> El {
                 .w_full()
                 .min_w(0.0)
                 .flex_wrap()
-                .center()
+                .justify_start()
                 .gap(16.0)
                 .child(left_panel)
                 .child(sep)
@@ -327,7 +319,7 @@ const COLOR_PICKER_PANEL_API_ROWS: &[ApiRow] = &[
     ApiRow { name: "color_format", desc: "Explicit output format (overrides switcher state)", ty: "Option<ColorFormat>", default: "Hex / Rgb" },
     ApiRow { name: "disabled", desc: "Disable SV palette, sliders, swatches, input (inherits FieldScope)", ty: "Option<bool>", default: "None" },
     ApiRow { name: "predefine", desc: "Predefined swatch color strings (hex/rgb/hsl/hsv)", ty: "Vec<String>", default: "[]" },
-    ApiRow { name: "show_format_switcher", desc: "Display compact HEX/RGB/HSL/HSV cycle button", ty: "bool", default: "true" },
+    ApiRow { name: "show_format_switcher", desc: "Display compact HEX/RGB/HSL/HSV cycle button", ty: "bool", default: "false" },
     ApiRow { name: "show_actions", desc: "Display footer Clear / OK buttons using lazy locale copy", ty: "bool", default: "false" },
     ApiRow { name: "clear_text / confirm_text", desc: "Override action button labels", ty: "Option<String>", default: "locale" },
     ApiRow { name: "footer", desc: "Custom trailing footer slot", ty: "Option<Slot>", default: "None" },

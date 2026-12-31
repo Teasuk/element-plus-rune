@@ -2,13 +2,12 @@
 //!
 //! Mirrors `.ref/element-plus/docs/examples/infinite-scroll/{basic,disable-loading}.vue`.
 
-use element_plus_rune::basic::Button;
 use element_plus_rune::data::infinite_scroll::InfiniteScroll;
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, col, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
@@ -20,7 +19,6 @@ const MAX_DISABLE_ITEMS: usize = 20;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 struct BasicDemoState {
     count: usize,
-    reset_gen: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -129,78 +127,23 @@ fn list_item(key: String, idx: usize, danger: bool, cx: &UiCtx) -> El {
 }
 
 fn build_basic(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let st = cx
         .store()
         .get_or_insert_with(STORE_SCOPE, KEY_BASIC, BasicDemoState::default);
 
     let store_load = cx.store().clone();
-    let store_reset = cx.store().clone();
     let items = (1..=st.count).map(|i| list_item(format!("is-basic-item-{i}"), i, false, cx));
 
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(8.0)
-                .center_y()
-                .child(pill_badge(
-                    &format!(
-                        "{}: {}",
-                        if is_zh { "已加载" } else { "Loaded" },
-                        st.count
-                    ),
-                    theme.primary.light_9,
-                    theme.primary.base,
-                    Some(theme.primary.light_5),
-                    cx,
-                ))
-                .child(
-                    Button::new(if is_zh { "重置" } else { "Reset" })
-                        .key("is-basic-reset")
-                        .size(ComponentSize::Small)
-                        .icon(&icons::REFRESH_LEFT)
-                        .on_press_any(move |_| {
-                            store_reset.update(
-                                STORE_SCOPE,
-                                KEY_BASIC,
-                                BasicDemoState::default,
-                                |s| {
-                                    s.count = 0;
-                                    s.reset_gen = s.reset_gen.wrapping_add(1);
-                                },
-                            );
-                        })
-                        .build(cx),
-                )
-                .child(
-                    text(if is_zh {
-                        "滚动到底部自动加载 +2 项"
-                    } else {
-                        "Scroll to bottom to load +2 items"
-                    })
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .font(theme.font_sm())
-                    .color(theme.text_color_secondary)
-                    .wrap(),
-                ),
-        )
-        .child(
-            InfiniteScroll::new(format!("is-basic-list-{}", st.reset_gen))
-                .height(300.0)
-                .immediate(true)
-                .on_load_any(move |_| {
-                    store_load.update(STORE_SCOPE, KEY_BASIC, BasicDemoState::default, |s| {
-                        s.count = s.count.saturating_add(2);
-                    });
-                })
-                .child(col().w_full().padding(10.0).gap(10.0).children(items))
-                .build(cx),
-        )
+    InfiniteScroll::new("is-basic-list")
+        .height(300.0)
+        .immediate(true)
+        .on_load_any(move |_| {
+            store_load.update(STORE_SCOPE, KEY_BASIC, BasicDemoState::default, |s| {
+                s.count = s.count.saturating_add(2);
+            });
+        })
+        .child(col().w_full().padding(10.0).gap(10.0).children(items))
+        .build(cx)
 }
 
 fn build_disable_loading(cx: &UiCtx) -> El {
@@ -214,9 +157,6 @@ fn build_disable_loading(cx: &UiCtx) -> El {
     let disabled = st.loading || no_more;
 
     let store_load = cx.store().clone();
-    let store_toggle = cx.store().clone();
-    let store_complete = cx.store().clone();
-    let store_reset = cx.store().clone();
 
     let items = (1..=st.count).map(|i| list_item(format!("is-dis-item-{i}"), i, true, cx));
 
@@ -257,112 +197,18 @@ fn build_disable_loading(cx: &UiCtx) -> El {
         );
     }
 
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(8.0)
-                .center_y()
-                .child(pill_badge(
-                    &format!("{} / {}", st.count, MAX_DISABLE_ITEMS),
-                    theme.danger.light_9,
-                    theme.danger.base,
-                    Some(theme.danger.light_5),
-                    cx,
-                ))
-                .child(pill_badge(
-                    &format!("disabled = {disabled}"),
-                    if disabled {
-                        theme.warning.light_9
-                    } else {
-                        theme.success.light_9
-                    },
-                    if disabled {
-                        theme.warning.base
-                    } else {
-                        theme.success.base
-                    },
-                    Some(if disabled {
-                        theme.warning.light_5
-                    } else {
-                        theme.success.light_5
-                    }),
-                    cx,
-                ))
-                .child(
-                    Button::new(if st.loading {
-                        if is_zh { "停止模拟加载" } else { "Stop Loading" }
-                    } else if is_zh {
-                        "模拟加载中"
-                    } else {
-                        "Simulate Loading"
-                    })
-                    .key("is-dis-toggle-loading")
-                    .size(ComponentSize::Small)
-                    .primary()
-                    .plain(!st.loading)
-                    .disabled(no_more)
-                    .on_press_any(move |_| {
-                        store_toggle.update(
-                            STORE_SCOPE,
-                            KEY_DISABLE,
-                            DisableDemoState::default,
-                            |s| {
-                                s.loading = !s.loading;
-                            },
-                        );
-                    })
-                    .build(cx),
-                )
-                .child(
-                    Button::new(if is_zh {
-                        "完成加载 (+2)"
-                    } else {
-                        "Finish Load (+2)"
-                    })
-                    .key("is-dis-complete")
-                    .size(ComponentSize::Small)
-                    .disabled(!st.loading || no_more)
-                    .on_press_any(move |_| {
-                        store_complete.update(
-                            STORE_SCOPE,
-                            KEY_DISABLE,
-                            DisableDemoState::default,
-                            |s| {
-                                s.count = (s.count + 2).min(MAX_DISABLE_ITEMS);
-                                s.loading = false;
-                            },
-                        );
-                    })
-                    .build(cx),
-                )
-                .child(
-                    Button::new(if is_zh { "重置 (10)" } else { "Reset (10)" })
-                        .key("is-dis-reset")
-                        .size(ComponentSize::Small)
-                        .icon(&icons::REFRESH_LEFT)
-                        .on_press_any(move |_| {
-                            store_reset.set(STORE_SCOPE, KEY_DISABLE, DisableDemoState::default());
-                        })
-                        .build(cx),
-                ),
-        )
-        .child(
-            InfiniteScroll::new("is-disable-list")
-                .height(300.0)
-                .disabled(disabled)
-                .on_load_any(move |_| {
-                    store_load.update(STORE_SCOPE, KEY_DISABLE, DisableDemoState::default, |s| {
-                        if !s.loading && s.count < MAX_DISABLE_ITEMS {
-                            s.count = (s.count + 2).min(MAX_DISABLE_ITEMS);
-                        }
-                    });
-                })
-                .child(list_content)
-                .build(cx),
-        )
+    InfiniteScroll::new("is-disable-list")
+        .height(300.0)
+        .disabled(disabled)
+        .on_load_any(move |_| {
+            store_load.update(STORE_SCOPE, KEY_DISABLE, DisableDemoState::default, |s| {
+                if !s.loading && s.count < MAX_DISABLE_ITEMS {
+                    s.count = (s.count + 2).min(MAX_DISABLE_ITEMS);
+                }
+            });
+        })
+        .child(list_content)
+        .build(cx)
 }
 
 const INFINITE_SCROLL_API_ROWS: &[ApiRow] = &[

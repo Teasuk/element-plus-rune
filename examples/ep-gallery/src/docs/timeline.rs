@@ -126,16 +126,18 @@ fn demo_activity_card(title: &str, body: &str, cx: &UiCtx) -> El {
     let card = col()
         .w_full()
         .min_w(0.0)
-        .padding(16.0)
-        .gap(8.0)
+        .padding(20.0)
+        .gap(0.0)
         .radius(theme.border_radius_base)
         .fill(theme.bg_color_overlay)
-        .border(1.0, theme.border_color_lighter)
+        .border(1.0, theme.border_color_light)
         .child(
             text(title.to_owned())
                 .w_full()
                 .min_w(0.0)
-                .font(theme.heading(4))
+                .pt(18.0)
+                .pb(18.0)
+                .font(rune::TextStyle::new(theme.font_size_base, 700.0).lh(21.0))
                 .color(theme.text_color_primary)
                 .wrap(),
         )
@@ -143,7 +145,8 @@ fn demo_activity_card(title: &str, body: &str, cx: &UiCtx) -> El {
             text(body.to_owned())
                 .w_full()
                 .min_w(0.0)
-                .font(theme.font_base())
+                .pb(14.0)
+                .font(rune::TextStyle::new(theme.font_size_base, 400.0).lh(21.0))
                 .color(theme.text_color_regular)
                 .wrap(),
         );
@@ -194,7 +197,7 @@ fn build_custom_node(cx: &UiCtx) -> El {
 }
 
 fn build_custom_timestamp(cx: &UiCtx) -> El {
-    col().w_full().max_w(600.0).min_w(0.0).child(
+    col().w_full().min_w(0.0).child(
         Timeline::new()
             .key("tl-doc-custom-ts")
             .item(

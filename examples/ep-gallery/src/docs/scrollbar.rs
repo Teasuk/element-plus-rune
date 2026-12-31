@@ -256,8 +256,6 @@ fn build_max_height(cx: &UiCtx) -> El {
                 .child(
                     Button::new(if is_zh { "添加项" } else { "Add Item" })
                         .key("sb-maxh-add")
-                        .primary()
-                        .plain(true)
                         .size(ComponentSize::Small)
                         .icon(&icons::PLUS)
                         .on_press_any(move |_| {
@@ -381,7 +379,6 @@ fn build_always(cx: &UiCtx) -> El {
 
 fn build_manual_scroll(cx: &UiCtx) -> El {
     let theme = cx.theme();
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let st = cx
         .store()
         .get_or_insert_with(STORE_SCOPE, KEY_MANUAL, ManualScrollState::default);
@@ -419,63 +416,6 @@ fn build_manual_scroll(cx: &UiCtx) -> El {
         })
         .child(col().w_full().padding(10.0).gap(10.0).children(items))
         .build(cx);
-
-    let make_jump_btn = |key: &str, label: &str, icon: &'static rune::Icon, target: f32, glide: bool| {
-        let h = handle.clone();
-        let store = cx.store().clone();
-        Button::new(label)
-            .key(key)
-            .size(ComponentSize::Small)
-            .icon(icon)
-            .on_press_any(move |tx: &mut Tx| {
-                let st_now = store.get::<ManualScrollState>(STORE_SCOPE, KEY_MANUAL).unwrap_or_default();
-                let max_now = st_now.max_scroll.max(0.0);
-                let next_y = target.clamp(0.0, max_now);
-                store.set(
-                    STORE_SCOPE,
-                    KEY_MANUAL,
-                    ManualScrollState {
-                        scroll_top: next_y,
-                        max_scroll: st_now.max_scroll,
-                    },
-                );
-                if glide {
-                    h.scroll_to_glide(tx, 0.0, next_y);
-                } else {
-                    h.set_scroll_top(tx, next_y);
-                }
-            })
-            .build(cx)
-    };
-
-    let controls = row()
-        .flex_wrap()
-        .gap(8.0)
-        .center_y()
-        .child(make_jump_btn("sb-man-top", if is_zh { "顶部" } else { "Top" }, &icons::TOP, 0.0, true))
-        .child(make_jump_btn("sb-man-up", "-200px", &icons::ARROW_UP, current_y - 200.0, false))
-        .child(make_jump_btn("sb-man-down", "+200px", &icons::ARROW_DOWN, current_y + 200.0, false))
-        .child(make_jump_btn(
-            "sb-man-mid",
-            if is_zh { "中间 (50%)" } else { "Mid (50%)" },
-            &icons::SORT,
-            max_scroll * 0.5,
-            true,
-        ))
-        .child(make_jump_btn(
-            "sb-man-bottom",
-            if is_zh { "底部" } else { "Bottom" },
-            &icons::BOTTOM,
-            max_scroll,
-            true,
-        ))
-        .child(pill_badge(
-            &format!("{:.0} / {:.0} px", current_y, max_scroll),
-            theme.primary.light_9,
-            theme.primary.base,
-            Some(theme.primary.light_5),
-            cx,
-        ));
 
     // 1:1 draggable/clickable scrub bar mirroring manual-scroll.vue's <el-slider>.
     let store_layout = cx.store().clone();
@@ -574,7 +514,6 @@ fn build_manual_scroll(cx: &UiCtx) -> El {
         .gap(12.0)
         .child(bar)
         .child(slider_track)
-        .child(controls)
 }
 
 fn build_infinite_scroll(cx: &UiCtx) -> El {
@@ -678,15 +617,16 @@ fn build_scroll_mask(cx: &UiCtx) -> El {
                 .center_y()
                 .children(modes.into_iter().map(|(lbl, val)| {
                     let store = cx.store().clone();
-                    Button::new(lbl)
+                    let mut btn = Button::new(lbl)
                         .key(format!("sb-mask-btn-{lbl}"))
                         .size(ComponentSize::Small)
-                        .primary()
-                        .plain(mode != val)
                         .on_press_any(move |_| {
                             store.set(STORE_SCOPE, KEY_MASK_MODE, MaskModeState(val));
-                        })
-                        .build(cx)
+                        });
+                    if mode == val {
+                        btn = btn.primary();
+                    }
+                    btn.build(cx)
                 })),
         )
         .child(

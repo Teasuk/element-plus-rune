@@ -1,0 +1,15 @@
+{
+  "component": "input-otp",
+  "mapped_demos": 8,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 8,
+  "total_findings": 416,
+  "findings_by_category": {
+    "color": 148,
+    "layout-minor": 120,
+    "layout-major": 106,
+    "typography": 9,
+    "extra-element": 33
+  }
+}

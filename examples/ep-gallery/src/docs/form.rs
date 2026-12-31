@@ -5,9 +5,14 @@
 //! independently of unmerged sibling form widgets.
 
 use element_plus_rune::basic::Button;
+use element_plus_rune::calendar::{CalendarDate, TimeValue};
+use element_plus_rune::data::segmented::Segmented;
 use element_plus_rune::feedback::alert::Alert;
 use element_plus_rune::form::{
-    Form, FormAsteriskPosition, FormItem, FormLabelPosition, FormRule, FormState,
+    Checkbox, CheckboxButton, CheckboxGroup, DatePicker, DatePickerType, DatePickerValue, Form,
+    FormItem, FormLabelPosition, FormRule, FormState, Input, InputType, Radio, RadioButton,
+    RadioGroup, Select, SelectOption, SelectV2, SelectV2Option, Switch, TimePicker,
+    format_time_value, parse_time_value,
 };
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
@@ -28,7 +33,6 @@ struct FormDocUiState {
     align_item_pos: Option<FormLabelPosition>,
     size_value: ComponentSize,
     size_label_pos: FormLabelPosition,
-    asterisk_pos: FormAsteriskPosition,
 }
 
 impl Default for FormDocUiState {
@@ -38,7 +42,6 @@ impl Default for FormDocUiState {
             align_item_pos: None,
             size_value: ComponentSize::Default,
             size_label_pos: FormLabelPosition::Right,
-            asterisk_pos: FormAsteriskPosition::Left,
         }
     }
 }
@@ -269,10 +272,11 @@ fn form_text_input(
     chrome.shell(inner, cx)
 }
 
-fn single_choice_chips(
-    key_prefix: &str,
+fn form_select(
+    key: &str,
     form_key: &str,
     prop: &str,
+    placeholder: &str,
     options: &[(&str, &str)],
     cx: &UiCtx,
 ) -> El {
@@ -281,39 +285,30 @@ fn single_choice_chips(
     let current = FormState::load(&store, &scope, form_key)
         .value(prop)
         .to_owned();
+    let val_opt = (!current.is_empty()).then_some(current);
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
 
-    row()
-        .flex_wrap()
-        .gap(6.0)
-        .center_y()
-        .children(options.iter().map(|&(label, value)| {
-            let active = current == value;
-            let s = store.clone();
-            let sc = scope.clone();
-            let fk = form_key.to_owned();
-            let p = prop.to_owned();
-            let v = value.to_owned();
-            let mut btn = Button::new(label)
-                .key(format!("{key_prefix}-{value}"))
-                .on_press_any(move |_| {
-                    s.update_in_place(&sc, &fk, FormState::default, |fs| {
-                        fs.set_value(&p, &v);
-                        fs.errors.remove(&p);
-                        fs.statuses.remove(&p);
-                    });
-                });
-            if active {
-                btn = btn.primary().plain(true);
-            }
-            btn.build(cx)
-        }))
+    Select::new(key)
+        .value_opt(val_opt)
+        .placeholder(placeholder)
+        .options(options.iter().map(|&(label, val)| SelectOption::new(val, label)))
+        .on_change_any(move |next, _| {
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, next);
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
+        })
+        .build(cx)
 }
 
-fn multi_choice_chips(
-    key_prefix: &str,
+fn form_select_v2(
+    key: &str,
     form_key: &str,
     prop: &str,
-    options: &[&str],
+    placeholder: &str,
+    count: usize,
     cx: &UiCtx,
 ) -> El {
     let store = cx.store().clone();
@@ -321,47 +316,222 @@ fn multi_choice_chips(
     let current = FormState::load(&store, &scope, form_key)
         .value(prop)
         .to_owned();
-    let selected: Vec<&str> = current
+    let val_opt = (!current.is_empty()).then_some(current);
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
+
+    SelectV2::new(key)
+        .value_opt(val_opt)
+        .placeholder(placeholder)
+        .options((1..=count).map(|idx| {
+            let s = idx.to_string();
+            SelectV2Option::new(s.clone(), s)
+        }))
+        .on_change_any(move |next, _| {
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, next);
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
+        })
+        .build(cx)
+}
+
+fn form_date_picker(
+    key: &str,
+    form_key: &str,
+    prop: &str,
+    placeholder: &str,
+    width: f32,
+    cx: &UiCtx,
+) -> El {
+    let store = cx.store().clone();
+    let scope = cx.scope().to_owned();
+    let current = FormState::load(&store, &scope, form_key)
+        .value(prop)
+        .to_owned();
+    let parsed = CalendarDate::parse_patterns(&current, &["YYYY-MM-DD"])
+        .map(|(d, _)| DatePickerValue::Single(d));
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
+
+    DatePicker::new(key)
+        .picker_type(DatePickerType::Date)
+        .value_opt(parsed)
+        .placeholder(placeholder)
+        .width(width)
+        .on_change_any(move |next, _| {
+            let encoded = match next {
+                Some(DatePickerValue::Single(d)) => d.format_iso(),
+                _ => String::new(),
+            };
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, encoded);
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
+        })
+        .build(cx)
+}
+
+fn form_time_picker(
+    key: &str,
+    form_key: &str,
+    prop: &str,
+    placeholder: &str,
+    width: f32,
+    cx: &UiCtx,
+) -> El {
+    let store = cx.store().clone();
+    let scope = cx.scope().to_owned();
+    let current = FormState::load(&store, &scope, form_key)
+        .value(prop)
+        .to_owned();
+    let parsed: Option<TimeValue> = parse_time_value(&current, "HH:mm:ss");
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
+
+    TimePicker::new(key)
+        .value(parsed)
+        .placeholder(placeholder)
+        .width(width)
+        .on_change_any(move |next, _| {
+            let encoded = next
+                .map(|tv| format_time_value(tv, "HH:mm:ss"))
+                .unwrap_or_default();
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, encoded);
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
+        })
+        .build(cx)
+}
+
+fn form_switch(key: &str, form_key: &str, prop: &str, cx: &UiCtx) -> El {
+    let store = cx.store().clone();
+    let scope = cx.scope().to_owned();
+    let current = FormState::load(&store, &scope, form_key)
+        .value(prop)
+        .to_owned();
+    let on = current == "true" || current == "on";
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
+
+    Switch::new()
+        .key(key)
+        .checked(on)
+        .on_change_handler(move |next, _| {
+            let val = if next.as_bool().unwrap_or(false) {
+                "true"
+            } else {
+                "false"
+            };
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, val);
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
+        })
+        .build(cx)
+}
+
+fn form_checkbox_group(
+    key: &str,
+    form_key: &str,
+    prop: &str,
+    options: &[&str],
+    button_style: bool,
+    cx: &UiCtx,
+) -> El {
+    let store = cx.store().clone();
+    let scope = cx.scope().to_owned();
+    let current = FormState::load(&store, &scope, form_key)
+        .value(prop)
+        .to_owned();
+    let selected: Vec<String> = current
         .split('|')
         .filter(|s| !s.is_empty())
+        .map(str::to_owned)
         .collect();
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
 
-    row()
-        .flex_wrap()
-        .gap(6.0)
-        .center_y()
-        .children(options.iter().map(|&opt| {
-            let active = selected.contains(&opt);
-            let s = store.clone();
-            let sc = scope.clone();
-            let fk = form_key.to_owned();
-            let p = prop.to_owned();
-            let v = opt.to_owned();
-            let mut btn = Button::new(opt)
-                .key(format!("{key_prefix}-{opt}"))
-                .on_press_any(move |_| {
-                    s.update_in_place(&sc, &fk, FormState::default, |fs| {
-                        let mut parts: Vec<String> = fs
-                            .value(&p)
-                            .split('|')
-                            .filter(|item| !item.is_empty())
-                            .map(str::to_owned)
-                            .collect();
-                        if let Some(idx) = parts.iter().position(|item| item == &v) {
-                            parts.remove(idx);
-                        } else {
-                            parts.push(v.clone());
-                        }
-                        fs.set_value(&p, parts.join("|"));
-                        fs.errors.remove(&p);
-                        fs.statuses.remove(&p);
-                    });
-                });
-            if active {
-                btn = btn.primary().plain(true);
-            }
-            btn.build(cx)
+    let mut group = CheckboxGroup::new().key(key).values(selected);
+    if button_style {
+        group = group.button_style();
+        for &opt in options {
+            group = group.button(CheckboxButton::new(opt).value(opt));
+        }
+    } else {
+        for &opt in options {
+            group = group.checkbox(Checkbox::new(opt).value(opt));
+        }
+    }
+    group
+        .on_change_any(move |_, vals, _| {
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, vals.join("|"));
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
+        })
+        .build(cx)
+}
+
+fn form_radio_group(
+    key: &str,
+    form_key: &str,
+    prop: &str,
+    options: &[(&str, &str)],
+    bordered: bool,
+    cx: &UiCtx,
+) -> El {
+    let store = cx.store().clone();
+    let scope = cx.scope().to_owned();
+    let current = FormState::load(&store, &scope, form_key)
+        .value(prop)
+        .to_owned();
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
+
+    let mut group = RadioGroup::new().key(key).model_value(current);
+    for &(label, val) in options {
+        group = group.radio(Radio::new(label).value(val).border(bordered));
+    }
+    group
+        .on_change_any(move |_, next, _| {
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, next);
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
+        })
+        .build(cx)
+}
+
+fn form_textarea(key: &str, form_key: &str, prop: &str, rows: usize, cx: &UiCtx) -> El {
+    let store = cx.store().clone();
+    let scope = cx.scope().to_owned();
+    let current = FormState::load(&store, &scope, form_key)
+        .value(prop)
+        .to_owned();
+    let fk = form_key.to_owned();
+    let p = prop.to_owned();
+
+    Input::new(key)
+        .input_type(InputType::Textarea)
+        .rows(rows)
+        .placeholder("")
+        .value(current)
+        .on_input_handler(std::rc::Rc::new(move |_, next, _| {
+            store.update_in_place(&scope, &fk, FormState::default, |fs| {
+                fs.set_value(&p, next);
+                fs.errors.remove(&p);
+                fs.statuses.remove(&p);
+            });
         }))
+        .build(cx)
 }
 
 fn status_badge(form_id: &str, cx: &UiCtx) -> Option<El> {
@@ -395,19 +565,18 @@ fn build_basic_form(cx: &UiCtx) -> El {
             FormItem::labeled("Activity name")
                 .key("bf-name")
                 .prop("name")
-                .child_fn(move |icx| {
-                    form_text_input("bf-name-in", fk, "name", "Activity name", false, None, icx)
-                }),
+                .child_fn(move |icx| form_text_input("bf-name-in", fk, "name", "", false, None, icx)),
         )
         .item(
             FormItem::labeled("Activity zone")
                 .key("bf-region")
                 .prop("region")
                 .child_fn(move |icx| {
-                    single_choice_chips(
+                    form_select(
                         "bf-zone",
                         fk,
                         "region",
+                        "please select your zone",
                         &[("Zone one", "shanghai"), ("Zone two", "beijing")],
                         icx,
                     )
@@ -418,9 +587,9 @@ fn build_basic_form(cx: &UiCtx) -> El {
                 .key("bf-time")
                 .children_fn(move |icx| {
                     vec![
-                        form_text_input("bf-date-in", fk, "date1", "Pick a date", false, Some(150.0), icx),
+                        form_date_picker("bf-date-in", fk, "date1", "Pick a date", 195.0, icx),
                         text("-").color(icx.theme().text_color_secondary),
-                        form_text_input("bf-time-in", fk, "date2", "Pick a time", false, Some(150.0), icx),
+                        form_time_picker("bf-time-in", fk, "date2", "Pick a time", 195.0, icx),
                     ]
                 }),
         )
@@ -428,17 +597,15 @@ fn build_basic_form(cx: &UiCtx) -> El {
             FormItem::labeled("Instant delivery")
                 .key("bf-delivery")
                 .prop("delivery")
-                .child_fn(move |icx| {
-                    single_choice_chips("bf-deliv", fk, "delivery", &[("Off", "off"), ("On", "on")], icx)
-                }),
+                .child_fn(move |icx| form_switch("bf-deliv", fk, "delivery", icx)),
         )
         .item(
             FormItem::labeled("Activity type")
                 .key("bf-type")
                 .prop("type")
                 .child_fn(move |icx| {
-                    multi_choice_chips(
-                        "bf-type-chip",
+                    form_checkbox_group(
+                        "bf-type-grp",
                         fk,
                         "type",
                         &[
@@ -447,6 +614,7 @@ fn build_basic_form(cx: &UiCtx) -> El {
                             "Offline activities",
                             "Simple brand exposure",
                         ],
+                        false,
                         icx,
                     )
                 }),
@@ -456,11 +624,12 @@ fn build_basic_form(cx: &UiCtx) -> El {
                 .key("bf-resource")
                 .prop("resource")
                 .child_fn(move |icx| {
-                    single_choice_chips(
+                    form_radio_group(
                         "bf-res",
                         fk,
                         "resource",
-                        &[("Sponsor", "sponsor"), ("Venue", "venue")],
+                        &[("Sponsor", "Sponsor"), ("Venue", "Venue")],
+                        false,
                         icx,
                     )
                 }),
@@ -469,9 +638,7 @@ fn build_basic_form(cx: &UiCtx) -> El {
             FormItem::labeled("Activity form")
                 .key("bf-desc")
                 .prop("desc")
-                .child_fn(move |icx| {
-                    form_text_input("bf-desc-in", fk, "desc", "Describe activity", false, None, icx)
-                }),
+                .child_fn(move |icx| form_textarea("bf-desc-in", fk, "desc", 2, icx)),
         )
         .item(FormItem::new().key("bf-actions").children_fn(move |icx| {
             let s1 = s_submit.clone();
@@ -587,20 +754,27 @@ fn build_alignment(cx: &UiCtx) -> El {
     let mut name_item = FormItem::labeled("Name")
         .key("al-name")
         .prop("name")
-        .child_fn(move |icx| form_text_input("al-name-in", fk, "name", "Name", false, None, icx));
+        .child_fn(move |icx| form_text_input("al-name-in", fk, "name", "", false, None, icx));
     let mut zone_item = FormItem::labeled("Activity zone")
         .key("al-zone")
         .prop("region")
-        .child_fn(move |icx| form_text_input("al-zone-in", fk, "region", "Activity zone", false, None, icx));
+        .child_fn(move |icx| form_text_input("al-zone-in", fk, "region", "", false, None, icx));
     let mut type_item = FormItem::labeled("Activity form")
         .key("al-type")
         .prop("type")
-        .child_fn(move |icx| form_text_input("al-type-in", fk, "type", "Activity form", false, None, icx));
+        .child_fn(move |icx| form_text_input("al-type-in", fk, "type", "", false, None, icx));
     if let Some(ip) = ui.align_item_pos {
         name_item = name_item.label_position(ip);
         zone_item = zone_item.label_position(ip);
         type_item = type_item.label_position(ip);
     }
+
+    let form_pos_val = ui.align_form_pos.as_str().to_owned();
+    let item_pos_val = ui
+        .align_item_pos
+        .map(FormLabelPosition::as_str)
+        .unwrap_or("")
+        .to_owned();
 
     Form::new()
         .key(fk)
@@ -612,21 +786,28 @@ fn build_alignment(cx: &UiCtx) -> El {
                 .key("al-ctrl-form")
                 .label_position(FormLabelPosition::Right)
                 .child_fn(move |icx| {
-                    row().flex_wrap().gap(6.0).children(pos_choices.iter().map(|&(lbl, p)| {
-                        let s = s1.clone();
-                        let sc = sc1.clone();
-                        let mut b = Button::new(lbl)
-                            .key(format!("al-fp-{}", p.as_str()))
-                            .on_press_any(move |_| {
-                                s.update_in_place(&sc, UI_STATE_KEY, FormDocUiState::default, |u| {
-                                    u.align_form_pos = p;
-                                });
-                            });
-                        if ui.align_form_pos == p {
-                            b = b.primary().plain(true);
-                        }
-                        b.build(icx)
-                    }))
+                    let mut rg = RadioGroup::new()
+                        .key("al-fp-group")
+                        .aria_label("label position")
+                        .model_value(form_pos_val);
+                    for &(lbl, p) in &pos_choices {
+                        rg = rg.button(
+                            RadioButton::new(lbl)
+                                .key(format!("al-fp-{}", p.as_str()))
+                                .value(p.as_str()),
+                        );
+                    }
+                    rg.on_change_any(move |_, next, _| {
+                        let parsed = match next {
+                            "left" => FormLabelPosition::Left,
+                            "top" => FormLabelPosition::Top,
+                            _ => FormLabelPosition::Right,
+                        };
+                        s1.update_in_place(&sc1, UI_STATE_KEY, FormDocUiState::default, |u| {
+                            u.align_form_pos = parsed;
+                        });
+                    })
+                    .build(icx)
                 }),
         )
         .item(
@@ -635,27 +816,35 @@ fn build_alignment(cx: &UiCtx) -> El {
                 .label_position(FormLabelPosition::Right)
                 .child_fn(move |icx| {
                     let choices = [
-                        ("Empty", None),
-                        ("Left", Some(FormLabelPosition::Left)),
-                        ("Right", Some(FormLabelPosition::Right)),
-                        ("Top", Some(FormLabelPosition::Top)),
+                        ("Empty", ""),
+                        ("Left", "left"),
+                        ("Right", "right"),
+                        ("Top", "top"),
                     ];
-                    row().flex_wrap().gap(6.0).children(choices.iter().map(|&(lbl, p)| {
-                        let s = s2.clone();
-                        let sc = sc2.clone();
-                        let k = p.map(FormLabelPosition::as_str).unwrap_or("empty");
-                        let mut b = Button::new(lbl)
-                            .key(format!("al-ip-{k}"))
-                            .on_press_any(move |_| {
-                                s.update_in_place(&sc, UI_STATE_KEY, FormDocUiState::default, |u| {
-                                    u.align_item_pos = p;
-                                });
-                            });
-                        if ui.align_item_pos == p {
-                            b = b.primary().plain(true);
-                        }
-                        b.build(icx)
-                    }))
+                    let mut rg = RadioGroup::new()
+                        .key("al-ip-group")
+                        .aria_label("item label position")
+                        .model_value(item_pos_val);
+                    for &(lbl, v) in &choices {
+                        let k = if v.is_empty() { "empty" } else { v };
+                        rg = rg.button(
+                            RadioButton::new(lbl)
+                                .key(format!("al-ip-{k}"))
+                                .value(v),
+                        );
+                    }
+                    rg.on_change_any(move |_, next, _| {
+                        let parsed = match next {
+                            "left" => Some(FormLabelPosition::Left),
+                            "right" => Some(FormLabelPosition::Right),
+                            "top" => Some(FormLabelPosition::Top),
+                            _ => None,
+                        };
+                        s2.update_in_place(&sc2, UI_STATE_KEY, FormDocUiState::default, |u| {
+                            u.align_item_pos = parsed;
+                        });
+                    })
+                    .build(icx)
                 }),
         )
         .item(name_item)
@@ -681,42 +870,63 @@ fn build_size_control(cx: &UiCtx) -> El {
         ("Top", FormLabelPosition::Top),
     ];
 
+    let (s_sz, sc_sz) = (store.clone(), scope.clone());
+    let (s_pos, sc_pos) = (store.clone(), scope.clone());
+
+    let mut size_rg = RadioGroup::new()
+        .key("sz-size-group")
+        .aria_label("size control")
+        .model_value(ui.size_value.as_str());
+    for &(lbl, sz) in &sizes {
+        size_rg = size_rg.button(
+            RadioButton::new(lbl)
+                .key(format!("sz-btn-{}", sz.as_str()))
+                .value(sz.as_str()),
+        );
+    }
+    let size_rg_el = size_rg
+        .on_change_any(move |_, next, _| {
+            let parsed = match next {
+                "large" => ComponentSize::Large,
+                "small" => ComponentSize::Small,
+                _ => ComponentSize::Default,
+            };
+            s_sz.update_in_place(&sc_sz, UI_STATE_KEY, FormDocUiState::default, |u| {
+                u.size_value = parsed;
+            });
+        })
+        .build(cx);
+
+    let mut pos_rg = RadioGroup::new()
+        .key("sz-pos-group")
+        .aria_label("position control")
+        .model_value(ui.size_label_pos.as_str());
+    for &(lbl, p) in &positions {
+        pos_rg = pos_rg.button(
+            RadioButton::new(lbl)
+                .key(format!("sz-pos-{}", p.as_str()))
+                .value(p.as_str()),
+        );
+    }
+    let pos_rg_el = pos_rg
+        .on_change_any(move |_, next, _| {
+            let parsed = match next {
+                "left" => FormLabelPosition::Left,
+                "top" => FormLabelPosition::Top,
+                _ => FormLabelPosition::Right,
+            };
+            s_pos.update_in_place(&sc_pos, UI_STATE_KEY, FormDocUiState::default, |u| {
+                u.size_label_pos = parsed;
+            });
+        })
+        .build(cx);
+
     let controls = row()
         .flex_wrap()
         .gap(12.0)
         .center_y()
-        .child(row().gap(4.0).children(sizes.iter().map(|&(lbl, sz)| {
-            let s = store.clone();
-            let sc = scope.clone();
-            let mut b = Button::new(lbl)
-                .key(format!("sz-btn-{}", sz.as_str()))
-                .size(ComponentSize::Small)
-                .on_press_any(move |_| {
-                    s.update_in_place(&sc, UI_STATE_KEY, FormDocUiState::default, |u| {
-                        u.size_value = sz;
-                    });
-                });
-            if ui.size_value == sz {
-                b = b.primary().plain(true);
-            }
-            b.build(cx)
-        })))
-        .child(row().gap(4.0).children(positions.iter().map(|&(lbl, p)| {
-            let s = store.clone();
-            let sc = scope.clone();
-            let mut b = Button::new(lbl)
-                .key(format!("sz-pos-{}", p.as_str()))
-                .size(ComponentSize::Small)
-                .on_press_any(move |_| {
-                    s.update_in_place(&sc, UI_STATE_KEY, FormDocUiState::default, |u| {
-                        u.size_label_pos = p;
-                    });
-                });
-            if ui.size_label_pos == p {
-                b = b.primary().plain(true);
-            }
-            b.build(cx)
-        })));
+        .child(size_rg_el)
+        .child(pos_rg_el);
 
     let form_el = Form::new()
         .key(fk)
@@ -728,20 +938,45 @@ fn build_size_control(cx: &UiCtx) -> El {
             FormItem::labeled("Activity name")
                 .key("sz-name")
                 .prop("name")
-                .child_fn(move |icx| {
-                    form_text_input("sz-name-in", fk, "name", "Activity name", false, None, icx)
-                }),
+                .child_fn(move |icx| form_text_input("sz-name-in", fk, "name", "", false, None, icx)),
         )
         .item(
             FormItem::labeled("Activity zone")
                 .key("sz-zone")
                 .prop("region")
                 .child_fn(move |icx| {
-                    single_choice_chips(
+                    form_select(
                         "sz-z",
                         fk,
                         "region",
+                        "please select your zone",
                         &[("Zone one", "shanghai"), ("Zone two", "beijing")],
+                        icx,
+                    )
+                }),
+        )
+        .item(
+            FormItem::labeled("Activity time")
+                .key("sz-time")
+                .children_fn(move |icx| {
+                    vec![
+                        form_date_picker("sz-date-in", fk, "date1", "Pick a date", 195.0, icx),
+                        text("-").color(icx.theme().text_color_secondary),
+                        form_time_picker("sz-time-in", fk, "date2", "Pick a time", 195.0, icx),
+                    ]
+                }),
+        )
+        .item(
+            FormItem::labeled("Activity type")
+                .key("sz-type")
+                .prop("type")
+                .child_fn(move |icx| {
+                    form_checkbox_group(
+                        "sz-type-grp",
+                        fk,
+                        "type",
+                        &["Online activities", "Promotion activities"],
+                        true,
                         icx,
                     )
                 }),
@@ -751,11 +986,12 @@ fn build_size_control(cx: &UiCtx) -> El {
                 .key("sz-res")
                 .prop("resource")
                 .child_fn(move |icx| {
-                    single_choice_chips(
+                    form_radio_group(
                         "sz-r",
                         fk,
                         "resource",
-                        &[("Sponsor", "sponsor"), ("Venue", "venue")],
+                        &[("Sponsor", "Sponsor"), ("Venue", "Venue")],
+                        true,
                         icx,
                     )
                 }),
@@ -776,46 +1012,28 @@ fn build_validation(cx: &UiCtx) -> El {
     let store = cx.store().clone();
     let scope = cx.scope().to_owned();
     let loc = cx.locale().form.clone();
-    let ui = store.get::<FormDocUiState>(&scope, UI_STATE_KEY).unwrap_or_default();
 
     let (s_sub, sc_sub, l_sub) = (store.clone(), scope.clone(), loc);
-    let (s_clr, sc_clr) = (store.clone(), scope.clone());
     let (s_rst, sc_rst) = (store.clone(), scope.clone());
-    let (s_ast, sc_ast) = (store.clone(), scope.clone());
-
-    let ast_bar = row().flex_wrap().gap(8.0).center_y().child(
-        Button::new(format!("Asterisk: {}", ui.asterisk_pos.as_str()))
-            .key("val-ast-toggle")
-            .size(ComponentSize::Small)
-            .on_press_any(move |_| {
-                s_ast.update_in_place(&sc_ast, UI_STATE_KEY, FormDocUiState::default, |u| {
-                    u.asterisk_pos = match u.asterisk_pos {
-                        FormAsteriskPosition::Left => FormAsteriskPosition::Right,
-                        FormAsteriskPosition::Right => FormAsteriskPosition::Left,
-                    };
-                });
-            })
-            .build(cx),
-    );
+    let (s_loc, sc_loc) = (store.clone(), scope.clone());
+    let cur_location = FormState::load(&store, &scope, fk).value("location").to_owned();
 
     let form_el = Form::new()
         .key(fk)
         .label_width_auto()
         .max_width(DEMO_MAX_WIDTH)
-        .status_icon(true)
-        .require_asterisk_position(ui.asterisk_pos)
         .item(
             FormItem::labeled("Activity name")
                 .key("val-name")
                 .prop("name")
                 .initial_value("Hello")
                 .rules(vec![
-                    FormRule::required(),
+                    FormRule::required_msg("Please input Activity name"),
                     FormRule::min_len_msg(3, "Length should be 3 to 5"),
                     FormRule::max_len_msg(5, "Length should be 3 to 5"),
                 ])
                 .child_fn(move |icx| {
-                    form_text_input("val-name-in", fk, "name", "Type 3-5 chars", false, None, icx)
+                    form_text_input("val-name-in", fk, "name", "", false, None, icx)
                 }),
         )
         .item(
@@ -824,11 +1042,98 @@ fn build_validation(cx: &UiCtx) -> El {
                 .prop("region")
                 .rule(FormRule::required_msg("Please select Activity zone"))
                 .child_fn(move |icx| {
-                    single_choice_chips(
+                    form_select(
                         "val-z",
                         fk,
                         "region",
+                        "Activity zone",
                         &[("Zone one", "shanghai"), ("Zone two", "beijing")],
+                        icx,
+                    )
+                }),
+        )
+        .item(
+            FormItem::labeled("Activity count")
+                .key("val-count")
+                .prop("count")
+                .rule(FormRule::required_msg("Please select Activity count"))
+                .child_fn(move |icx| {
+                    form_select_v2("val-count-in", fk, "count", "Activity count", 100, icx)
+                }),
+        )
+        .item(
+            FormItem::labeled("Activity time")
+                .key("val-time")
+                .required(true)
+                .children_fn(move |icx| {
+                    vec![
+                        form_date_picker("val-date-in", fk, "date1", "Pick a date", 190.0, icx),
+                        text("-").color(icx.theme().text_color_secondary),
+                        form_time_picker("val-time-in", fk, "date2", "Pick a time", 190.0, icx),
+                    ]
+                }),
+        )
+        .item(
+            FormItem::labeled("Instant delivery")
+                .key("val-delivery")
+                .prop("delivery")
+                .child_fn(move |icx| form_switch("val-deliv", fk, "delivery", icx)),
+        )
+        .item(
+            FormItem::labeled("Activity location")
+                .key("val-location")
+                .prop("location")
+                .rule(FormRule::required_msg("Please select a location"))
+                .child_fn(move |icx| {
+                    Segmented::new()
+                        .key("val-loc-seg")
+                        .options(["Home", "Company", "School"])
+                        .value(cur_location)
+                        .on_change_any(move |_, next, _| {
+                            s_loc.update_in_place(&sc_loc, fk, FormState::default, |fs| {
+                                fs.set_value("location", next);
+                                fs.errors.remove("location");
+                                fs.statuses.remove("location");
+                            });
+                        })
+                        .build(icx)
+                }),
+        )
+        .item(
+            FormItem::labeled("Activity type")
+                .key("val-type")
+                .prop("type")
+                .rule(FormRule::required_msg(
+                    "Please select at least one activity type",
+                ))
+                .child_fn(move |icx| {
+                    form_checkbox_group(
+                        "val-type-grp",
+                        fk,
+                        "type",
+                        &[
+                            "Online activities",
+                            "Promotion activities",
+                            "Offline activities",
+                            "Simple brand exposure",
+                        ],
+                        false,
+                        icx,
+                    )
+                }),
+        )
+        .item(
+            FormItem::labeled("Resources")
+                .key("val-resource")
+                .prop("resource")
+                .rule(FormRule::required_msg("Please select activity resource"))
+                .child_fn(move |icx| {
+                    form_radio_group(
+                        "val-res",
+                        fk,
+                        "resource",
+                        &[("Sponsorship", "Sponsorship"), ("Venue", "Venue")],
+                        false,
                         icx,
                     )
                 }),
@@ -837,15 +1142,12 @@ fn build_validation(cx: &UiCtx) -> El {
             FormItem::labeled("Activity form")
                 .key("val-desc")
                 .prop("desc")
-                .rule(FormRule::required())
-                .child_fn(move |icx| {
-                    form_text_input("val-desc-in", fk, "desc", "Describe activity", false, None, icx)
-                }),
+                .rule(FormRule::required_msg("Please input activity form"))
+                .child_fn(move |icx| form_textarea("val-desc-in", fk, "desc", 2, icx)),
         )
         .item(FormItem::new().key("val-actions").children_fn(move |icx| {
             let (s1, sc1, l1) = (s_sub.clone(), sc_sub.clone(), l_sub.clone());
-            let (s2, sc2) = (s_clr.clone(), sc_clr.clone());
-            let (s3, sc3) = (s_rst.clone(), sc_rst.clone());
+            let (s2, sc2) = (s_rst.clone(), sc_rst.clone());
             vec![
                 Button::new("Create")
                     .key("val-submit")
@@ -861,25 +1163,18 @@ fn build_validation(cx: &UiCtx) -> El {
                         );
                     })
                     .build(icx),
-                Button::new("Clear")
-                    .key("val-clear")
-                    .on_press_any(move |_| {
-                        FormState::clear_validate_in_store(&s2, &sc2, fk, &[]);
-                        let _ = s2.remove::<(bool, String)>(&sc2, &format!("{STATUS_KEY_PREFIX}validation"));
-                    })
-                    .build(icx),
                 Button::new("Reset")
                     .key("val-reset")
                     .on_press_any(move |_| {
-                        FormState::reset_in_store(&s3, &sc3, fk);
-                        let _ = s3.remove::<(bool, String)>(&sc3, &format!("{STATUS_KEY_PREFIX}validation"));
+                        FormState::reset_in_store(&s2, &sc2, fk);
+                        let _ = s2.remove::<(bool, String)>(&sc2, &format!("{STATUS_KEY_PREFIX}validation"));
                     })
                     .build(icx),
             ]
         }))
         .build(cx);
 
-    let mut wrap = col().w_full().gap(12.0).child(ast_bar).child(form_el);
+    let mut wrap = col().w_full().gap(10.0).child(form_el);
     if let Some(badge) = status_badge("validation", cx) {
         wrap = wrap.child(badge);
     }
@@ -1176,7 +1471,7 @@ fn build_accessibility(cx: &UiCtx) -> El {
         .max_width(DEMO_MAX_WIDTH)
         .child(
             el().w_full().pb(12.0).child(
-                Alert::new("\"Full Name\" label is attached to the single input below:")
+                Alert::new("\"Full Name\" label is automatically attached to the input:")
                     .key("a11y-alert-1")
                     .info()
                     .show_icon(true)
@@ -1189,12 +1484,12 @@ fn build_accessibility(cx: &UiCtx) -> El {
                 .key("a11y-full")
                 .prop("fullName")
                 .child_fn(move |icx| {
-                    form_text_input("a11y-full-in", fk, "fullName", "Full Name", false, None, icx)
+                    form_text_input("a11y-full-in", fk, "fullName", "", false, None, icx)
                 }),
         )
         .child(
             el().w_full().pb(12.0).child(
-                Alert::new("\"Your Information\" labels the group; each child input defines its own accessible label.")
+                Alert::new("\"Your Information\" serves as a label for the group of inputs.")
                     .key("a11y-alert-2")
                     .info()
                     .show_icon(true)

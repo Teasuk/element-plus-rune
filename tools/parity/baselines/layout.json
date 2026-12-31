@@ -1,0 +1,11 @@
+{
+  "component": "layout",
+  "mapped_demos": 6,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 6,
+  "total_findings": 102,
+  "findings_by_category": {
+    "extra-element": 102
+  }
+}

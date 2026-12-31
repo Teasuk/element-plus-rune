@@ -927,8 +927,8 @@ impl Mention {
 
         let fg_color = FieldChrome::text_color(theme, self.variant, status, disabled);
         let base_font = theme.font_base();
-        let line_h = (base_font.size * theme.font_line_height_primary).ceil();
-        let textarea_h = ((self.rows as f32) * line_h + 12.0).max(DEFAULT_TEXTAREA_MIN_HEIGHT);
+        let line_h = (base_font.size * 1.5).ceil();
+        let textarea_h = ((self.rows as f32) * line_h).max(DEFAULT_TEXTAREA_MIN_HEIGHT);
 
         let mut field_input = if let Some((edit, lens)) = edit_binding {
             let mut ti = text_input(&edit, base_font)

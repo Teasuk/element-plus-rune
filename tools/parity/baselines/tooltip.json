@@ -1,0 +1,13 @@
+{
+  "component": "tooltip",
+  "mapped_demos": 10,
+  "missing_demos": 0,
+  "passed_scenarios": 7,
+  "total_scenarios": 10,
+  "total_findings": 24,
+  "findings_by_category": {
+    "extra-element": 2,
+    "layout-major": 20,
+    "layout-minor": 2
+  }
+}

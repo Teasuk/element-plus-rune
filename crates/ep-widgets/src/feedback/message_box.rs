@@ -357,8 +357,8 @@ impl MessageBox {
     /// Parses a safe HTML subset (`<strong>`/`<b>`, `<i>`/`<em>`, `<span style="color:...">`,
     /// `<p>`, `<br>`) when rendering text messages (`dangerouslyUseHTMLString`).
     ///
-    /// Unknown tags are stripped and `<script>` / `<style>` elements (including their body)
-    /// are dropped safely.
+    /// Unknown tags are stripped and dangerous containers (`<script>`, `<style>`, `<iframe>`,
+    /// `<object>`, `<embed>`, `<svg>`, `<noscript>`) including their body are dropped safely.
     pub fn dangerously_use_html_string(mut self, enabled: bool) -> Self {
         self.dangerously_use_html_string = enabled;
         self
@@ -1768,7 +1768,10 @@ fn parse_safe_html(input: &str) -> Vec<Vec<HtmlRun>> {
             _ => {
                 if !is_closing
                     && !is_self_closing
-                    && matches!(tag_name.as_str(), "script" | "style")
+                    && matches!(
+                        tag_name.as_str(),
+                        "script" | "style" | "iframe" | "object" | "embed" | "svg" | "noscript"
+                    )
                 {
                     if let Some(skip) = find_closing_raw_tag(next_rest, &tag_name) {
                         rest = &next_rest[skip..];
@@ -2373,7 +2376,7 @@ mod tests {
         assert_eq!(nested_color[0][2].color, Some(rgba(255, 0, 0, 1.0)));
 
         let sanitized = parse_safe_html(
-            "<script>alert('xss')</script><style>.a{color:red}</style><img src=x onerror=alert(1)><a href=\"javascript:bad()\">safe</a>&amp;&lt;ok&gt;",
+            "<script>alert('xss')</script><style>.a{color:red}</style><iframe src=x>ifrm</iframe><object>obj</object><embed>emb</embed><svg><text>svgtxt</text></svg><noscript>nosc</noscript><img src=x onerror=alert(1)><a href=\"javascript:bad()\">safe</a>&amp;&lt;ok&gt;",
         );
         assert_eq!(sanitized.len(), 1);
         assert_eq!(sanitized[0].len(), 1);

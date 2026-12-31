@@ -467,7 +467,7 @@ impl InputNumber {
         let readonly = self.readonly;
         let h = theme.size_height(size);
         let radius = theme.border_radius_base;
-        let r_in = (radius - 1.0).max(0.0);
+        let r_in = radius;
         let width = self.width.unwrap_or(default_width(size));
         let font_size = match size {
             ComponentSize::Small => theme.font_size_extra_small,

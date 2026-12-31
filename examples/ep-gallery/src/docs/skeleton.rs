@@ -516,28 +516,30 @@ fn build_rendering_with_data(cx: &UiCtx) -> El {
     let cards = row()
         .w_full()
         .min_w(0.0)
-        .flex_wrap()
-        .gap(12.0)
-        .child(sample_media_card(
+        .gap(8.0)
+        .child(sample_data_card(
             "sk-data-card-0",
             "Deer",
-            "Forest reserve",
+            "Thu Dec 31 2026",
+            "Operation button",
             theme.success.light_8,
             theme.success.base,
             cx,
         ))
-        .child(sample_media_card(
+        .child(sample_data_card(
             "sk-data-card-1",
             "Horse",
-            "Meadow trail",
+            "Thu Dec 31 2026",
+            "Operation button",
             theme.primary.light_8,
             theme.primary.base,
             cx,
         ))
-        .child(sample_media_card(
+        .child(sample_data_card(
             "sk-data-card-2",
             "Mountain Lion",
-            "Alpine ridge",
+            "Thu Dec 31 2026",
+            "Operation button",
             theme.warning.light_8,
             theme.warning.base,
             cx,
@@ -561,28 +563,11 @@ fn build_rendering_with_data(cx: &UiCtx) -> El {
                         "Click me to reload"
                     })
                     .key("sk-data-reload-btn")
-                    .button_type(ButtonType::Primary)
-                    .plain(!st.data_loading)
                     .on_press_any(move |_| {
                         update_state(&store, &scope, |d| d.data_loading = !d.data_loading);
                     })
                     .build(cx),
-                )
-                .child(pill_badge(
-                    if st.data_loading { "loading = true" } else { "loading = false" },
-                    if st.data_loading {
-                        theme.info.light_9
-                    } else {
-                        theme.success.light_9
-                    },
-                    if st.data_loading {
-                        theme.info.base
-                    } else {
-                        theme.success.base
-                    },
-                    None,
-                    cx,
-                )),
+                ),
         )
         .child(
             Skeleton::new()
@@ -590,7 +575,7 @@ fn build_rendering_with_data(cx: &UiCtx) -> El {
                 .loading(st.data_loading)
                 .count(3)
                 .horizontal(true)
-                .group_gap(12.0)
+                .group_gap(8.0)
                 .template_builder(|inner_cx, idx, anim| {
                     card_skeleton_template(&format!("sk-data-tpl-{idx}"), 180.0, anim, inner_cx)
                 })
@@ -608,6 +593,9 @@ fn build_avoiding_rendering_bouncing(cx: &UiCtx) -> El {
             loading: st.bounce_loading,
             elapsed_ms: st.bounce_elapsed_ms,
             label: "throttle = 500ms",
+            card_meta: "Thu Dec 31 2026",
+            card_btn: "operation button",
+            show_controls: false,
             on_toggle: |d, on| {
                 d.bounce_loading = on;
                 d.bounce_elapsed_ms = 0;
@@ -627,6 +615,9 @@ fn build_initial_rendering_loading(cx: &UiCtx) -> El {
             loading: st.initial_loading,
             elapsed_ms: st.initial_elapsed_ms,
             label: "{ leading: 500, initVal: true }",
+            card_meta: "{ leading: 500, initVal: true }",
+            card_btn: "Action",
+            show_controls: true,
             on_toggle: |d, on| {
                 d.initial_loading = on;
                 d.initial_elapsed_ms = 0;
@@ -646,6 +637,9 @@ fn build_leading_trailing_without_bouncing(cx: &UiCtx) -> El {
             loading: st.lt_loading,
             elapsed_ms: st.lt_elapsed_ms,
             label: "{ leading: 500, trailing: 500, initVal: true }",
+            card_meta: "{ leading: 500, trailing: 500, initVal: true }",
+            card_btn: "Action",
+            show_controls: true,
             on_toggle: |d, on| {
                 d.lt_loading = on;
                 d.lt_elapsed_ms = 0;
@@ -662,6 +656,9 @@ struct ThrottleDemoSpec {
     loading: bool,
     elapsed_ms: u64,
     label: &'static str,
+    card_meta: &'static str,
+    card_btn: &'static str,
+    show_controls: bool,
     on_toggle: fn(&mut SkeletonDemoState, bool),
     on_step: fn(&mut SkeletonDemoState, u64),
 }
@@ -679,62 +676,67 @@ fn build_throttle_demo(spec: ThrottleDemoSpec, cx: &UiCtx) -> El {
     let scope_sw = cx.scope().to_owned();
     let on_toggle = spec.on_toggle;
 
-    let store_0 = cx.store().clone();
-    let scope_0 = cx.scope().to_owned();
-    let on_step_0 = spec.on_step;
+    let mut header = row()
+        .flex_wrap()
+        .gap(10.0)
+        .center_y()
+        .child(
+            text(if is_zh { "切换加载状态" } else { "Switch Loading" })
+                .font(theme.font_base())
+                .color(theme.text_color_regular),
+        )
+        .child(
+            Switch::new()
+                .key(format!("{}-switch", spec.id_prefix))
+                .checked(spec.loading)
+                .on_change_handler(move |v: SwitchValue, _| {
+                    let on = v.as_bool().unwrap_or(false);
+                    update_state(&store_sw, &scope_sw, |d| on_toggle(d, on));
+                })
+                .build(cx),
+        );
 
-    let store_500 = cx.store().clone();
-    let scope_500 = cx.scope().to_owned();
-    let on_step_500 = spec.on_step;
+    if spec.show_controls {
+        header = header
+            .child(pill_badge(
+                spec.label,
+                theme.fill_color_light,
+                theme.text_color_secondary,
+                Some(theme.border_color_lighter),
+                cx,
+            ))
+            .child(pill_badge(
+                &format!("elapsed: {}ms -> uiLoading={ui_loading}", spec.elapsed_ms),
+                if ui_loading {
+                    theme.primary.light_9
+                } else {
+                    theme.success.light_9
+                },
+                if ui_loading {
+                    theme.primary.base
+                } else {
+                    theme.success.base
+                },
+                None,
+                cx,
+            ));
+    }
 
-    col()
+    let mut container = col()
         .w_full()
         .min_w(0.0)
         .gap(14.0)
-        .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .center_y()
-                .child(
-                    text(if is_zh { "切换加载状态" } else { "Switch Loading" })
-                        .font(theme.font_base())
-                        .color(theme.text_color_regular),
-                )
-                .child(
-                    Switch::new()
-                        .key(format!("{}-switch", spec.id_prefix))
-                        .checked(spec.loading)
-                        .on_change_handler(move |v: SwitchValue, _| {
-                            let on = v.as_bool().unwrap_or(false);
-                            update_state(&store_sw, &scope_sw, |d| on_toggle(d, on));
-                        })
-                        .build(cx),
-                )
-                .child(pill_badge(
-                    spec.label,
-                    theme.fill_color_light,
-                    theme.text_color_secondary,
-                    Some(theme.border_color_lighter),
-                    cx,
-                ))
-                .child(pill_badge(
-                    &format!("elapsed: {}ms -> uiLoading={ui_loading}", spec.elapsed_ms),
-                    if ui_loading {
-                        theme.primary.light_9
-                    } else {
-                        theme.success.light_9
-                    },
-                    if ui_loading {
-                        theme.primary.base
-                    } else {
-                        theme.success.base
-                    },
-                    None,
-                    cx,
-                )),
-        )
-        .child(
+        .child(header);
+
+    if spec.show_controls {
+        let store_0 = cx.store().clone();
+        let scope_0 = cx.scope().to_owned();
+        let on_step_0 = spec.on_step;
+        let store_500 = cx.store().clone();
+        let scope_500 = cx.scope().to_owned();
+        let on_step_500 = spec.on_step;
+
+        container = container.child(
             row()
                 .flex_wrap()
                 .gap(8.0)
@@ -769,30 +771,44 @@ fn build_throttle_demo(spec: ThrottleDemoSpec, cx: &UiCtx) -> El {
                         })
                         .build(cx),
                 ),
+        );
+    }
+
+    let card = if spec.show_controls {
+        sample_media_card(
+            &format!("{}-card", spec.id_prefix),
+            "Delicious hamburger",
+            spec.card_meta,
+            theme.warning.light_8,
+            theme.warning.base,
+            cx,
         )
-        .child(
-            Skeleton::new()
-                .key(format!("{}-sk", spec.id_prefix))
-                .width(240.0)
-                .loading(spec.loading)
-                .throttle(spec.throttle)
-                .throttle_elapsed_ms(spec.elapsed_ms)
-                .template(card_skeleton_template(
-                    &format!("{}-tpl", spec.id_prefix),
-                    240.0,
-                    false,
-                    cx,
-                ))
-                .child(sample_media_card(
-                    &format!("{}-card", spec.id_prefix),
-                    "Delicious hamburger",
-                    spec.label,
-                    theme.warning.light_8,
-                    theme.warning.base,
-                    cx,
-                ))
-                .build(cx),
+    } else {
+        sample_official_card(
+            &format!("{}-card", spec.id_prefix),
+            "Delicious hamburger",
+            spec.card_meta,
+            spec.card_btn,
+            cx,
         )
+    };
+
+    container.child(
+        Skeleton::new()
+            .key(format!("{}-sk", spec.id_prefix))
+            .width(240.0)
+            .loading(spec.loading)
+            .throttle(spec.throttle)
+            .throttle_elapsed_ms(spec.elapsed_ms)
+            .template(card_skeleton_template(
+                &format!("{}-tpl", spec.id_prefix),
+                240.0,
+                false,
+                cx,
+            ))
+            .child(card)
+            .build(cx),
+    )
 }
 
 fn card_skeleton_template(key: &str, image_h: f32, animated: bool, cx: &UiCtx) -> El {
@@ -846,6 +862,108 @@ fn card_skeleton_template(key: &str, image_h: f32, animated: bool, cx: &UiCtx) -
                         ),
                 ),
         )
+}
+
+fn sample_data_card(
+    key: &str,
+    title: &str,
+    meta: &str,
+    btn_label: &str,
+    banner_bg: rune::Color,
+    accent: rune::Color,
+    cx: &UiCtx,
+) -> El {
+    let theme = cx.theme();
+    let card = col()
+        .key(key.to_owned())
+        .grow(1.0)
+        .min_w(0.0)
+        .radius(theme.border_radius_base)
+        .border(1.0, theme.border_color_light)
+        .fill(theme.bg_color)
+        .clip_soft(0.0)
+        .child(
+            el().w_full()
+                .h(140.0)
+                .fill(banner_bg)
+                .center()
+                .child(
+                    ElIcon::new(&icons::PICTURE_FILLED)
+                        .size(48.0)
+                        .color(accent)
+                        .build(cx),
+                ),
+        )
+        .child(
+            col()
+                .w_full()
+                .min_w(0.0)
+                .padding(14.0)
+                .gap(4.0)
+                .child(
+                    text(title)
+                        .font(theme.font_base())
+                        .color(theme.text_color_primary),
+                )
+                .child(
+                    text(meta)
+                        .font(theme.font_base())
+                        .color(theme.text_color_primary),
+                )
+                .child(
+                    row().w_full().justify_start().child(
+                        Button::new(btn_label)
+                            .key(format!("{key}/btn"))
+                            .text(true)
+                            .build(cx),
+                    ),
+                ),
+        );
+    theme.apply_shadow(card, &theme.box_shadow_light).shadow_outside()
+}
+
+fn sample_official_card(
+    key: &str,
+    title: &str,
+    meta: &str,
+    btn_label: &str,
+    cx: &UiCtx,
+) -> El {
+    let theme = cx.theme();
+    let card = col()
+        .key(key.to_owned())
+        .w(240.0)
+        .min_w(0.0)
+        .radius(theme.border_radius_base)
+        .border(1.0, theme.border_color_light)
+        .fill(theme.bg_color)
+        .clip_soft(0.0)
+        .child(
+            col()
+                .w_full()
+                .min_w(0.0)
+                .padding(14.0)
+                .gap(4.0)
+                .child(
+                    text(title)
+                        .font(theme.font_base())
+                        .color(theme.text_color_primary),
+                )
+                .child(
+                    text(meta)
+                        .font(theme.font_base())
+                        .color(theme.text_color_primary),
+                )
+                .child(
+                    row().w_full().justify_start().child(
+                        Button::new(btn_label)
+                            .key(format!("{key}/btn"))
+                            .text(true)
+                            .build(cx),
+                    ),
+                ),
+        );
+    theme.apply_shadow(card, &theme.box_shadow_light).shadow_outside()
 }
 
 fn sample_media_card(

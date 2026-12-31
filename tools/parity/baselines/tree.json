@@ -1,0 +1,15 @@
+{
+  "component": "tree",
+  "mapped_demos": 12,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 12,
+  "total_findings": 573,
+  "findings_by_category": {
+    "layout-minor": 92,
+    "typography": 92,
+    "extra-element": 155,
+    "layout-major": 192,
+    "missing-element": 42
+  }
+}

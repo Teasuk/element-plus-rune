@@ -54,6 +54,37 @@ def _is_transparent(hex8: str) -> bool:
     return hex8_to_rgba(hex8)[3] == 0
 
 
+def _resolve_border_color(el: dict[str, Any]) -> str | None:
+    """Returns the first visible border color across all 4 sides, or `None` if no side draws."""
+    bws = el.get("borderWidths") or []
+    bcs = el.get("borderColors")
+    if isinstance(bcs, list) and len(bcs) == 4 and len(bws) >= 4:
+        for bw, bc in zip(bws, bcs):
+            if float(bw) > 0 and not _is_transparent(str(bc)):
+                return str(bc)
+        return None
+    bc = str(el.get("borderColor", "#00000000"))
+    if any(float(bw) > 0 for bw in bws) and not _is_transparent(bc):
+        return bc
+    return None
+
+
+def _has_inset_shadow(el: dict[str, Any]) -> bool:
+    return any(
+        bool(s.get("inset")) and not _is_transparent(str(s.get("color", "#00000000")))
+        for s in (el.get("shadows") or [])
+    )
+
+
+def _is_icon_only_rune_button(el: dict[str, Any]) -> bool:
+    if el["role"] != "button":
+        return False
+    rr = el["rect"]
+    rw, rh = float(rr[2]), float(rr[3])
+    is_small_square = rw > 0 and rh > 0 and abs(rw - rh) <= 2.0 and max(rw, rh) <= 56.0
+    return is_small_square or not _norm_text(el.get("text"))
+
+
 def _meaningful_elements(probe: dict[str, Any]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for el in probe.get("elements", []):
@@ -63,8 +94,7 @@ def _meaningful_elements(probe: dict[str, Any]) -> list[dict[str, Any]]:
         txt = _norm_text(el.get("name") or el.get("text"))
         has_ink = (
             not _is_transparent(el.get("fill", "#00000000"))
-            or any(float(bw) > 0 for bw in (el.get("borderWidths") or []))
-            and not _is_transparent(el.get("borderColor", "#00000000"))
+            or _resolve_border_color(el) is not None
             or bool(el.get("shadows"))
             or bool(el.get("focusVisible"))
         )
@@ -156,6 +186,28 @@ def _pair_elements(
             used_w.add(i)
             used_r.add(best_j)
 
+    # Pass 3b: pair unlabeled official icon-only buttons with nearby accessible Rune icon-only buttons
+    icon_candidates: list[tuple[float, int, int]] = []
+    for i, we in enumerate(web_els):
+        if i in used_w or we["role"] != "button" or we["_norm_text"]:
+            continue
+        wr = we["rect"]
+        wcx, wcy = wr[0] + wr[2] * 0.5, wr[1] + wr[3] * 0.5
+        for j, re_el in enumerate(rune_els):
+            if j in used_r or not _is_icon_only_rune_button(re_el):
+                continue
+            rr = re_el["rect"]
+            rcx, rcy = rr[0] + rr[2] * 0.5, rr[1] + rr[3] * 0.5
+            dist = math.hypot(rcx - wcx, rcy - wcy)
+            if dist <= 28.0:
+                icon_candidates.append((dist, i, j))
+    for _, i, j in sorted(icon_candidates):
+        if i in used_w or j in used_r:
+            continue
+        pairs.append((web_els[i], rune_els[j]))
+        used_w.add(i)
+        used_r.add(j)
+
     unmatched_w = [we for i, we in enumerate(web_els) if i not in used_w]
     unmatched_r = [re_el for j, re_el in enumerate(rune_els) if j not in used_r]
     return pairs, unmatched_w, unmatched_r
@@ -225,17 +277,30 @@ def compare_trees(
                     )
                 )
 
-        wb_on = any(float(x) > 0 for x in (we.get("borderWidths") or [])) and not _is_transparent(we.get("borderColor", "#00000000"))
-        rb_on = any(float(x) > 0 for x in (re_el.get("borderWidths") or [])) and not _is_transparent(re_el.get("borderColor", "#00000000"))
-        if wb_on or rb_on:
-            de_b = color_delta_e(we.get("borderColor", "#00000000"), re_el.get("borderColor", "#00000000"))
+        w_bc = _resolve_border_color(we)
+        r_bc = _resolve_border_color(re_el)
+        if w_bc is not None and r_bc is not None:
+            de_b = color_delta_e(w_bc, r_bc)
             worst["max_color_de"] = max(worst["max_color_de"], de_b)
             if de_b > THRESHOLDS.color_delta_e:
                 findings.append(
                     Finding(
                         component, demo, scenario, step, "color", 4, el_label,
                         f"Border color ΔE={de_b:.2f} exceeds {THRESHOLDS.color_delta_e}",
-                        expected=we.get("borderColor"), actual=re_el.get("borderColor"),
+                        expected=w_bc, actual=r_bc,
+                    )
+                )
+        elif (w_bc is not None and not _has_inset_shadow(re_el)) or (r_bc is not None and not _has_inset_shadow(we)):
+            exp_bc = w_bc or "#00000000"
+            act_bc = r_bc or "#00000000"
+            de_b = color_delta_e(exp_bc, act_bc)
+            worst["max_color_de"] = max(worst["max_color_de"], de_b)
+            if de_b > THRESHOLDS.color_delta_e:
+                findings.append(
+                    Finding(
+                        component, demo, scenario, step, "color", 4, el_label,
+                        f"Border color ΔE={de_b:.2f} exceeds {THRESHOLDS.color_delta_e}",
+                        expected=exp_bc, actual=act_bc,
                     )
                 )
 

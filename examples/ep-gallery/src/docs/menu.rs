@@ -4,7 +4,7 @@
 //! All demo state (collapse toggle and last event log) lives in `cx.store()` so every instance is
 //! genuinely interactive without modifying `GalleryState`.
 
-use element_plus_rune::basic::{Button, ButtonType};
+use element_plus_rune::form::radio::{RadioButton, RadioGroup};
 use element_plus_rune::icons;
 use element_plus_rune::navigation::menu::{Menu, MenuItem, MenuItemGroup, MenuMode, SubMenu};
 use element_plus_rune::prelude::*;
@@ -260,7 +260,7 @@ fn build_left_and_right(cx: &UiCtx) -> El {
 fn vertical_nav_nodes() -> Vec<element_plus_rune::navigation::menu::MenuNode> {
     vec![
         SubMenu::new("1", "Navigator One")
-            .icon(&icons::FOLDER)
+            .icon(&icons::catalog::LOCATION)
             .group(
                 MenuItemGroup::new("Group One")
                     .item(MenuItem::new("1-1", "item one"))
@@ -287,7 +287,8 @@ fn build_vertical(cx: &UiCtx) -> El {
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
 
     let default_sidebar = col()
-        .w_fit()
+        .grow(1.0)
+        .min_w(160.0)
         .gap(8.0)
         .child(
             text(if is_zh { "默认颜色" } else { "Default colors" })
@@ -299,16 +300,18 @@ fn build_vertical(cx: &UiCtx) -> El {
                 .key("doc-menu-vertical-default")
                 .mode(MenuMode::Vertical)
                 .default_active("2")
-                .width(220.0)
                 .children(vertical_nav_nodes())
                 .on_select_any(record_event(cx, "select"))
                 .on_open_any(record_event(cx, "open"))
                 .on_close_any(record_event(cx, "close"))
-                .build(cx),
+                .build(cx)
+                .w_full()
+                .min_w(0.0),
         );
 
     let custom_sidebar = col()
-        .w_fit()
+        .grow(1.0)
+        .min_w(160.0)
         .gap(8.0)
         .child(
             text(if is_zh { "自定义颜色" } else { "Custom colors" })
@@ -320,7 +323,6 @@ fn build_vertical(cx: &UiCtx) -> El {
                 .key("doc-menu-vertical-custom")
                 .mode(MenuMode::Vertical)
                 .default_active("2")
-                .width(220.0)
                 .background_color(hex(0x545c64))
                 .text_color(Color::WHITE)
                 .active_text_color(hex(0xffd04b))
@@ -328,13 +330,15 @@ fn build_vertical(cx: &UiCtx) -> El {
                 .on_select_any(record_event(cx, "select"))
                 .on_open_any(record_event(cx, "open"))
                 .on_close_any(record_event(cx, "close"))
-                .build(cx),
+                .build(cx)
+                .w_full()
+                .min_w(0.0),
         );
 
     row()
         .w_full()
         .flex_wrap()
-        .gap(32.0)
+        .gap(0.0)
         .child(default_sidebar)
         .child(custom_sidebar)
 }
@@ -347,33 +351,21 @@ fn build_collapse(cx: &UiCtx) -> El {
         .unwrap_or(true);
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
 
-    let st_exp = store.clone();
-    let sc_exp = scope.clone();
-    let expand_btn = Button::new(if is_zh { "展开" } else { "expand" })
-        .key("doc-menu-btn-expand")
-        .button_type(if !is_collapse {
-            ButtonType::Primary
-        } else {
-            ButtonType::Default
-        })
-        .icon(&icons::EXPAND)
-        .on_press_any(move |_| {
-            st_exp.set(&sc_exp, KEY_COLLAPSE_STATE, false);
-        })
-        .build(cx);
-
-    let st_col = store.clone();
-    let sc_col = scope.clone();
-    let collapse_btn = Button::new(if is_zh { "折叠" } else { "collapse" })
-        .key("doc-menu-btn-collapse")
-        .button_type(if is_collapse {
-            ButtonType::Primary
-        } else {
-            ButtonType::Default
-        })
-        .icon(&icons::FOLD)
-        .on_press_any(move |_| {
-            st_col.set(&sc_col, KEY_COLLAPSE_STATE, true);
+    let toggle_group = RadioGroup::new()
+        .key("doc-menu-collapse-toggle")
+        .model_value(if is_collapse { "collapse" } else { "expand" })
+        .button(
+            RadioButton::new(if is_zh { "展开" } else { "expand" })
+                .key("doc-menu-btn-expand")
+                .value("expand"),
+        )
+        .button(
+            RadioButton::new(if is_zh { "折叠" } else { "collapse" })
+                .key("doc-menu-btn-collapse")
+                .value("collapse"),
+        )
+        .on_change_any(move |_, val, _| {
+            store.set(&scope, KEY_COLLAPSE_STATE, val == "collapse");
         })
         .build(cx);
 
@@ -392,8 +384,8 @@ fn build_collapse(cx: &UiCtx) -> El {
 
     col()
         .w_full()
-        .gap(16.0)
-        .child(row().gap(8.0).child(expand_btn).child(collapse_btn))
+        .gap(20.0)
+        .child(toggle_group)
         .child(menu)
 }
 

@@ -18,7 +18,7 @@ use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, col, row, text};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
@@ -30,7 +30,6 @@ struct ProgressDemoState {
     dashboard_pct: f32,
     dashboard_auto_pct: f32,
     striped_pct: f32,
-    indeterminate_active: bool,
 }
 
 impl Default for ProgressDemoState {
@@ -38,9 +37,8 @@ impl Default for ProgressDemoState {
         Self {
             custom_color_pct: 20.0,
             dashboard_pct: 10.0,
-            dashboard_auto_pct: 40.0,
+            dashboard_auto_pct: 0.0,
             striped_pct: 70.0,
-            indeterminate_active: true,
         }
     }
 }
@@ -431,8 +429,6 @@ fn build_dashboard(_s: &GalleryState, cx: &UiCtx) -> El {
     let scope_dec = cx.scope().to_owned();
     let store_inc = cx.store().clone();
     let scope_inc = cx.scope().to_owned();
-    let store_step = cx.store().clone();
-    let scope_step = cx.scope().to_owned();
 
     col()
         .w_full()
@@ -485,18 +481,6 @@ fn build_dashboard(_s: &GalleryState, cx: &UiCtx) -> El {
                                     });
                                 }),
                         )
-                        .build(cx),
-                )
-                .child(
-                    Button::new("Step #2 (+10%)")
-                        .key("prog-dash-step")
-                        .size(ComponentSize::Small)
-                        .plain(true)
-                        .on_press_any(move |_| {
-                            update_state(&store_step, &scope_step, |d| {
-                                d.dashboard_auto_pct = (d.dashboard_auto_pct % 100.0) + 10.0;
-                            });
-                        })
                         .build(cx),
                 ),
         )
@@ -573,71 +557,28 @@ fn build_customized_content(cx: &UiCtx) -> El {
 }
 
 fn build_indeterminate(_s: &GalleryState, cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
-    let st = read_state(cx);
-    let active = st.indeterminate_active;
-    let store = cx.store().clone();
-    let scope = cx.scope().to_owned();
-
     col()
         .w_full()
         .max_w(600.0)
         .gap(15.0)
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .center_y()
-                .child(
-                    Button::new(if active {
-                        if is_zh { "暂停动画 (0 FPS)" } else { "Pause (0 FPS)" }
-                    } else if is_zh {
-                        "启动动画"
-                    } else {
-                        "Start Animation"
-                    })
-                    .key("prog-ind-toggle")
-                    .primary()
-                    .size(ComponentSize::Small)
-                    .plain(active)
-                    .on_press_any(move |_| {
-                        update_state(&store, &scope, |d| {
-                            d.indeterminate_active = !d.indeterminate_active;
-                        });
-                    })
-                    .build(cx),
-                )
-                .child(pill_badge(
-                    if active {
-                        "indeterminate: true"
-                    } else {
-                        "indeterminate: false (0 FPS)"
-                    },
-                    if active { theme.primary.light_9 } else { theme.success.light_9 },
-                    if active { theme.primary.base } else { theme.success.base },
-                    Some(if active { theme.primary.light_5 } else { theme.success.light_5 }),
-                    cx,
-                )),
-        )
-        .child(
             Progress::new(50.0)
                 .key("prog-ind-50")
-                .indeterminate(active)
+                .indeterminate(true)
                 .build(cx),
         )
         .child(
             Progress::new(100.0)
                 .key("prog-ind-full")
                 .format(full_format)
-                .indeterminate(active)
+                .indeterminate(true)
                 .build(cx),
         )
         .child(
             Progress::new(100.0)
                 .key("prog-ind-success")
                 .status(ProgressStatus::Success)
-                .indeterminate(active)
+                .indeterminate(true)
                 .duration(5.0)
                 .build(cx),
         )
@@ -645,7 +586,7 @@ fn build_indeterminate(_s: &GalleryState, cx: &UiCtx) -> El {
             Progress::new(100.0)
                 .key("prog-ind-warning")
                 .status(ProgressStatus::Warning)
-                .indeterminate(active)
+                .indeterminate(true)
                 .duration(1.0)
                 .build(cx),
         )
@@ -653,7 +594,7 @@ fn build_indeterminate(_s: &GalleryState, cx: &UiCtx) -> El {
             Progress::new(50.0)
                 .key("prog-ind-exception")
                 .status(ProgressStatus::Exception)
-                .indeterminate(active)
+                .indeterminate(true)
                 .build(cx),
         )
 }
@@ -709,40 +650,31 @@ fn build_striped(_s: &GalleryState, cx: &UiCtx) -> El {
                 .build(cx),
         )
         .child(
-            row()
-                .flex_wrap()
-                .gap(10.0)
-                .center_y()
-                .child(
-                    ButtonGroup::new()
-                        .key("prog-str-btns")
-                        .button(
-                            Button::icon_only(&icons::MINUS)
-                                .key("prog-str-dec")
-                                .tooltip("Decrease by 10%")
-                                .on_press_any(move |_| {
-                                    update_state(&store_dec, &scope_dec, |d| {
-                                        d.striped_pct = (d.striped_pct - 10.0).clamp(0.0, 100.0);
-                                    });
-                                }),
-                        )
-                        .button(
-                            Button::icon_only(&icons::PLUS)
-                                .key("prog-str-inc")
-                                .tooltip("Increase by 10%")
-                                .on_press_any(move |_| {
-                                    update_state(&store_inc, &scope_inc, |d| {
-                                        d.striped_pct = (d.striped_pct + 10.0).clamp(0.0, 100.0);
-                                    });
-                                }),
-                        )
-                        .build(cx),
-                )
-                .child(
-                    text(format!("duration: {dur:.0}s"))
-                        .font(cx.theme().font_tabular(cx.theme().font_size_extra_small))
-                        .color(cx.theme().text_color_secondary),
-                ),
+            row().flex_wrap().gap(10.0).center_y().child(
+                ButtonGroup::new()
+                    .key("prog-str-btns")
+                    .button(
+                        Button::icon_only(&icons::MINUS)
+                            .key("prog-str-dec")
+                            .tooltip("Decrease by 10%")
+                            .on_press_any(move |_| {
+                                update_state(&store_dec, &scope_dec, |d| {
+                                    d.striped_pct = (d.striped_pct - 10.0).clamp(0.0, 100.0);
+                                });
+                            }),
+                    )
+                    .button(
+                        Button::icon_only(&icons::PLUS)
+                            .key("prog-str-inc")
+                            .tooltip("Increase by 10%")
+                            .on_press_any(move |_| {
+                                update_state(&store_inc, &scope_inc, |d| {
+                                    d.striped_pct = (d.striped_pct + 10.0).clamp(0.0, 100.0);
+                                });
+                            }),
+                    )
+                    .build(cx),
+            ),
         )
 }
 

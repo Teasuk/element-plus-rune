@@ -19,8 +19,8 @@ const BADGE_SIZE: f32 = 24.0;
 const BADGE_RING_WIDTH: f32 = 2.0;
 /// Width of horizontal custom-icon badge slot (`step.scss`: `40px`).
 const HORIZONTAL_ICON_WIDTH: f32 = 40.0;
-/// Custom icon glyph size inside a standard step badge.
-const STANDARD_ICON_SIZE: f32 = 22.0;
+/// Custom icon glyph size inside a standard step badge (`step.scss`: `25px`).
+const STANDARD_ICON_SIZE: f32 = 25.0;
 /// Built-in `Check` / `Close` status glyph size inside a `24px` concentric ring.
 const STATUS_ICON_SIZE: f32 = 13.0;
 /// Step number font size inside a `24px` concentric ring (`step.scss`: `14px`).
@@ -41,12 +41,16 @@ const HORIZONTAL_TITLE_LH: f32 = 38.0;
 const VERTICAL_TITLE_LH: f32 = 24.0;
 /// Description font size (`step.scss`: `12px`).
 const DESCRIPTION_FONT_SIZE: f32 = 12.0;
+/// Description top margin (`step.scss`: `margin-top: -5px`).
+const DESCRIPTION_MT: f32 = -5.0;
 /// Description line-height (`step.scss`: `20px`).
 const DESCRIPTION_LH: f32 = 20.0;
 /// Simple mode icon slot size (`step.scss`: `16px`).
 const SIMPLE_ICON_SIZE: f32 = 16.0;
-/// Simple mode built-in status glyph size.
-const SIMPLE_STATUS_ICON_SIZE: f32 = 14.0;
+/// Simple mode custom icon glyph size (`step.scss`: `18px`).
+const SIMPLE_CUSTOM_ICON_SIZE: f32 = 18.0;
+/// Simple mode built-in status glyph size inside the `16px` ring (`12px * scale(0.8) = 9.6px`).
+const SIMPLE_STATUS_ICON_SIZE: f32 = 10.0;
 /// Simple mode gap between icon and title (`step.scss`: `padding-right: 10px`).
 const SIMPLE_ICON_GAP: f32 = 10.0;
 /// Simple mode vertical padding (`steps.scss`: `padding: 13px 8%`).
@@ -524,8 +528,12 @@ fn build_standard_badge(
     }
 
     let inner_content = match status {
-        StepStatus::Success => rune::icon(&core_icons::CHECK, STATUS_ICON_SIZE).color(status_color),
-        StepStatus::Error => rune::icon(&core_icons::CLOSE, STATUS_ICON_SIZE).color(status_color),
+        StepStatus::Success => rune::icon(&core_icons::CHECK, STATUS_ICON_SIZE)
+            .color(status_color)
+            .mt(1.0),
+        StepStatus::Error => rune::icon(&core_icons::CLOSE, STATUS_ICON_SIZE)
+            .color(status_color)
+            .mt(1.0),
         StepStatus::Wait | StepStatus::Process | StepStatus::Finish => {
             text(format!("{}", idx + 1))
                 .font(TextStyle::new(BADGE_NUMBER_FONT_SIZE, theme.font_weight_bold).lh(BADGE_NUMBER_FONT_SIZE))
@@ -690,12 +698,13 @@ fn build_horizontal_step(
                 row()
                     .w_full()
                     .min_w(0.0)
+                    .mt(DESCRIPTION_MT)
                     .child(el().w_frac(0.20).shrink_by(0.0))
                     .child(col().grow(1.0).min_w(0.0).items_center().child(desc_el))
                     .child(el().w_frac(0.20).shrink_by(0.0)),
             );
         } else {
-            main = main.child(desc_el);
+            main = main.child(desc_el.mt(DESCRIPTION_MT));
         }
     }
 
@@ -809,7 +818,7 @@ fn build_vertical_step(
         .grow(1.0)
         .min_w(0.0)
         .pl(VERTICAL_MAIN_PL)
-        .pb(if is_last { 0.0 } else { VERTICAL_STEP_PB })
+        .pb(VERTICAL_STEP_PB)
         .child(title_el);
 
     if has_desc && let Some(desc_slot) = item.description {
@@ -819,6 +828,7 @@ fn build_vertical_step(
                 .render_styled(cx, desc_style, status_color)
                 .w_full()
                 .min_w(0.0)
+                .mt(DESCRIPTION_MT)
                 .wrap(),
         );
     }
@@ -860,23 +870,48 @@ fn build_simple_step(
     let accessible_label = step_accessible_label(idx, &item.title);
 
     // Always reserve the 16×16 icon box so transitioning to/from Check/Close never shifts titles.
-    let mut icon_slot = row()
-        .w(SIMPLE_ICON_SIZE)
-        .h(SIMPLE_ICON_SIZE)
-        .shrink_by(0.0)
-        .center();
-    if let Some(ref ic) = item.icon {
-        icon_slot = icon_slot.child(ic.render(cx, SIMPLE_ICON_SIZE, status_color));
-    } else if status == StepStatus::Success {
-        icon_slot = icon_slot
-            .child(rune::icon(&core_icons::CHECK, SIMPLE_STATUS_ICON_SIZE).color(status_color));
-    } else if status == StepStatus::Error {
-        icon_slot = icon_slot
-            .child(rune::icon(&core_icons::CLOSE, SIMPLE_STATUS_ICON_SIZE).color(status_color));
-    }
-    if let Some(k) = step_key {
-        icon_slot = icon_slot.key(format!("{k}/badge"));
-    }
+    // Non-custom steps render a transparent 16×16 `ConcentricRing` (`2px` stroke in `currentColor`,
+    // inner disk matching `theme.fill_color_light`), empty for Wait/Process/Finish (`item.vue:9-31`).
+    let icon_slot = if let Some(ref ic) = item.icon {
+        let mut slot = row()
+            .w(SIMPLE_ICON_SIZE)
+            .h(SIMPLE_ICON_SIZE)
+            .shrink_by(0.0)
+            .center()
+            .child(ic.render(cx, SIMPLE_CUSTOM_ICON_SIZE, status_color));
+        if let Some(k) = step_key {
+            slot = slot.key(format!("{k}/badge"));
+        }
+        slot
+    } else {
+        let mut ring = ConcentricRing::new(
+            SIMPLE_ICON_SIZE,
+            BADGE_RING_WIDTH,
+            status_color,
+            theme.fill_color_light,
+        );
+        match status {
+            StepStatus::Success => {
+                ring = ring.child(
+                    rune::icon(&core_icons::CHECK, SIMPLE_STATUS_ICON_SIZE)
+                        .color(status_color)
+                        .mt(1.0),
+                );
+            }
+            StepStatus::Error => {
+                ring = ring.child(
+                    rune::icon(&core_icons::CLOSE, SIMPLE_STATUS_ICON_SIZE)
+                        .color(status_color)
+                        .mt(1.0),
+                );
+            }
+            StepStatus::Wait | StepStatus::Process | StepStatus::Finish => {}
+        }
+        if let Some(k) = step_key {
+            ring = ring.key(format!("{k}/badge"));
+        }
+        ring.build().shrink_by(0.0)
+    };
 
     let title_style = build_title_style(status, SIMPLE_TITLE_LH, theme);
     let title_el = item.title.render_styled(cx, title_style, status_color);
@@ -1156,6 +1191,30 @@ mod tests {
             assert_eq!(outer.rect[2], BADGE_SIZE);
             assert_eq!(outer.rect[3], BADGE_SIZE);
             assert_eq!(inner.rect[2], BADGE_SIZE - BADGE_RING_WIDTH * 2.0);
+        }
+
+        // Verify simple mode emits 16×16 borderless ConcentricRings matching fill_color_light.
+        let light = ElTheme::light();
+        for simple_badge_key in [
+            "steps-s/step-0/badge",
+            "steps-s/step-1/badge",
+            "steps-s/step-2/badge",
+        ] {
+            let outer = els
+                .iter()
+                .find(|e| e.key.as_deref() == Some(simple_badge_key))
+                .unwrap_or_else(|| panic!("missing simple badge {simple_badge_key}"));
+            let inner_key = format!("{simple_badge_key}/inner");
+            let inner = els
+                .iter()
+                .find(|e| e.key.as_deref() == Some(inner_key.as_str()))
+                .unwrap_or_else(|| panic!("missing simple inner disk {inner_key}"));
+            assert!(outer.border_color.is_none());
+            assert!(inner.border_color.is_none());
+            assert_eq!(outer.rect[2], SIMPLE_ICON_SIZE);
+            assert_eq!(outer.rect[3], SIMPLE_ICON_SIZE);
+            assert_eq!(inner.rect[2], SIMPLE_ICON_SIZE - BADGE_RING_WIDTH * 2.0);
+            assert_eq!(inner.fill, light.fill_color_light);
         }
 
         // Verify simple mode emits arrows between steps (2 arrows for 3 steps).

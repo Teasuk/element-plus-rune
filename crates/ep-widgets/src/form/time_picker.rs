@@ -604,6 +604,9 @@ struct TimePickerState {
     hovered_slot: Option<(TimePickerRole, TimeUnit, u8)>,
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+struct TimePickerHoverState(bool);
+
 #[derive(Clone)]
 struct TriggerRectLive(Live<[f32; 4]>);
 
@@ -990,6 +993,13 @@ impl TimePicker {
         let pad_x = FieldChrome::default_pad_x(effective_size);
         let pal = FieldChrome::palette(theme, self.variant, self.status, self.disabled);
         let interactive = !self.disabled && !self.readonly;
+        let is_hovered = if self.clearable && interactive {
+            store
+                .get::<TimePickerHoverState>(&scope, &self.key)
+                .is_some_and(|h| h.0)
+        } else {
+            false
+        };
 
         let single_placeholder = self
             .placeholder
@@ -1220,7 +1230,7 @@ impl TimePicker {
             .child(prefix_el)
             .child(display_el);
 
-        if self.clearable && interactive && has_value {
+        if self.clearable && interactive && has_value && is_hovered {
             let st_clr = store.clone();
             let sc_clr = scope.clone();
             let k_clr = self.key.clone();
@@ -1454,6 +1464,29 @@ impl TimePicker {
             .focused(is_open)
             .track_focus_within(false)
             .apply(inner, cx);
+
+        let trigger_el = if self.clearable && interactive {
+            let st_h = store.clone();
+            let sc_h = scope.clone();
+            let k_h = self.key.clone();
+            trigger_el.on_hover_change_any(move |inside, tx| {
+                let prev = st_h
+                    .get::<TimePickerHoverState>(&sc_h, &k_h)
+                    .is_some_and(|h| h.0);
+                if prev == inside {
+                    tx.live_only();
+                    return;
+                }
+                if !has_value {
+                    st_h.set_silent(&sc_h, &k_h, TimePickerHoverState(inside));
+                    tx.live_only();
+                    return;
+                }
+                st_h.set(&sc_h, &k_h, TimePickerHoverState(inside));
+            })
+        } else {
+            trigger_el
+        };
 
         // Single layout observer updating both `trigger_rect` (outside-press dismiss)
         // and `PopperFrame` trigger width.
@@ -2596,7 +2629,13 @@ mod tests {
             (400.0, 200.0),
         );
         h.set_motion(false);
-        assert!(has_live_key(&h, "tp-clr/clear"));
+        assert!(!has_live_key(&h, "tp-clr/clear"), "clear button must be hidden at rest");
+        let (trig_rect, _) = h.presented("tp-clr/trigger").expect("trigger rect");
+        h.move_to(
+            trig_rect[0] + trig_rect[2] * 0.5,
+            trig_rect[1] + trig_rect[3] * 0.5,
+        );
+        assert!(has_live_key(&h, "tp-clr/clear"), "clear button must appear on hover");
         click_key(&mut h, "tp-clr/clear");
         assert!(!has_live_key(&h, "tp-clr/popup"));
         assert!(!has_live_key(&h, "tp-clr/clear"));

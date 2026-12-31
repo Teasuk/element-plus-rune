@@ -117,7 +117,7 @@ fn build_basic_usage(cx: &UiCtx) -> El {
     row()
         .w_full()
         .flex_wrap()
-        .gap(10.0)
+        .gap(12.0)
         .center_y()
         .child(
             Popover::new()
@@ -218,7 +218,7 @@ fn build_placement(cx: &UiCtx) -> El {
     col()
         .w_full()
         .max_w(600.0)
-        .gap(12.0)
+        .gap(0.0)
         .child(
             row()
                 .w_full()

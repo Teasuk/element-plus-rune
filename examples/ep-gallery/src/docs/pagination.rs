@@ -4,6 +4,7 @@
 
 use element_plus_rune::basic::{Button, ButtonType};
 use element_plus_rune::data::pagination::{Pagination, PaginationLayout};
+use element_plus_rune::form::{RadioGroup, RadioGroupType, RadioOption, Switch};
 use element_plus_rune::prelude::*;
 use rune::{El, TxHandler, col, el, row, text};
 
@@ -374,86 +375,87 @@ fn build_more_elements(doc_st: &PaginationDocState, _s: &GalleryState, cx: &UiCt
     let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
     let store = cx.store().clone();
 
-    let size_btn = |sz: ComponentSize, lbl: &'static str| {
-        let store_c = store.clone();
-        let active = doc_st.more_size == sz;
-        Button::new(lbl)
-            .key(format!("pg-more-sz-{lbl}"))
-            .size(ComponentSize::Small)
-            .button_type(if active {
-                ButtonType::Primary
-            } else {
-                ButtonType::Default
-            })
-            .plain(!active)
-            .on_press_handler(TxHandler::any(move |_| {
-                store_c.update(DOC_SCOPE, DOC_KEY, PaginationDocState::default, |st| {
-                    st.more_size = sz;
-                    st.last_event = format!("size={lbl}");
-                });
-            }))
-            .build(cx)
+    let rg_store = store.clone();
+    let active_sz = match doc_st.more_size {
+        ComponentSize::Large => "large",
+        ComponentSize::Small => "small",
+        _ => "default",
     };
+    let size_rg = RadioGroup::new()
+        .key("pg-more-sz-rg")
+        .group_type(RadioGroupType::Button)
+        .model_value(active_sz)
+        .options([
+            RadioOption::new("default", "default"),
+            RadioOption::new("large", "large"),
+            RadioOption::new("small", "small"),
+        ])
+        .on_change_any(move |_, val, _| {
+            let sz = match val {
+                "large" => ComponentSize::Large,
+                "small" => ComponentSize::Small,
+                _ => ComponentSize::Default,
+            };
+            rg_store.update(DOC_SCOPE, DOC_KEY, PaginationDocState::default, |st| {
+                st.more_size = sz;
+                st.last_event = format!("size={val}");
+            });
+        })
+        .build(cx);
 
     let bg_store = store.clone();
-    let dis_store = store.clone();
-    let controls = row()
-        .flex_wrap()
-        .gap(12.0)
+    let bg_ctrl = row()
+        .gap(8.0)
         .center_y()
         .child(
-            row()
-                .flex_wrap()
-                .gap(6.0)
-                .center_y()
-                .child(size_btn(ComponentSize::Default, "default"))
-                .child(size_btn(ComponentSize::Large, "large"))
-                .child(size_btn(ComponentSize::Small, "small")),
+            text("background:")
+                .font(theme.font_base())
+                .color(theme.text_color_regular),
         )
         .child(
-            Button::new(if doc_st.more_background {
-                "background: ON"
-            } else {
-                "background: OFF"
-            })
-            .key("pg-more-bg-toggle")
-            .size(ComponentSize::Small)
-            .button_type(if doc_st.more_background {
-                ButtonType::Primary
-            } else {
-                ButtonType::Default
-            })
-            .plain(!doc_st.more_background)
-            .on_press_handler(TxHandler::any(move |_| {
-                bg_store.update(DOC_SCOPE, DOC_KEY, PaginationDocState::default, |st| {
-                    st.more_background = !st.more_background;
-                    st.last_event = format!("background={}", st.more_background);
-                });
-            }))
-            .build(cx),
-        )
-        .child(
-            Button::new(if doc_st.more_disabled {
-                "disabled: ON"
-            } else {
-                "disabled: OFF"
-            })
-            .key("pg-more-dis-toggle")
-            .size(ComponentSize::Small)
-            .button_type(if doc_st.more_disabled {
-                ButtonType::Warning
-            } else {
-                ButtonType::Default
-            })
-            .plain(!doc_st.more_disabled)
-            .on_press_handler(TxHandler::any(move |_| {
-                dis_store.update(DOC_SCOPE, DOC_KEY, PaginationDocState::default, |st| {
-                    st.more_disabled = !st.more_disabled;
-                    st.last_event = format!("disabled={}", st.more_disabled);
-                });
-            }))
-            .build(cx),
+            Switch::new()
+                .key("pg-more-bg-toggle")
+                .checked(doc_st.more_background)
+                .on_change_handler(move |v, _| {
+                    let next = v.as_bool().unwrap_or(false);
+                    bg_store.update(DOC_SCOPE, DOC_KEY, PaginationDocState::default, |st| {
+                        st.more_background = next;
+                        st.last_event = format!("background={next}");
+                    });
+                })
+                .build(cx),
         );
+
+    let dis_store = store.clone();
+    let dis_ctrl = row()
+        .gap(8.0)
+        .center_y()
+        .child(
+            text("disabled:")
+                .font(theme.font_base())
+                .color(theme.text_color_regular),
+        )
+        .child(
+            Switch::new()
+                .key("pg-more-dis-toggle")
+                .checked(doc_st.more_disabled)
+                .on_change_handler(move |v, _| {
+                    let next = v.as_bool().unwrap_or(false);
+                    dis_store.update(DOC_SCOPE, DOC_KEY, PaginationDocState::default, |st| {
+                        st.more_disabled = next;
+                        st.last_event = format!("disabled={next}");
+                    });
+                })
+                .build(cx),
+        );
+
+    let controls = row()
+        .flex_wrap()
+        .gap(16.0)
+        .center_y()
+        .child(size_rg)
+        .child(bg_ctrl)
+        .child(dis_ctrl);
 
     let (st1, st2_p, st2_s, st3_p, st3_s, st4_p, st4_s) = (
         store.clone(),

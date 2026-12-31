@@ -142,10 +142,7 @@ fn build_basic_usage(cx: &UiCtx) -> El {
         ))
         .child(demo_labeled_row(
             "Customized initial value",
-            Slider::new()
-                .key("sl-basic-2")
-                .default_value(50.0)
-                .build(cx),
+            Slider::new().key("sl-basic-2").build(cx),
             cx,
         ))
         .child(demo_labeled_row(
@@ -219,7 +216,7 @@ fn build_range_selection(cx: &UiCtx) -> El {
 }
 
 fn build_vertical_mode(cx: &UiCtx) -> El {
-    row().w_full().max_w(600.0).py(12.0).child(
+    row().w_full().max_w(600.0).child(
         Slider::new()
             .key("sl-vert-1")
             .vertical(true)
@@ -251,7 +248,6 @@ fn build_placement(cx: &UiCtx) -> El {
     col()
         .w_full()
         .max_w(600.0)
-        .gap(12.0)
         .child(Slider::new().key("sl-place-top").placement(Placement::Top).build(cx))
         .child(Slider::new().key("sl-place-bottom").placement(Placement::Bottom).build(cx))
         .child(Slider::new().key("sl-place-right").placement(Placement::Right).build(cx))
@@ -294,24 +290,22 @@ fn build_restrict_value(cx: &UiCtx) -> El {
     col()
         .w_full()
         .max_w(600.0)
-        .gap(24.0)
+        .gap(20.0)
         .child(
-            row().py(12.0).child(
-                Slider::new()
-                    .key("sl-restrict-1")
-                    .vertical(true)
-                    .height(200.0)
-                    .default_value(37.0)
-                    .placement(Placement::Right)
-                    .format_tooltip(|v| format!("{}°C", v.round() as i32))
-                    .step_mark()
-                    .marks([
-                        (0.0, SliderMark::new("0°C")),
-                        (37.0, SliderMark::new("37°C")),
-                        (100.0, SliderMark::new("100°C")),
-                    ])
-                    .build(cx),
-            ),
+            Slider::new()
+                .key("sl-restrict-1")
+                .vertical(true)
+                .height(200.0)
+                .default_value(37.0)
+                .placement(Placement::Right)
+                .format_tooltip(|v| format!("{}°C", v.round() as i32))
+                .step_mark()
+                .marks([
+                    (0.0, SliderMark::new("0°C")),
+                    (37.0, SliderMark::new("37°C")),
+                    (100.0, SliderMark::new("100°C")),
+                ])
+                .build(cx),
         )
         .child(
             Slider::new()

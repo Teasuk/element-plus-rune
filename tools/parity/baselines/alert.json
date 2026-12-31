@@ -1,0 +1,13 @@
+{
+  "component": "alert",
+  "mapped_demos": 7,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 7,
+  "total_findings": 64,
+  "findings_by_category": {
+    "layout-major": 33,
+    "extra-element": 29,
+    "layout-minor": 2
+  }
+}

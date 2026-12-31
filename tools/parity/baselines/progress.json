@@ -1,0 +1,16 @@
+{
+  "component": "progress",
+  "mapped_demos": 8,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 8,
+  "total_findings": 95,
+  "findings_by_category": {
+    "layout-major": 56,
+    "layout-minor": 22,
+    "typography": 4,
+    "color": 11,
+    "missing-element": 1,
+    "extra-element": 1
+  }
+}

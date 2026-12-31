@@ -5,15 +5,14 @@
 use element_plus_rune::form::{InputNumber, InputNumberControlsPosition};
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
-use rune::{El, col, row, text};
+use rune::{El, col, row};
 
-use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
+use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
 const DOC_SCOPE: &str = "doc/input-number";
 const BASIC_KEY: &str = "basic-val";
-const BASIC_LAST_KEY: &str = "basic-last";
 const CONTROLLED_KEY: &str = "controlled-val";
 const CUSTOM_KEY: &str = "custom-val";
 const AFFIX_KEY: &str = "affix-val";
@@ -126,39 +125,21 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
 }
 
 fn build_basic(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let store = cx.store().clone();
     let val = store.get_or_insert_with(DOC_SCOPE, BASIC_KEY, || 1.0_f64);
-    let last = store.get_or_insert_with(DOC_SCOPE, BASIC_LAST_KEY, || String::from("1"));
     let st_cb = store.clone();
 
-    row()
-        .flex_wrap()
-        .gap(12.0)
-        .center_y()
-        .child(
-            InputNumber::new()
-                .key("in-basic")
-                .value(val)
-                .min(1.0)
-                .max(10.0)
-                .on_change_any(move |cur, prev, _| {
-                    if let Some(v) = cur {
-                        st_cb.set(DOC_SCOPE, BASIC_KEY, v);
-                    }
-                    let cur_s = cur.map_or_else(|| "null".into(), |v| format!("{v}"));
-                    let prev_s = prev.map_or_else(|| "null".into(), |v| format!("{v}"));
-                    st_cb.set(DOC_SCOPE, BASIC_LAST_KEY, format!("{prev_s} -> {cur_s}"));
-                })
-                .build(cx),
-        )
-        .child(pill_badge(
-            &format!("change: {last}"),
-            theme.primary.light_9,
-            theme.primary.base,
-            Some(theme.primary.light_5),
-            cx,
-        ))
+    InputNumber::new()
+        .key("in-basic")
+        .value(val)
+        .min(1.0)
+        .max(10.0)
+        .on_change_any(move |cur, _prev, _| {
+            if let Some(v) = cur {
+                st_cb.set(DOC_SCOPE, BASIC_KEY, v);
+            }
+        })
+        .build(cx)
 }
 
 fn build_disabled(cx: &UiCtx) -> El {
@@ -370,7 +351,6 @@ fn build_formatter(cx: &UiCtx) -> El {
 }
 
 fn build_with_prefix_suffix(cx: &UiCtx) -> El {
-    let theme = cx.theme();
     let store = cx.store().clone();
     let num = store.get_or_insert_with(DOC_SCOPE, AFFIX_KEY, || 1.0_f64);
     let make_cb = |s: WidgetStore| {
@@ -383,7 +363,7 @@ fn build_with_prefix_suffix(cx: &UiCtx) -> El {
 
     row()
         .flex_wrap()
-        .gap(12.0)
+        .gap(8.0)
         .center_y()
         .child(
             InputNumber::new()
@@ -404,11 +384,6 @@ fn build_with_prefix_suffix(cx: &UiCtx) -> El {
                 .suffix("RMB")
                 .on_change_any(make_cb(store))
                 .build(cx),
-        )
-        .child(
-            text(format!("num = {num}"))
-                .font(theme.font_tabular(theme.font_size_extra_small))
-                .color(theme.text_color_secondary),
         )
 }
 

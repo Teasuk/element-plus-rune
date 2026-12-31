@@ -67,6 +67,7 @@ pub struct Button {
     default_button: bool,
     corners_override: Option<[f32; 4]>,
     border_sides_override: Option<[f32; 4]>,
+    padding_x_override: Option<f32>,
     press_handlers: Vec<TxHandler>,
     parts: PartModifiers<ButtonPart>,
 }
@@ -101,6 +102,7 @@ impl Button {
             default_button: false,
             corners_override: None,
             border_sides_override: None,
+            padding_x_override: None,
             press_handlers: Vec::new(),
             parts: PartModifiers::new(),
         }
@@ -297,6 +299,13 @@ impl Button {
         self
     }
 
+    /// Overrides horizontal padding (`px`), allowing non-circle icon-only buttons to use
+    /// rectangular Element Plus padding (e.g. `15.0`) instead of the default square `h × h`.
+    pub fn padding_x(mut self, pad_x: f32) -> Self {
+        self.padding_x_override = Some(pad_x.max(0.0));
+        self
+    }
+
     /// Registers a typed state mutation handler on press.
     pub fn on_press<S: 'static>(mut self, f: impl Fn(&mut S) + 'static) -> Self {
         self.press_handlers.push(TxHandler::new(move |s: &mut S, _| f(s)));
@@ -423,14 +432,14 @@ impl Button {
 
         if is_link_mode {
             container = container.px(2.0).py(2.0);
-        } else if self.circle || icon_only {
+        } else if self.circle || (icon_only && self.padding_x_override.is_none()) {
             container = container.size(h, h);
         } else {
-            let pad_x = match size {
+            let pad_x = self.padding_x_override.unwrap_or(match size {
                 ComponentSize::Large => 19.0,
                 ComponentSize::Default => 15.0,
                 ComponentSize::Small => 11.0,
-            };
+            });
             container = container.h(h).px(pad_x);
         }
 
@@ -641,11 +650,7 @@ fn ramp_for_type(theme: &ElTheme, ty: ButtonType) -> Option<ElColorRamp> {
 fn resolve_button_tokens(theme: &ElTheme, btn: &Button, disabled: bool) -> ButtonStyleTokens {
     let white = theme.color_white;
     let black = theme.color_black;
-    let default_disabled_text = if theme.dark {
-        rgba(255, 255, 255, 0.5)
-    } else {
-        theme.text_color_disabled
-    };
+    let default_disabled_text = theme.components.button_disabled_text_color;
 
     // Element Plus `color` prop custom derivation (`button-custom.ts`).
     if let Some(custom_base) = btn.color {
@@ -1182,6 +1187,12 @@ mod tests {
         assert_eq!(to_hex(dark_plain.bg), "#18222C");
         assert_eq!(to_hex(dark_plain.border.unwrap()), "#2A598A");
         assert_eq!(to_hex(dark_plain.active_bg), "#66B1FF");
+
+        // Element Plus `var.scss`: default disabled link/text uses `disabled-text-color` (`#A8ABB2`).
+        let link_dis = resolve_button_tokens(&light, &Button::new("plain").link(true), true);
+        let text_dis = resolve_button_tokens(&light, &Button::new("plain").text(true), true);
+        assert_eq!(to_hex(link_dis.fg), "#A8ABB2");
+        assert_eq!(to_hex(text_dis.fg), "#A8ABB2");
     }
 
     #[test]
@@ -1207,6 +1218,12 @@ mod tests {
                         .key("b-circ")
                         .build(&cx),
                 )
+                .child(
+                    Button::icon_only(&ep_primitives::icons::EDIT)
+                        .padding_x(15.0)
+                        .key("b-ic-rect")
+                        .build(&cx),
+                )
         }
 
         let mut rt = Runtime::new(St, view, (600.0, 80.0), Env::new(true, 1.0));
@@ -1219,5 +1236,6 @@ mod tests {
         assert_eq!(h_of("b-md"), 32.0);
         assert_eq!(h_of("b-sm"), 24.0);
         assert_eq!((w_of("b-circ"), h_of("b-circ")), (32.0, 32.0));
+        assert_eq!((w_of("b-ic-rect"), h_of("b-ic-rect")), (46.0, 32.0));
     }
 }

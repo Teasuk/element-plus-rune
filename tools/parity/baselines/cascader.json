@@ -1,0 +1,16 @@
+{
+  "component": "cascader",
+  "mapped_demos": 18,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 18,
+  "total_findings": 150,
+  "findings_by_category": {
+    "missing-element": 41,
+    "extra-element": 62,
+    "layout-major": 18,
+    "color": 11,
+    "typography": 12,
+    "layout-minor": 6
+  }
+}

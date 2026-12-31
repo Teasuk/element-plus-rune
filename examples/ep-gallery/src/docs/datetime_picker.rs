@@ -259,6 +259,27 @@ fn demo_block(label: &str, value_line: Option<&str>, content: El, cx: &UiCtx) ->
     c.child(content)
 }
 
+fn stacked_demo_block(label: &str, content: El, bordered_bottom: bool, cx: &UiCtx) -> El {
+    let theme = cx.theme();
+    let mut c = col()
+        .w_full()
+        .min_w(0.0)
+        .py(18.0)
+        .px(12.0)
+        .gap(12.0)
+        .center()
+        .child(
+            text(label.to_owned())
+                .font(theme.font_sm())
+                .color(theme.text_color_secondary),
+        )
+        .child(content);
+    if bordered_bottom {
+        c = c.border_sides([0.0, 0.0, 1.0, 0.0], theme.border_color_lighter);
+    }
+    c
+}
+
 fn single_shortcuts() -> Vec<DateTimeShortcut> {
     vec![
         DateTimeShortcut::single("Today", DateTimeValue::now),
@@ -294,58 +315,49 @@ fn range_shortcuts() -> Vec<DateTimeShortcut> {
 }
 
 fn build_date_and_time(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let sep = || el().w(1.0).h(88.0).fill(theme.border_color_lighter);
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .center_y()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "Default",
-            None,
             DateTimePicker::new("dt-basic-default")
                 .placeholder("Select date and time")
                 .on_change_any(record_single(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            true,
             cx,
         ))
-        .child(sep())
-        .child(demo_block(
+        .child(stacked_demo_block(
             "With shortcuts",
-            None,
             DateTimePicker::new("dt-basic-shortcuts")
                 .placeholder("Select date and time")
                 .shortcuts(single_shortcuts())
                 .on_change_any(record_single(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            true,
             cx,
         ))
-        .child(sep())
-        .child(demo_block(
+        .child(stacked_demo_block(
             "With default time",
-            None,
             DateTimePicker::new("dt-basic-default-time")
                 .placeholder("Select date and time")
                 .default_time(TimeValue::new(12, 0, 0))
                 .on_change_any(record_single(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            false,
             cx,
         ))
 }
 
 fn build_date_and_time_range(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let sep = || el().w(1.0).h(88.0).fill(theme.border_color_lighter);
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .center_y()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "Default",
-            None,
             DateTimePicker::range("dt-range-default")
                 .range_separator("To")
                 .start_placeholder("Start date")
@@ -357,12 +369,11 @@ fn build_date_and_time_range(cx: &UiCtx) -> El {
                 .on_range_change_any(record_range(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            true,
             cx,
         ))
-        .child(sep())
-        .child(demo_block(
+        .child(stacked_demo_block(
             "With shortcuts",
-            None,
             DateTimePicker::range("dt-range-shortcuts")
                 .range_separator("To")
                 .start_placeholder("Start date")
@@ -371,6 +382,7 @@ fn build_date_and_time_range(cx: &UiCtx) -> El {
                 .on_range_change_any(record_range(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            false,
             cx,
         ))
 }
@@ -393,15 +405,11 @@ fn build_single_panel(cx: &UiCtx) -> El {
 }
 
 fn build_default_time(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let sep = || el().w(1.0).h(88.0).fill(theme.border_color_lighter);
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .center_y()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "Start and end date time 12:00:00",
-            None,
             DateTimePicker::range("dt-deftime-uniform")
                 .start_placeholder("Start Date")
                 .end_placeholder("End Date")
@@ -409,12 +417,11 @@ fn build_default_time(cx: &UiCtx) -> El {
                 .on_range_change_any(record_range(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            true,
             cx,
         ))
-        .child(sep())
-        .child(demo_block(
+        .child(stacked_demo_block(
             "Start 12:00:00, end 08:00:00",
-            None,
             DateTimePicker::range("dt-deftime-pair")
                 .start_placeholder("Start Date")
                 .end_placeholder("End Date")
@@ -422,6 +429,7 @@ fn build_default_time(cx: &UiCtx) -> El {
                 .on_range_change_any(record_range(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            false,
             cx,
         ))
 }
@@ -494,15 +502,11 @@ fn build_formats(cx: &UiCtx) -> El {
 }
 
 fn build_formats_panel(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let sep = || el().w(1.0).h(88.0).fill(theme.border_color_lighter);
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .center_y()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "MMM DD, YYYY + HH:mm",
-            None,
             DateTimePicker::new("dt-panel-fmt-single")
                 .placeholder("Pick a Date")
                 .format("YYYY-MM-DD HH:mm:ss")
@@ -511,12 +515,11 @@ fn build_formats_panel(cx: &UiCtx) -> El {
                 .on_change_any(record_single(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            true,
             cx,
         ))
-        .child(sep())
-        .child(demo_block(
+        .child(stacked_demo_block(
             "YYYY/MM/DD ddd + A hh:mm:ss",
-            None,
             DateTimePicker::range("dt-panel-fmt-range")
                 .start_placeholder("Start date")
                 .end_placeholder("End date")
@@ -526,22 +529,19 @@ fn build_formats_panel(cx: &UiCtx) -> El {
                 .on_range_change_any(record_range(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            false,
             cx,
         ))
 }
 
 fn build_custom_icon(cx: &UiCtx) -> El {
-    let theme = cx.theme();
-    let sep = || el().w(1.0).h(88.0).fill(theme.border_color_lighter);
     let prev_year = IconSource::svg("dt-custom-prev-year", PREV_YEAR_SVG);
     let next_year = IconSource::svg("dt-custom-next-year", NEXT_YEAR_SVG);
-    row()
+    col()
         .w_full()
-        .flex_wrap()
-        .center_y()
-        .child(demo_block(
+        .min_w(0.0)
+        .child(stacked_demo_block(
             "Single with custom arrows",
-            None,
             DateTimePicker::new("dt-icon-single")
                 .placeholder("Pick a Date")
                 .format("YYYY-MM-DD HH:mm:ss")
@@ -554,12 +554,11 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 .on_change_any(record_single(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            true,
             cx,
         ))
-        .child(sep())
-        .child(demo_block(
+        .child(stacked_demo_block(
             "Range with unlink-panels",
-            None,
             DateTimePicker::range("dt-icon-range")
                 .start_placeholder("Start date")
                 .end_placeholder("End date")
@@ -574,6 +573,7 @@ fn build_custom_icon(cx: &UiCtx) -> El {
                 .on_range_change_any(record_range(cx))
                 .on_clear_any(record_clear(cx))
                 .build(cx),
+            false,
             cx,
         ))
 }
@@ -592,7 +592,7 @@ const API_ROWS: &[ApiRow] = &[
     ApiRow { name: "disabled_date", desc: "Predicate returning `true` for non-selectable calendar dates.", ty: "Fn(CalendarDate) -> bool", default: "None" },
     ApiRow { name: "clearable / disabled", desc: "Show `FieldClearButton` when non-empty / disable picker.", ty: "bool", default: "true / false" },
     ApiRow { name: "size / width", desc: "Control height (`Large`/`Default`/`Small`) and trigger width.", ty: "ComponentSize / f32", default: "inherited / 220|400" },
-    ApiRow { name: "prefix_icon / clear_icon", desc: "Override leading calendar or trailing clear icons.", ty: "IconSource", default: "CALENDAR / CIRCLE_CLOSE_FILLED" },
+    ApiRow { name: "prefix_icon / clear_icon", desc: "Override leading clock or trailing clear icons.", ty: "IconSource", default: "CLOCK / CIRCLE_CLOSE_FILLED" },
     ApiRow { name: "prev_month_icon / next_month_icon / prev_year_icon / next_year_icon", desc: "Override panel header navigation arrows (`#prev-month`, etc.).", ty: "IconSource", default: "ARROW_* / D_ARROW_*" },
     ApiRow { name: "placeholder / start_placeholder / end_placeholder / range_separator", desc: "Lazy-localized trigger copy (falls back to `cx.locale().datepicker`).", ty: "Option<String>", default: "None / \"-\"" },
 ];

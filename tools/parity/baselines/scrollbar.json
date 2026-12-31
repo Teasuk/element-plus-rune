@@ -1,0 +1,16 @@
+{
+  "component": "scrollbar",
+  "mapped_demos": 6,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 6,
+  "total_findings": 871,
+  "findings_by_category": {
+    "layout-major": 349,
+    "color": 170,
+    "layout-minor": 172,
+    "typography": 167,
+    "extra-element": 12,
+    "missing-element": 1
+  }
+}

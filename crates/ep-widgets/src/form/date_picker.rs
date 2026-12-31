@@ -43,7 +43,7 @@ const DEFAULT_YEARRANGE_TRIGGER_WIDTH: f32 = 300.0;
 const DEFAULT_SINGLE_PANEL_RANGE_WIDTH: f32 = 300.0;
 const POPUP_GAP_ARROW: f32 = 6.0;
 const POPUP_GAP_PLAIN: f32 = 4.0;
-const DAY_CELL_HEIGHT: f32 = 34.0;
+const DAY_CELL_HEIGHT: f32 = 30.0;
 const DAY_PILL_SIZE: f32 = 24.0;
 const PERIOD_CELL_HEIGHT: f32 = 48.0;
 const PERIOD_PILL_HEIGHT: f32 = 36.0;
@@ -2120,11 +2120,7 @@ fn build_panel_header(
             dp.month_label(cursor.month).to_owned(),
             PanelView::Months,
         );
-        if dp.month_before_year {
-            row().gap(2.0).center().child(m_lbl).child(y_lbl)
-        } else {
-            row().gap(2.0).center().child(y_lbl).child(m_lbl)
-        }
+        row().gap(2.0).center().child(y_lbl).child(m_lbl)
     };
 
     row()
@@ -2426,12 +2422,12 @@ fn build_day_grid(
             } else {
                 Color::TRANSPARENT
             };
-            let txt_color = if disabled {
-                theme.text_color_placeholder
-            } else if is_current || is_start || is_end || is_week_cap {
+            let txt_color = if (is_current || is_start || is_end || is_week_cap) && !disabled {
                 Color::WHITE
             } else if is_today {
                 theme.primary.base
+            } else if disabled {
+                theme.text_color_placeholder
             } else if is_prev_month || is_next_month {
                 theme.text_color_placeholder
             } else {
@@ -2764,12 +2760,12 @@ fn build_period_cell(
     } else {
         Color::TRANSPARENT
     };
-    let fg = if disabled {
-        theme.text_color_placeholder
-    } else if is_current || is_start || is_end {
+    let fg = if (is_current || is_start || is_end) && !disabled {
         Color::WHITE
     } else if is_today {
         theme.primary.base
+    } else if disabled {
+        theme.text_color_placeholder
     } else {
         theme.text_color_regular
     };
@@ -2824,7 +2820,9 @@ fn build_period_cell(
     };
 
     let mut band = el().w_full().h(PERIOD_PILL_HEIGHT + 6.0).center();
-    if is_in_range && !(is_start && is_end) && !disabled {
+    if disabled {
+        band = band.fill(theme.fill_color_light);
+    } else if is_in_range && !(is_start && is_end) {
         let corners = match (is_start, is_end) {
             (true, false) => [21.0, 0.0, 0.0, 21.0],
             (false, true) => [0.0, 21.0, 21.0, 0.0],

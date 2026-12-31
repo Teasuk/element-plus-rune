@@ -1,0 +1,11 @@
+{
+  "component": "tour",
+  "mapped_demos": 6,
+  "missing_demos": 0,
+  "passed_scenarios": 1,
+  "total_scenarios": 6,
+  "total_findings": 30,
+  "findings_by_category": {
+    "layout-major": 30
+  }
+}

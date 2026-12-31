@@ -1,0 +1,13 @@
+{
+  "component": "breadcrumb",
+  "mapped_demos": 2,
+  "missing_demos": 0,
+  "passed_scenarios": 0,
+  "total_scenarios": 2,
+  "total_findings": 20,
+  "findings_by_category": {
+    "layout-major": 9,
+    "layout-minor": 1,
+    "extra-element": 10
+  }
+}

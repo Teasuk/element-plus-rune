@@ -22,6 +22,7 @@ use ep_primitives::core_icons::{CHECK, CIRCLE_CHECK, CIRCLE_CLOSE, CLOSE, WARNIN
 use ep_primitives::icons::ElIcon;
 use ep_primitives::primitives::{CircularArc, CircularArcCap, PartModifiers};
 use ep_tokens::theme::ElTheme;
+use ep_tokens::types::hex;
 use rune::{Anim, Color, Curve, Easing, El, ElementShader, LoopSpec, ShaderPending, ShaderSpec, ShaderUniforms, el, row, text};
 
 /// Default progress bar / ring stroke width (`6px`, matching Element Plus `progress.ts`).
@@ -357,7 +358,10 @@ impl Progress {
                 }
             }
         }
-        status_semantic_color(self.status, theme)
+        match self.progress_type {
+            ProgressType::Line => status_semantic_color(self.status, theme),
+            ProgressType::Circle | ProgressType::Dashboard => circular_status_color(self.status),
+        }
     }
 
     /// Formats the progress readout string (custom `format` or default `"{pct}%"`).
@@ -474,7 +478,7 @@ impl Progress {
                 slot
             } else {
                 text(value_text.to_owned())
-                    .font(theme.font_tabular(12.0))
+                    .font(theme.font_tabular(12.0).lh(12.0))
                     .color(Color::WHITE)
             };
             let mut text_box = row()
@@ -533,7 +537,7 @@ impl Progress {
             let text_content =
                 self.build_text_or_icon(cx, font_size, value_text, true, pending_content);
             let mut text_node = row()
-                .pl(5.0)
+                .ml(5.0)
                 .min_w(50.0)
                 .shrink_by(0.0)
                 .center_y()
@@ -613,7 +617,7 @@ impl Progress {
         let theme = cx.theme();
         match self.status {
             ProgressStatus::None => text(value_text.to_owned())
-                .font(theme.font_tabular(font_size))
+                .font(theme.font_tabular(font_size).lh(font_size))
                 .color(theme.text_color_regular),
             status => {
                 let icon = match (status, is_line) {
@@ -671,6 +675,16 @@ fn status_semantic_color(status: ProgressStatus, theme: &ElTheme) -> Color {
     }
 }
 
+/// Official Element Plus `progress.vue` `STATUS_COLOR_MAP` used by `circle` and `dashboard` arcs.
+fn circular_status_color(status: ProgressStatus) -> Color {
+    match status {
+        ProgressStatus::None => hex(0x20A0FF),
+        ProgressStatus::Success => hex(0x13CE66),
+        ProgressStatus::Warning => hex(0xE6A23C),
+        ProgressStatus::Exception => hex(0xFF4949),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use ep_primitives::app_root::{ElApp, configure_cx};
@@ -720,6 +734,35 @@ mod tests {
                 .status(ProgressStatus::Exception)
                 .resolve_color(&theme),
             theme.danger.base
+        );
+
+        // Circle / Dashboard use Element Plus `progress.vue` STATUS_COLOR_MAP.
+        assert_eq!(
+            Progress::new(25.0)
+                .progress_type(ProgressType::Circle)
+                .resolve_color(&theme),
+            hex(0x20A0FF)
+        );
+        assert_eq!(
+            Progress::new(100.0)
+                .progress_type(ProgressType::Circle)
+                .status(ProgressStatus::Success)
+                .resolve_color(&theme),
+            hex(0x13CE66)
+        );
+        assert_eq!(
+            Progress::new(70.0)
+                .progress_type(ProgressType::Dashboard)
+                .status(ProgressStatus::Warning)
+                .resolve_color(&theme),
+            hex(0xE6A23C)
+        );
+        assert_eq!(
+            Progress::new(50.0)
+                .progress_type(ProgressType::Circle)
+                .status(ProgressStatus::Exception)
+                .resolve_color(&theme),
+            hex(0xFF4949)
         );
 
         let override_c = hex(0x626AEF);

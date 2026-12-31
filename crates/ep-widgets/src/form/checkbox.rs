@@ -1042,11 +1042,9 @@ fn checkbox_font_size(theme: &ElTheme, size: ComponentSize) -> f32 {
     }
 }
 
-fn checkbox_button_radius(theme: &ElTheme, size: ComponentSize) -> f32 {
-    match size {
-        ComponentSize::Large | ComponentSize::Default => theme.border_radius_base,
-        ComponentSize::Small => (theme.border_radius_base - 1.0).max(0.0),
-    }
+fn checkbox_button_radius(theme: &ElTheme, _size: ComponentSize) -> f32 {
+    // Official `checkbox-button.scss:105,119`: outer corners use `border-radius-base` even on `small`.
+    theme.border_radius_base
 }
 
 fn group_button_corners(radius: f32, is_first: bool, is_last: bool) -> [f32; 4] {
@@ -1116,7 +1114,11 @@ fn render_checkbox_el(spec: CheckboxRenderSpec, cx: &UiCtx) -> El {
             ComponentSize::Default => (9.0, 15.0),
             ComponentSize::Small => (7.0, 11.0),
         };
-        let radius = checkbox_button_radius(theme, spec.size);
+        // Official `checkbox.scss:81` + `common/var.scss:810-816`: bordered small uses `radius - 1`.
+        let radius = match spec.size {
+            ComponentSize::Large | ComponentSize::Default => theme.border_radius_base,
+            ComponentSize::Small => (theme.border_radius_base - 1.0).max(0.0),
+        };
         let border_color = if spec.disabled {
             theme.border_color_lighter
         } else if spec.checked {

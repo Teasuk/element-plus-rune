@@ -1427,7 +1427,7 @@ fn render_virtual_row(
             custom_color.unwrap_or(theme.text_color_regular)
         };
         let lbl = text(node.label.clone())
-            .font(theme.font_base())
+            .font(theme.font_base().lh((theme.font_size_base * 1.5).round()))
             .color(label_fg)
             .truncate()
             .shrink_by(0.0)
