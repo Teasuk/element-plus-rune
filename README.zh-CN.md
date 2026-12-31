@@ -138,4 +138,8 @@ cargo test --profile test-quick -p ep-primitives --features testing --test dnd_k
 
 ## 项目状态
 
-Scope A 基础层、Waves 0–4 组件（`Basic`、`Configuration`、`Others`、`Feedback`、`Navigation`、`Form`、`Data`）与 `ep-gallery` 壳层已完成；Wave 5（`ColorPicker`/`ColorPickerPanel`、日期/时间选择器与 `Calendar`、`TreeSelect`、虚拟化 `SelectV2`/`TreeV2`/`TableV2`、83 路由完整 `mapping.toml` 映射与最终工作区发布门禁）详见 [`openspec/changes/element-plus-rune-foundation/tasks.md`](openspec/changes/element-plus-rune-foundation/tasks.md)。最终测试与示例通过数将在发布门禁完成后记录。
+Scope A（`element-plus-rune` `v0.1.0`）已**全部完成**，对应 OpenSpec 变更已归档至 [`openspec/changes/archive/2026-12-31-element-plus-rune-foundation/`](openspec/changes/archive/2026-12-31-element-plus-rune-foundation/)，全部 8 份主规格已同步至 [`openspec/specs/`](openspec/specs/)。
+
+- **组件与示例覆盖**：83/83 实时画廊路由、**605/605（`100.0%`）** 官方 Element Plus `2.14.10` 可见示例完整映射（`missing = 0`、`skipped = 0`，Rune 示例共 `622` 个；Wave 0 `18/18`、P0 `144/144`），以及 `293` 个同步的官方 SVG 图标（`ep-primitives` 内置 `98` 个核心图标）。
+- **构建与测试验证**：`cargo check --workspace --all-targets`、全部 `12/12` `element-plus-rune` Cargo feature 矩阵组合与 `wasm32-unknown-unknown`（`ep-gallery`）均为 `0` 警告；**579/579** Rust 测试通过（`ep-tokens` `33` + doctest `1`、`ep-primitives` `90` + `custom_widget_contract` `7` + `dnd_kit_contract` `5` + doctests `4`、`ep-widgets --all-features` `432`、`ep-gallery` `2` + `route_sweep` `5`）；**43/43** `tools/parity` `pytest` 测试通过。
+- **1:1 样式对齐**：已完成全部 `81` 个官方目录的 Playwright（Element Plus `2.14.10`）vs Rune DX12 真实对照扫描，并在 [`tools/parity/baselines/`](tools/parity/baselines/) 冻结 **81 份基线**（`parity check` 通过，`0` `overflow:`、`0` `interaction-broken`，`53/605` 零问题通过场景，`avg_pct_delta_e_gt_8 = 1.943%`）。
