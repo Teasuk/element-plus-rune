@@ -314,6 +314,7 @@ impl GalleryState {
         self.active_route = target.to_owned();
         self.mobile_nav_open = false;
         self.pending_sider_scroll = Some(format!("ep-sider-item-{target}"));
+        self.text_edits.gc_stale(&self.store);
     }
 
     pub fn record_button_click(&mut self, label: impl Into<String>) {

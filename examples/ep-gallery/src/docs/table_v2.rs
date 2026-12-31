@@ -79,6 +79,35 @@ fn doc_state(cx: &UiCtx) -> TableV2DocState {
         .get_or_insert_with(cx.scope(), DOC_STATE_KEY, TableV2DocState::default)
 }
 
+#[derive(Clone)]
+struct CachedGenericRows(Rc<Vec<GenericRow>>);
+
+#[derive(Clone)]
+struct CachedPersonRows(Rc<Vec<PersonRow>>);
+
+fn cached_generic_rows(
+    cx: &UiCtx,
+    row_count: usize,
+    col_count: usize,
+    prefix: &str,
+) -> Rc<Vec<GenericRow>> {
+    let key = format!("tv2-doc-generic-{row_count}-{col_count}-{prefix}");
+    cx.store()
+        .get_or_insert_with(cx.scope(), &key, || {
+            CachedGenericRows(Rc::new(make_generic_rows(row_count, col_count, prefix)))
+        })
+        .0
+}
+
+fn cached_person_rows(cx: &UiCtx, count: usize) -> Rc<Vec<PersonRow>> {
+    let key = format!("tv2-doc-person-{count}");
+    cx.store()
+        .get_or_insert_with(cx.scope(), &key, || {
+            CachedPersonRows(Rc::new(make_person_rows(count)))
+        })
+        .0
+}
+
 fn make_generic_rows(row_count: usize, col_count: usize, prefix: &str) -> Vec<GenericRow> {
     (0..row_count)
         .map(|r| GenericRow {
@@ -520,7 +549,7 @@ fn fixed_table_box(
 
 fn build_basic(cx: &UiCtx) -> El {
     fixed_table_box("tv2-demo-basic-ar", cx, |w, h, ar_cx| {
-        TableV2::new(make_generic_rows(1000, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 1000, 10, "row-"))
             .key("tv2-demo-basic")
             .width(w)
             .height(h)
@@ -537,7 +566,7 @@ fn build_auto_resizer(cx: &UiCtx) -> El {
             .default_width(700.0)
             .default_height(400.0)
             .render(|sz, ar_cx| {
-                TableV2::new(make_generic_rows(200, 10, "row-"))
+                TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
                     .key("tv2-demo-ar-tbl")
                     .width(sz.width)
                     .height(sz.height)
@@ -569,7 +598,7 @@ fn build_fixed_columns(cx: &UiCtx) -> El {
             })
             .collect();
 
-        TableV2::new(make_generic_rows(200, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
             .key("tv2-demo-fixed")
             .width(w)
             .height(h)
@@ -612,7 +641,7 @@ fn build_grouping_header(cx: &UiCtx) -> El {
             ],
         ];
 
-        TableV2::new(make_generic_rows(200, 15, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 15, "row-"))
             .key("tv2-demo-group-hdr")
             .width(w)
             .height(h)
@@ -661,7 +690,7 @@ fn build_filter(cx: &UiCtx) -> El {
             })
             .collect();
 
-        TableV2::new(make_generic_rows(200, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
             .key("tv2-demo-filter")
             .width(w)
             .height(h)
@@ -681,7 +710,7 @@ fn build_sort(cx: &UiCtx) -> El {
             .value(|r: &GenericRow| r.cells.first().cloned().unwrap_or_default());
         cols[0] = c0;
 
-        TableV2::new(make_generic_rows(200, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
             .key("tv2-demo-sort")
             .width(w)
             .height(h)
@@ -713,7 +742,7 @@ fn build_controlled_sort(ui: &TableV2DocState, cx: &UiCtx) -> El {
         let s_cb = store.clone();
         let sc_cb = scope.clone();
 
-        TableV2::new(make_generic_rows(200, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
             .key("tv2-demo-ctrl-sort")
             .width(w)
             .height(h)
@@ -881,7 +910,7 @@ fn build_inline_editing(ui: &TableV2DocState, cx: &UiCtx) -> El {
                     );
                 }
 
-                TableV2::new(make_generic_rows(200, 10, "row-"))
+                TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
                     .key("tv2-demo-inline-edit")
                     .width(sz.width)
                     .height(sz.height)
@@ -905,7 +934,7 @@ fn build_cell_templating(cx: &UiCtx) -> El {
         let scope1 = scope1.clone();
         let store2 = store2.clone();
         let scope2 = scope2.clone();
-        TableV2::new(make_person_rows(200))
+        TableV2::new(cached_person_rows(ar_cx, 200))
             .key("tv2-demo-cell-tpl")
             .width(w)
             .height(h)
@@ -993,7 +1022,7 @@ fn build_cell_templating(cx: &UiCtx) -> El {
 
 fn build_row_class(cx: &UiCtx) -> El {
     fixed_table_box("tv2-demo-row-class-ar", cx, |w, h, ar_cx| {
-        TableV2::new(make_person_rows(200))
+        TableV2::new(cached_person_rows(ar_cx, 200))
             .key("tv2-demo-row-class")
             .width(w)
             .height(h)
@@ -1069,7 +1098,7 @@ fn build_colspan(cx: &UiCtx) -> El {
             })
             .collect();
 
-        TableV2::new(make_generic_rows(200, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
             .key("tv2-demo-colspan")
             .width(w)
             .height(h)
@@ -1103,7 +1132,7 @@ fn build_rowspan(cx: &UiCtx) -> El {
             })
             .collect();
 
-        TableV2::new(make_generic_rows(data_len, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, data_len, 10, "row-"))
             .key("tv2-demo-rowspan")
             .width(w)
             .height(h)
@@ -1142,7 +1171,7 @@ fn build_spans(cx: &UiCtx) -> El {
             })
             .collect();
 
-        TableV2::new(make_generic_rows(data_len, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, data_len, 10, "row-"))
             .key("tv2-demo-spans")
             .width(w)
             .height(h)
@@ -1376,7 +1405,7 @@ fn build_dynamic_height(cx: &UiCtx) -> El {
 fn build_footer(cx: &UiCtx) -> El {
     fixed_table_box("tv2-demo-footer-ar", cx, |w, h, ar_cx| {
         let theme = ar_cx.theme();
-        TableV2::new(make_generic_rows(200, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
             .key("tv2-demo-footer")
             .width(w)
             .height(h)
@@ -1418,7 +1447,7 @@ fn build_empty(cx: &UiCtx) -> El {
 fn build_overlay(cx: &UiCtx) -> El {
     fixed_table_box("tv2-demo-overlay-ar", cx, |w, h, ar_cx| {
         let theme = ar_cx.theme();
-        TableV2::new(make_generic_rows(200, 10, "row-"))
+        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
             .key("tv2-demo-overlay")
             .width(w)
             .height(h)
@@ -1546,7 +1575,7 @@ fn build_manual_scroll(ui: &TableV2DocState, cx: &UiCtx) -> El {
                     .default_width(700.0)
                     .default_height(400.0)
                     .render(move |sz, ar_cx| {
-                        TableV2::new(make_generic_rows(200, 10, "row-"))
+                        TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
                             .key("tv2-demo-manual-scroll")
                             .width(sz.width)
                             .height(sz.height)
@@ -1576,7 +1605,7 @@ fn build_cross_hovering(cx: &UiCtx) -> El {
                         .formatter(|_, idx| (idx + 1).to_string()),
                 );
                 cols.extend(make_generic_cols(10, 150.0));
-                TableV2::new(make_generic_rows(200, 10, "row-"))
+                TableV2::new(cached_generic_rows(ar_cx, 200, 10, "row-"))
                     .key("tv2-demo-cross-hover")
                     .width(sz.width)
                     .height(sz.height)

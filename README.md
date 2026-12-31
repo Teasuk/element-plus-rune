@@ -68,16 +68,16 @@ Measured on the same Windows 11 workstation (`AMD Ryzen 9 9950X3D`, `AMD Radeon 
 | --- | --- | --- |
 | **Rendering Stack** | Browser DOM + CSS + V8 GC (or Electron / WebView for desktop) | Native GPU (`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM), zero DOM, zero Electron, zero GC pauses |
 | **Memory Safety** | JS / TS runtime | 100% Safe Rust (`#![forbid(unsafe_code)]`, `unused_must_use = "deny"`) |
-| **Baseline Memory (Full App)** | Single-tab JS heap alone: `5.47–29.23 MiB` used (`7.82–42.85 MiB` total), **plus** Chromium/Electron multi-process overhead | **57.17 MiB Working Set / 16.53 MiB Private** (`overview`); **96.09 MiB WS / 56.33 MiB Private** after 249 route mounts + 20 theme/density/locale toggles |
+| **Full OS Process Memory** | Chromium 4-process tree: **`227.43–308.06 MiB` WS / `98.81–171.53 MiB` Private** (just 1 official demo page) | **1 native process**: **`29.18 MiB` WS / `10.53 MiB` Private** (`overview`, **`7.8×–10.6×` lower WS**); **`88.42 MiB` WS / `53.28 MiB` Private** even after 249 route mounts + 20 toggles |
 | **Idle CPU / GPU Activity** | Browser compositor, CSS timers, GC sweeps | **Strict `0 FPS` idle** across all 75 static routes (`Non-idle static pages: []`) |
-| **Full 83-Route Switch** | Depends on async Vue chunk load + DOM/CSS recalc (~`570–610 ms` net Chromium load per demo page) | **3.907 ms P50 / 14.738 ms P95** cold, **3.775 ms P50 / 13.031 ms P95** hot |
-| **`TreeV2` Virtual Scroll** | `tree-v2/basic`: `29.23 MiB` JS heap used, `181` CDP nodes | **`11,100` nodes**: `2.301 ms` mount, **`80` live elements**, **`1.492 ms P50 / 1.812 ms P95`** scroll |
-| **`SelectV2` Virtual Scroll** | `select-v2/basic-usage`: `187` CDP nodes | **`10,000` options (open)**: `10.792 ms` mount, **`55` live elements**, **`4.994 ms P50 / 5.608 ms P95`** scroll |
-| **`TableV2` Virtualization** | `table-v2/basic` (1,000 rows): `1,117` CDP nodes, `33.4 ms` double-rAF scroll | **`100,000 × 6` rows**: **`184` live elements** (`O(visible)`), `41.751 ms` mount\* |
-| **Desktop Footprint** | Requires Electron / WebView (~100–200+ MiB) on top of `1.02 MiB` min JS + `0.35 MiB` CSS | Single self-contained `--release` binary `ep-gallery.exe`: **`69.16 MiB`** (includes fonts, shaders, 293 icons &amp; all 83 routes) |
+| **Full 83-Route Switch** | Depends on async Vue chunk load + DOM/CSS recalc (~`570–610 ms` net Chromium load per demo page) | **4.739 ms P50 / 15.722 ms P95** cold, **4.075 ms P50 / 13.692 ms P95** hot |
+| **`TreeV2` Virtual Scroll** | `tree-v2/basic`: `308.06 MiB` Chromium WS (`29.23 MiB` JS heap), `181` CDP nodes | **`11,100` nodes**: **`1.394 ms`** mount, **`80` live elements**, **`0.823 ms P50 / 1.106 ms P95`** scroll |
+| **`SelectV2` Virtual Scroll** | `select-v2/basic-usage`: `237.66 MiB` Chromium WS, `187` CDP nodes | **`10,000` options (open)**: **`1.534 ms`** mount, **`55` live elements**, **`0.698 ms P50 / 0.935 ms P95`** scroll |
+| **`TableV2` Virtualization** | `table-v2/basic` (1,000 rows): `252.36 MiB` Chromium WS, `1,117` CDP nodes, `33.4 ms` double-rAF scroll | **`100,000 × 6` rows**: **`1.774 ms`** mount, **`184` live elements**, **`1.242 ms P50 / 1.527 ms P95`** scroll (`9.2%` of 16.6 ms budget) |
+| **Desktop Footprint** | Requires Electron / WebView (~`100–200+ MiB`) on top of `1.02 MiB` min JS + `0.35 MiB` CSS | Single slimmed `--release` binary `ep-gallery.exe`: **`56.43 MiB`** (`opt-level="s"`, `lto="thin"`, `strip="symbols"`, all 83 routes + fonts + shaders + 293 icons) |
 | **Density &amp; Desktop Host** | Standard `40 / 32 / 24 px` web sizes; needs Electron/Tauri IPC for OS dialogs | Adds `DensityProfile` (`Standard 32` / `Compact 28` / `DesktopCompact 26` / `IdeDense 24 px`) + pure-Rust `DesktopHost` |
 
-> \* **Transparency note**: In `bench_02_table_v2_100k_rows_scroll`, `TableV2` currently takes an owned `Vec<T>` so cloning 100k `String`-heavy rows each frame yields `38.8 ms` P50 / `41.3 ms` P95 scroll even though only **184** elements are rendered. Adding a zero-copy `Rc<[T]>` / `Arc<[T]>` API is documented in [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
+> Zero-copy `Rc` data sources (`TableV2Data<T>`, `SelectV2::options_shared`, `TreeV2::new(..., Rc<Vec<_>>)`) with `Weak`-guarded caches eliminated per-frame cloning across all three virtualized `V2` components — cutting `TableV2` 100k-row scroll from `38.8 ms` to **`1.24 ms`** (**31.3× faster**).
 
 **When to choose which:**
 - **Element Plus Rune** shines for native desktop apps, engineering tools, high-density consoles, Rust teams avoiding Electron/WebView overhead, and single-binary deployment with strict `0 FPS` idle.
@@ -118,11 +118,11 @@ Measured headlessly in `--profile test-quick` (`[optimized]`, `examples/ep-galle
 
 | Workload | P50 (ms) | P95 (ms) | Notes |
 | --- | ---: | ---: | --- |
-| **All 83 Routes — Cold Mount / Hot Revisit** | **3.907 / 3.775** | **14.738 / 13.031** | `table-v2` max `36.0 ms` |
-| **`TreeV2` 11,100 nodes (2,200+ expanded) scroll (60f)** | **1.492** | **1.812** | **80** live elements (`O(visible)`) |
-| **`SelectV2` 10,000 options (open) scroll (60f)** | **4.994** | **5.608** | **55** live elements (`O(visible)`) |
-| **Dark / Density / Locale toggles (6 complex routes, 24f)** | 3.401–11.022 | **8.721–16.544** | All `< 16.6 ms` P95 budget |
-| **Memory &amp; `WidgetStore` GC (`83×3` + 20 toggles)** | — | — | `Non-idle static pages: []`; Store `0` (peak `256`); R1→R3 **`+8.52 MiB` WS** |
+| **All 83 Routes — Cold Mount / Hot Revisit** | **4.739 / 4.075** | **15.722 / 13.692** | Full multi-demo doc pages (`test-quick`) |
+| **`TableV2` 100,000 × 6 rows scroll (60f)** | **1.242** | **1.527** | **184** live elements (`O(visible)`), zero-copy `Rc` |
+| **`TreeV2` 11,100 nodes (2,200+ expanded) scroll (60f)** | **0.823** | **1.106** | **80** live elements (`O(visible)`), `Weak` cache |
+| **`SelectV2` 10,000 options (open) scroll (60f)** | **0.698** | **0.935** | **55** live elements (`O(visible)`), `Weak` cache |
+| **Memory &amp; GC (isolated process, `83×3` + 20 toggles)** | — | — | Start **`29.18 MiB` WS / `10.53 MiB` Private**; `Non-idle static pages: []`; Store `0`, TextPool `0` |
 
 ---
 
@@ -988,7 +988,7 @@ element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag =
 element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0", default-features = false, features = ["form", "data"] }
 ```
 
-> **Verification status**: `0` compiler warnings across `cargo check --workspace --all-targets`, all `12/12` Cargo feature matrix combinations, and `wasm32-unknown-unknown`; **579/579** Rust tests pass (`33` `ep-tokens` + `1` doctest, `90` `ep-primitives` + `7` `custom_widget_contract` + `5` `dnd_kit_contract` + `4` doctests, `432` `ep-widgets --all-features`, `2` `ep-gallery` + `5` `route_sweep`), plus **43/43** `tools/parity` `pytest` tests and `openspec validate --specs` (**8/8**).
+> **Verification status**: `0` compiler warnings across `cargo check --workspace --all-targets`, all `12/12` Cargo feature matrix combinations, and `wasm32-unknown-unknown`; **582/582** Rust tests pass (incl. zero-copy `TableV2` / `SelectV2` / `TreeV2` tests), plus **43/43** `tools/parity` `pytest` tests and `parity check` (`81 baselined component(s)`).
 
 ---
 
@@ -1001,7 +1001,7 @@ cargo check -p element-plus-rune --no-default-features; if ($LASTEXITCODE -ne 0)
 cargo check -p element-plus-rune --all-features; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 cargo check -p ep-gallery --target wasm32-unknown-unknown; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 2. Run headless test suite (579/579)
+# 2. Run headless test suite (582/582)
 cargo test --profile test-quick --workspace; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # 3. Run quantitative performance & memory benchmarks
@@ -1029,5 +1029,4 @@ cargo build --profile test-quick -p ep-gallery --features dev-knobs; if ($LASTEX
 - Released under the [MIT License](LICENSE).
 - Contributions, bug reports, and ideas are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Design language, SCSS token formulas, and official SVG icons are aligned with [Element Plus `2.14.10`](https://element-plus.org) and [`@element-plus/icons-vue` `v2.3.2`](https://github.com/element-plus/element-plus-icons); native WGPU rendering and runtime are powered by [Rune](https://github.com/anomalyco/rune).
-- OpenSpec design &amp; verification records live in [`openspec/specs/`](openspec/specs/) and [`openspec/changes/archive/2026-12-31-element-plus-rune-foundation/`](openspec/changes/archive/2026-12-31-element-plus-rune-foundation/).
 - If `element-plus-rune` is useful to you, consider giving it a **Star**!

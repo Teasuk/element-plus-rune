@@ -25,8 +25,9 @@ The crate version (`0.1.0`) is independent of the upstream **Element Plus `2.14.
 #### 1:1 Style Parity & Verification
 - Completed full Playwright (Element Plus `2.14.10`) vs Rune DX12 comparison across all **81** official directories and froze **81 baseline files** in `tools/parity/baselines/`.
 - Eliminated all `97` Rune layout overflow warnings (`97 -> 0`), kept `0` `interaction-broken` regressions, raised clean zero-finding demos from `2/605` to `53/605`, and improved `avg_pct_delta_e_gt_8` from `2.207%` to `1.943%`.
-- Verified **579/579** Rust tests and **43/43** `tools/parity` `pytest` tests passing.
-- Archived OpenSpec foundation change (`openspec/changes/archive/2026-12-31-element-plus-rune-foundation/`) and synced all 8 main specs under `openspec/specs/`.
+- Zero-copy `Rc` data sources for `TableV2` (`TableV2Data<T>` + `DisplayOrder::Identity`), `SelectV2` (`options_shared` + `Weak`-guarded `SelectV2FlatCache`), and `TreeV2` (`Rc<Vec<TreeV2Node>>` + `Weak`-guarded `TreeV2FlatMetaCache`), cutting `TableV2` 100k-row scroll from `38.8 ms` to **`1.24 ms` P50** (**31.3× faster**).
+- Slimmed `[profile.release]` (`opt-level = "s"`, `lto = "thin"`, `strip = "symbols"`), shrinking standalone `ep-gallery.exe` from `69.16 MiB` to **`56.43 MiB` (`-18.4%`)**.
+- Verified **582/582** Rust tests and **43/43** `tools/parity` `pytest` tests passing.
 
 #### Open-Source Release Tooling
 - Added `LICENSE` (MIT), `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/PERFORMANCE.md`, and reproducible `examples/ep-gallery/tests/perf_bench.rs` benchmarks.

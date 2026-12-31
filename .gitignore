@@ -12,3 +12,5 @@ tools/parity/web/dist/
 tools/parity/.venv/
 reports/parity/
 /scratch/
+/openspec/
+/.agents/

@@ -104,6 +104,26 @@ struct FooterState {
     custom_options: Vec<String>,
 }
 
+#[derive(Clone)]
+struct CachedSelectV2Opts(Rc<Vec<SelectV2Option>>);
+
+fn cached_options(cx: &UiCtx, count: usize) -> Rc<Vec<SelectV2Option>> {
+    let key = format!("sv2-doc-opts-{count}");
+    cx.store()
+        .get_or_insert_with(cx.scope(), &key, || {
+            CachedSelectV2Opts(Rc::new(make_options(count)))
+        })
+        .0
+}
+
+fn cached_grouped_options(cx: &UiCtx) -> Rc<Vec<SelectV2Option>> {
+    cx.store()
+        .get_or_insert_with(cx.scope(), "sv2-doc-opts-grouped", || {
+            CachedSelectV2Opts(Rc::new(make_grouped_options()))
+        })
+        .0
+}
+
 fn make_options(count: usize) -> Vec<SelectV2Option> {
     (0..count)
         .map(|idx| {
@@ -446,7 +466,7 @@ fn build_basic_usage(cx: &UiCtx) -> El {
     SelectV2::new("sv2-basic")
         .width(240.0)
         .scrollbar_always_on(true)
-        .options(make_options(5000))
+        .options_shared(cached_options(cx, 5000))
         .on_change_any(record_single(cx))
         .build(cx)
 }
@@ -511,7 +531,7 @@ fn build_multiple(cx: &UiCtx) -> El {
         .width(240.0)
         .multiple(true)
         .default_values(["Option 1".into(), "Option 2".into()])
-        .options(make_options(1000))
+        .options_shared(cached_options(cx, 1000))
         .on_multi_change_any(record_multi(cx))
         .build(cx)
 }
@@ -573,7 +593,7 @@ fn build_grouping(cx: &UiCtx) -> El {
         .width(240.0)
         .filterable(true)
         .multiple(true)
-        .options(make_grouped_options())
+        .options_shared(cached_grouped_options(cx))
         .on_multi_change_any(record_multi(cx))
         .build(cx)
 }
@@ -583,7 +603,7 @@ fn build_filterable(cx: &UiCtx) -> El {
         .width(240.0)
         .filterable(true)
         .multiple(true)
-        .options(make_options(2000))
+        .options_shared(cached_options(cx, 2000))
         .on_multi_change_any(record_multi(cx))
         .build(cx)
 }
@@ -732,7 +752,7 @@ fn build_customized_option(cx: &UiCtx) -> El {
         .width(240.0)
         .filterable(true)
         .multiple(true)
-        .options(make_options(1000))
+        .options_shared(cached_options(cx, 1000))
         .option_renderer(|inner_cx, opt, _| {
             let th = inner_cx.theme();
             row()

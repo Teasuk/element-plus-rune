@@ -226,7 +226,7 @@ fn cached_dataset(
     root_count: usize,
     max_children: usize,
     mark_disabled_2: bool,
-) -> Vec<TreeV2Node> {
+) -> Rc<Vec<TreeV2Node>> {
     let store = cx.store();
     let scope = cx.scope();
     let entry = store.get_or_insert_with(scope, cache_key, || {
@@ -234,7 +234,7 @@ fn cached_dataset(
         let nodes = create_tree_data(4, max_children, root_count, 1, "node", mark_disabled_2, &mut seed);
         TreeV2DocDataCache(Rc::new(nodes))
     });
-    (*entry.0).clone()
+    Rc::clone(&entry.0)
 }
 
 fn custom_node_class_data() -> Vec<TreeV2Node> {
@@ -319,7 +319,7 @@ fn build_default_state(cx: &UiCtx) -> El {
     let data = cached_dataset(cx, "doc-tree-v2-data-default", 40, 14, false);
     let mut default_expanded = Vec::new();
     let mut default_checked = Vec::new();
-    for datum in &data {
+    for datum in data.iter() {
         if let Some(first_child) = datum.children.first() {
             default_expanded.push(datum.key.clone());
             default_checked.push(first_child.key.clone());

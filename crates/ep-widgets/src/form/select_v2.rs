@@ -455,10 +455,119 @@ fn select_v2_metrics(
     }
 }
 
+/// Internal storage backing [`SelectV2`] options without copying large `Rc<Vec<_>>` datasets.
+enum SelectV2Options {
+    Owned(Vec<SelectV2Option>),
+    Shared(Rc<Vec<SelectV2Option>>),
+}
+
+impl SelectV2Options {
+    fn as_slice(&self) -> &[SelectV2Option] {
+        match self {
+            Self::Owned(v) => v.as_slice(),
+            Self::Shared(v) => v.as_slice(),
+        }
+    }
+
+    fn push(&mut self, option: SelectV2Option) {
+        match self {
+            Self::Owned(v) => v.push(option),
+            Self::Shared(rc) => {
+                let mut v = (**rc).clone();
+                v.push(option);
+                *self = Self::Owned(v);
+            }
+        }
+    }
+
+    fn extend(&mut self, options: impl IntoIterator<Item = SelectV2Option>) {
+        match self {
+            Self::Owned(v) => v.extend(options),
+            Self::Shared(rc) => {
+                let mut v = (**rc).clone();
+                v.extend(options);
+                *self = Self::Owned(v);
+            }
+        }
+    }
+
+    fn into_rc(self) -> Rc<Vec<SelectV2Option>> {
+        match self {
+            Self::Owned(v) => Rc::new(v),
+            Self::Shared(rc) => rc,
+        }
+    }
+}
+
+#[derive(Clone, Default)]
+struct SelectV2FlatCache {
+    source: std::rc::Weak<Vec<SelectV2Option>>,
+    source_len: usize,
+    query: String,
+    created_len: usize,
+    filterable: bool,
+    allow_create: bool,
+    remote: bool,
+    has_any_source_options: bool,
+    rows: Rc<Vec<FlatRow>>,
+}
+
+fn cached_flatten_options(
+    store: &WidgetStore,
+    scope: &str,
+    cache_key: &str,
+    options_rc: &Rc<Vec<SelectV2Option>>,
+    created: &[(String, String)],
+    query: &str,
+    filterable: bool,
+    allow_create: bool,
+    remote: bool,
+) -> (Rc<Vec<FlatRow>>, bool) {
+    if let Some(hit) = store.get::<SelectV2FlatCache>(scope, cache_key)
+        && hit.source_len == options_rc.len()
+        && hit.created_len == created.len()
+        && hit.filterable == filterable
+        && hit.allow_create == allow_create
+        && hit.remote == remote
+        && hit.query == query
+        && hit
+            .source
+            .upgrade()
+            .is_some_and(|prev| Rc::ptr_eq(&prev, options_rc))
+    {
+        return (Rc::clone(&hit.rows), hit.has_any_source_options);
+    }
+    let (flat, has_any) = flatten_options(
+        options_rc.as_slice(),
+        created,
+        query,
+        filterable,
+        allow_create,
+        remote,
+    );
+    let rows = Rc::new(flat);
+    store.set_silent(
+        scope,
+        cache_key,
+        SelectV2FlatCache {
+            source: Rc::downgrade(options_rc),
+            source_len: options_rc.len(),
+            query: query.to_owned(),
+            created_len: created.len(),
+            filterable,
+            allow_create,
+            remote,
+            has_any_source_options: has_any,
+            rows: Rc::clone(&rows),
+        },
+    );
+    (rows, has_any)
+}
+
 /// Element Plus `2.14.10` `SelectV2` builder (`<el-select-v2>`).
 pub struct SelectV2 {
     key: String,
-    options: Vec<SelectV2Option>,
+    options: SelectV2Options,
     props_map: SelectV2Props,
     value_key: Option<String>,
     value: Option<Option<String>>,
@@ -518,7 +627,7 @@ impl SelectV2 {
     pub fn new(key: impl Into<String>) -> Self {
         Self {
             key: key.into(),
-            options: Vec::new(),
+            options: SelectV2Options::Owned(Vec::new()),
             props_map: SelectV2Props::default(),
             value_key: None,
             value: None,
@@ -602,6 +711,12 @@ impl SelectV2 {
     /// Appends multiple [`SelectV2Option`] entries (leaves and/or groups).
     pub fn options(mut self, options: impl IntoIterator<Item = SelectV2Option>) -> Self {
         self.options.extend(options);
+        self
+    }
+
+    /// Supplies a shared, zero-copy [`Rc<Vec<SelectV2Option>>`] dataset.
+    pub fn options_shared(mut self, options: Rc<Vec<SelectV2Option>>) -> Self {
+        self.options = SelectV2Options::Shared(options);
         self
     }
 
@@ -1036,7 +1151,7 @@ impl SelectV2 {
             &self.default_values,
         );
         let (rows, _) = flatten_options(
-            &self.options,
+            self.options.as_slice(),
             &state.created_options,
             "",
             self.filterable,
@@ -1216,14 +1331,23 @@ impl SelectV2 {
 
         let _ = (&self.props_map, &self.value_key);
 
-        let (flat_rows, has_any_source_options) = flatten_options(
-            &self.options,
-            &state.created_options,
-            &state.filter_query,
-            self.filterable,
-            self.allow_create,
-            self.remote,
-        );
+        let options_rc = self.options.into_rc();
+        let flat_cache_key = format!("{key}/flat-cache");
+        let (flat_rows, has_any_source_options) = if is_open {
+            cached_flatten_options(
+                &store,
+                &scope,
+                &flat_cache_key,
+                &options_rc,
+                &state.created_options,
+                &state.filter_query,
+                self.filterable,
+                self.allow_create,
+                self.remote,
+            )
+        } else {
+            (Rc::new(Vec::new()), !options_rc.is_empty())
+        };
 
         let trigger_rect = store
             .get_or_insert_with(&scope, &trigger_key, SelectV2TriggerRect::default)
@@ -1288,7 +1412,7 @@ impl SelectV2 {
                 disabled,
                 current_single: current_single.as_deref(),
                 current_multi: &current_multi,
-                options: &self.options,
+                options: options_rc.as_slice(),
                 created_options: &state.created_options,
                 placeholder: &placeholder,
                 metrics,
@@ -1370,7 +1494,13 @@ impl SelectV2 {
                 open_controlled,
                 self.multiple,
                 current_single.clone(),
-                flat_rows.clone(),
+                Rc::clone(&options_rc),
+                state.created_options.clone(),
+                state.filter_query.clone(),
+                self.filterable,
+                self.allow_create,
+                self.remote,
+                Rc::clone(&flat_rows),
                 cfg.clone(),
                 escape_close.clone(),
             );
@@ -1427,7 +1557,7 @@ impl SelectV2 {
             if self.filterable {
                 let search_placeholder = locale.common.search.clone();
                 let search_kb = build_search_key_handler(
-                    flat_rows.clone(),
+                    Rc::clone(&flat_rows),
                     self.default_first_option,
                     self.multiple,
                     current_multi.clone(),
@@ -1440,7 +1570,7 @@ impl SelectV2 {
                 let fk_ime = focus_key.clone();
                 let on_filter_ime = self.on_filter.clone();
                 let default_first_ime = self.default_first_option;
-                let opts_ime = self.options.clone();
+                let opts_ime = Rc::clone(&options_rc);
                 let allow_create_ime = self.allow_create;
                 let remote_ime = self.remote;
                 let vp_ime = vp_key.clone();
@@ -1604,7 +1734,7 @@ impl SelectV2 {
                 .build(cx);
 
             let kb_popup =
-                build_popup_key_handler(flat_rows, current_multi, cfg, escape_close);
+                build_popup_key_handler(Rc::clone(&flat_rows), current_multi, cfg, escape_close);
             card = card.key_layer_handler(kb_popup);
             card = attach_menu_kb_pointer_exit(
                 card,
@@ -2755,12 +2885,19 @@ fn move_cursor_and_scroll(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_trigger_key_handler(
     is_open: bool,
     open_controlled: bool,
     multiple: bool,
     current_single: Option<String>,
-    rows: Vec<FlatRow>,
+    options_rc: Rc<Vec<SelectV2Option>>,
+    created_options: Vec<(String, String)>,
+    filter_query: String,
+    filterable: bool,
+    allow_create: bool,
+    remote: bool,
+    cached_rows: Rc<Vec<FlatRow>>,
     cfg: SelectionCfg,
     close_handler: TxHandler,
 ) -> KeyHandler {
@@ -2768,6 +2905,21 @@ fn build_trigger_key_handler(
         if ev.mods.alt || ev.mods.ctrl || ev.mods.cmd || (ev.mods.logo && !ev.mods.cmd) {
             return false;
         }
+        let resolve_rows = || -> Rc<Vec<FlatRow>> {
+            if !cached_rows.is_empty() || options_rc.is_empty() {
+                Rc::clone(&cached_rows)
+            } else {
+                let (flat, _) = flatten_options(
+                    options_rc.as_slice(),
+                    &created_options,
+                    &filter_query,
+                    filterable,
+                    allow_create,
+                    remote,
+                );
+                Rc::new(flat)
+            }
+        };
         match &ev.key {
             Key::Escape if is_open => {
                 close_handler.call(s, tx);
@@ -2775,6 +2927,7 @@ fn build_trigger_key_handler(
             }
             Key::Enter | Key::Down | Key::Up => {
                 if !is_open {
+                    let rows = resolve_rows();
                     if !open_controlled {
                         cfg.store.update(
                             &cfg.scope,
@@ -2820,6 +2973,7 @@ fn build_trigger_key_handler(
                 }
             }
             Key::Text(t) if t == " " && !is_open => {
+                let rows = resolve_rows();
                 if !open_controlled {
                     cfg.store.update(
                         &cfg.scope,
@@ -2854,7 +3008,7 @@ fn build_trigger_key_handler(
 }
 
 fn build_popup_key_handler(
-    rows: Vec<FlatRow>,
+    rows: Rc<Vec<FlatRow>>,
     current_multi: Vec<String>,
     cfg: SelectionCfg,
     close_handler: TxHandler,
@@ -2923,7 +3077,7 @@ fn build_popup_key_handler(
 }
 
 fn build_search_key_handler(
-    rows: Vec<FlatRow>,
+    rows: Rc<Vec<FlatRow>>,
     default_first_option: bool,
     multiple: bool,
     current_multi: Vec<String>,
@@ -3277,5 +3431,38 @@ mod tests {
         h.press_key(Key::Enter);
         h.pump_frames(2, 1.0 / 60.0);
         assert_eq!(h.state().as_str(), "v2");
+    }
+
+    #[test]
+    fn options_shared_zero_copy_opens_and_selects_cleanly() {
+        let shared = Rc::new(
+            (0..2000)
+                .map(|i| SelectV2Option::new(format!("k-{i}"), format!("Item {i}")))
+                .collect::<Vec<_>>(),
+        );
+        let mut h = RuneTestHarness::with_config(
+            (shared, String::new()),
+            |st, cx| {
+                col().w_full().padding(16.0).child(
+                    SelectV2::new("sv2-sh")
+                        .width(240.0)
+                        .open(true)
+                        .options_shared(Rc::clone(&st.0))
+                        .on_change(|s: &mut (Rc<Vec<SelectV2Option>>, String), v| {
+                            s.1 = v.to_owned();
+                        })
+                        .build(cx),
+                )
+            },
+            (480.0, 420.0),
+            no_motion_theme(),
+            ElLocale::en_us(),
+        );
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(h.find("sv2-sh/popup/opt-opt-0").is_some());
+        h.press_key(Key::Down);
+        h.press_key(Key::Enter);
+        h.pump_frames(2, 1.0 / 60.0);
+        assert_eq!(h.state().1.as_str(), "k-0");
     }
 }

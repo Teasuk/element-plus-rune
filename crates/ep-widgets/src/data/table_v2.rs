@@ -60,6 +60,103 @@ const AUTO_RESIZER_DEADBAND: f32 = 0.5;
 const HEADER_SORT_ICON_SIZE: f32 = 9.0;
 const EXPAND_ICON_SIZE: f32 = 12.0;
 
+/// Zero-copy data source backing [`TableV2`] (`Vec<T>`, `Rc<[T]>`, or `Rc<Vec<T>>`).
+pub enum TableV2Data<T> {
+    Owned(Vec<T>),
+    Shared(Rc<[T]>),
+    SharedVec(Rc<Vec<T>>),
+}
+
+impl<T> TableV2Data<T> {
+    /// Returns a contiguous slice view over the underlying rows without cloning.
+    #[inline]
+    pub fn as_slice(&self) -> &[T] {
+        match self {
+            Self::Owned(v) => v.as_slice(),
+            Self::Shared(s) => s.as_ref(),
+            Self::SharedVec(v) => v.as_slice(),
+        }
+    }
+
+    #[inline]
+    pub fn len(&self) -> usize {
+        self.as_slice().len()
+    }
+
+    #[inline]
+    pub fn is_empty(&self) -> bool {
+        self.as_slice().is_empty()
+    }
+}
+
+impl<T> std::ops::Index<usize> for TableV2Data<T> {
+    type Output = T;
+
+    #[inline]
+    fn index(&self, index: usize) -> &Self::Output {
+        &self.as_slice()[index]
+    }
+}
+
+impl<T> From<Vec<T>> for TableV2Data<T> {
+    #[inline]
+    fn from(value: Vec<T>) -> Self {
+        Self::Owned(value)
+    }
+}
+
+impl<T> From<Rc<[T]>> for TableV2Data<T> {
+    #[inline]
+    fn from(value: Rc<[T]>) -> Self {
+        Self::Shared(value)
+    }
+}
+
+impl<T> From<Rc<Vec<T>>> for TableV2Data<T> {
+    #[inline]
+    fn from(value: Rc<Vec<T>>) -> Self {
+        Self::SharedVec(value)
+    }
+}
+
+enum DisplayOrder {
+    Identity(usize),
+    Mapped(Vec<usize>),
+}
+
+impl DisplayOrder {
+    #[inline]
+    fn len(&self) -> usize {
+        match self {
+            Self::Identity(n) => *n,
+            Self::Mapped(v) => v.len(),
+        }
+    }
+
+    #[inline]
+    fn get(&self, idx: usize) -> usize {
+        match self {
+            Self::Identity(_) => idx,
+            Self::Mapped(v) => v[idx],
+        }
+    }
+}
+
+enum TreeRowItem<'a, T> {
+    Borrowed(&'a T),
+    Owned(T),
+}
+
+impl<T> TreeRowItem<'_, T> {
+    #[inline]
+    fn as_ref(&self) -> &T {
+        match self {
+            Self::Borrowed(r) => r,
+            Self::Owned(v) => v,
+        }
+    }
+}
+
 /// Horizontal alignment for `TableV2` headers and cells (`left` / `center` / `right`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum TableV2Align {
@@ -1112,7 +1209,7 @@ impl TableV2Metrics {
 /// Element Plus `2.14.10` `TableV2` virtualized table builder (`<el-table-v2>`).
 pub struct TableV2<T: 'static> {
     key: String,
-    data: Vec<T>,
+    data: TableV2Data<T>,
     columns: Vec<TableV2Column<T>>,
     width: f32,
     height: f32,
@@ -1179,11 +1276,11 @@ pub struct TableV2<T: 'static> {
 }
 
 impl<T: 'static> TableV2<T> {
-    /// Creates a new virtualized [`TableV2`] from `data`.
-    pub fn new(data: Vec<T>) -> Self {
+    /// Creates a new virtualized [`TableV2`] from owned `Vec<T>` or zero-copy `Rc<[T]>` / `Rc<Vec<T>>`.
+    pub fn new(data: impl Into<TableV2Data<T>>) -> Self {
         Self {
             key: "ep-table-v2".to_owned(),
-            data,
+            data: data.into(),
             columns: Vec::new(),
             width: DEFAULT_TABLE_WIDTH,
             height: DEFAULT_TABLE_HEIGHT,
@@ -1841,73 +1938,89 @@ impl<T: 'static> TableV2<T> {
         let effective_table_w = self.width.max(0.0);
         let border_inset = if self.border { 2.0 } else { 0.0 };
 
-        // Compute display order indices (filter + auto-sort) without cloning flat 10k rows.
-        let mut display_indices: Vec<usize> = (0..self.data.len())
-            .filter(|&i| {
-                if active_filters.is_empty() {
-                    return true;
-                }
-                let row = &self.data[i];
-                active_filters.iter().all(|(col_key, vals)| {
-                    if vals.is_empty() {
-                        return true;
-                    }
+        // Compute display order indices (zero-allocation Identity when unfiltered and unsorted).
+        let data_slice = self.data.as_slice();
+        let has_active_filter = active_filters.values().any(|vals| !vals.is_empty());
+        let order_pairs: Vec<(usize, TableV2SortOrder)> = if self.auto_sort && use_multi_sort && !active_sort_state.is_empty() {
+            active_sort_state
+                .iter()
+                .filter_map(|(k, &ord)| {
                     eff_cols
                         .iter()
-                        .find(|c| c.key == *col_key)
-                        .is_none_or(|c| c.matches_filter(vals, row, i))
+                        .position(|c| c.key == *k)
+                        .map(|idx| (idx, ord))
                 })
-            })
-            .collect();
-
-        if self.auto_sort {
-            if use_multi_sort && !active_sort_state.is_empty() {
-                let order_pairs: Vec<(usize, TableV2SortOrder)> = active_sort_state
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let single_sort_col: Option<(usize, bool)> = if self.auto_sort && order_pairs.is_empty() {
+            active_sort_by.as_ref().and_then(|sb| {
+                eff_cols
                     .iter()
-                    .filter_map(|(k, &ord)| {
-                        eff_cols
-                            .iter()
-                            .position(|c| c.key == *k)
-                            .map(|idx| (idx, ord))
-                    })
-                    .collect();
-                if !order_pairs.is_empty() {
-                    display_indices.sort_by(|&a, &b| {
-                        for &(ci, ord) in &order_pairs {
-                            let c = eff_cols[ci].compare_rows(&self.data[a], &self.data[b], a, b);
-                            let c = if ord == TableV2SortOrder::Desc {
-                                c.reverse()
-                            } else {
-                                c
-                            };
-                            if c != Ordering::Equal {
-                                return c;
+                    .position(|c| c.key == sb.key)
+                    .map(|ci| (ci, sb.order == TableV2SortOrder::Desc))
+            })
+        } else {
+            None
+        };
+        let needs_sort = !order_pairs.is_empty() || single_sort_col.is_some();
+
+        let display_order = if !has_active_filter && !needs_sort {
+            DisplayOrder::Identity(data_slice.len())
+        } else {
+            let mut indices: Vec<usize> = if !has_active_filter {
+                (0..data_slice.len()).collect()
+            } else {
+                (0..data_slice.len())
+                    .filter(|&i| {
+                        let row = &data_slice[i];
+                        active_filters.iter().all(|(col_key, vals)| {
+                            if vals.is_empty() {
+                                return true;
                             }
+                            eff_cols
+                                .iter()
+                                .find(|c| c.key == *col_key)
+                                .is_none_or(|c| c.matches_filter(vals, row, i))
+                        })
+                    })
+                    .collect()
+            };
+            if !order_pairs.is_empty() {
+                indices.sort_by(|&a, &b| {
+                    for &(ci, ord) in &order_pairs {
+                        let c = eff_cols[ci].compare_rows(&data_slice[a], &data_slice[b], a, b);
+                        let c = if ord == TableV2SortOrder::Desc {
+                            c.reverse()
+                        } else {
+                            c
+                        };
+                        if c != Ordering::Equal {
+                            return c;
                         }
-                        Ordering::Equal
-                    });
-                }
-            } else if let Some(sb) = &active_sort_by
-                && let Some(ci) = eff_cols.iter().position(|c| c.key == sb.key)
-            {
-                let desc = sb.order == TableV2SortOrder::Desc;
-                display_indices.sort_by(|&a, &b| {
-                    let c = eff_cols[ci].compare_rows(&self.data[a], &self.data[b], a, b);
+                    }
+                    Ordering::Equal
+                });
+            } else if let Some((ci, desc)) = single_sort_col {
+                indices.sort_by(|&a, &b| {
+                    let c = eff_cols[ci].compare_rows(&data_slice[a], &data_slice[b], a, b);
                     if desc { c.reverse() } else { c }
                 });
             }
-        }
+            DisplayOrder::Mapped(indices)
+        };
 
         // Selectable keys for header select-all checkbox (evaluated lazily without cloning rows).
         let selectable_keys: Vec<String> = if self.selectable {
-            display_indices
-                .iter()
-                .filter(|&&di| {
+            (0..display_order.len())
+                .map(|pos| display_order.get(pos))
+                .filter(|&di| {
                     self.row_selectable
                         .as_ref()
-                        .is_none_or(|f| f(&self.data[di], di))
+                        .is_none_or(|f| f(&data_slice[di], di))
                 })
-                .map(|&di| key_for(self.row_key.as_ref(), &self.data[di], di))
+                .map(|di| key_for(self.row_key.as_ref(), &data_slice[di], di))
                 .collect()
         } else {
             Vec::new()
@@ -1921,25 +2034,16 @@ impl<T: 'static> TableV2<T> {
                 .iter()
                 .any(|k| active_selected_set.contains(k.as_str()));
 
-        // Clean zero-Clone handling: move `self.data` into either tree rows or keep flat slice refs.
-        let mut flat_data: Option<Vec<T>> = None;
-        let mut tree_rows: Vec<(T, String, usize, bool, bool, bool)> = Vec::new();
+        // Zero-copy handling: borrow root items directly from `data_slice` without cloning `T`.
+        let mut tree_rows: Vec<(TreeRowItem<'_, T>, String, usize, bool, bool, bool)> = Vec::new();
         let is_tree_mode = self.children_fn.is_some();
         if let Some(children_fn) = self.children_fn.as_ref() {
-            let mut raw_data = self.data;
-            // Reorder root items according to `display_indices` in O(N) without cloning `T`.
-            let mut slots: Vec<Option<T>> = raw_data.drain(..).map(Some).collect();
-            let mut ordered: Vec<(usize, T)> = Vec::with_capacity(display_indices.len());
-            for di in display_indices.iter().copied() {
-                if let Some(item) = slots.get_mut(di).and_then(Option::take) {
-                    ordered.push((di, item));
-                }
-            }
             let rk_fn = self.row_key.as_ref();
             let det_fn = self.is_detail_row.as_ref();
-            for (di, item) in ordered {
+            for pos in 0..display_order.len() {
+                let di = display_order.get(pos);
                 flatten_tree_item(
-                    item,
+                    TreeRowItem::Borrowed(&data_slice[di]),
                     di,
                     0,
                     children_fn,
@@ -1949,14 +2053,12 @@ impl<T: 'static> TableV2<T> {
                     &mut tree_rows,
                 );
             }
-        } else {
-            flat_data = Some(self.data);
         }
 
         let row_count = if is_tree_mode {
             tree_rows.len()
         } else {
-            display_indices.len()
+            display_order.len()
         };
 
         // Compute header, sticky, footer, and body viewport heights.
@@ -1982,16 +2084,16 @@ impl<T: 'static> TableV2<T> {
                     let h = if *is_det {
                         self.expand_row_height
                     } else if let Some(rh_fn) = &self.row_height_fn {
-                        rh_fn(item, row_idx).max(16.0)
+                        rh_fn(item.as_ref(), row_idx).max(16.0)
                     } else {
                         base_row_h
                     };
                     heights.push(h);
                 }
             } else {
-                let fd = flat_data.as_ref().expect("flat_data present");
-                for &di in &display_indices {
-                    let item = &fd[di];
+                for pos in 0..display_order.len() {
+                    let di = display_order.get(pos);
+                    let item = &data_slice[di];
                     let rk = key_for(self.row_key.as_ref(), item, di);
                     let mut h = if let Some(rh_fn) = &self.row_height_fn {
                         rh_fn(item, di).max(16.0)
@@ -2228,7 +2330,7 @@ impl<T: 'static> TableV2<T> {
                         let el_row = build_data_row(
                             &rctx,
                             pane_indices,
-                            item,
+                            item.as_ref(),
                             vis_idx,
                             rk,
                             *depth,
@@ -2242,9 +2344,8 @@ impl<T: 'static> TableV2<T> {
                         );
                         rows_col = rows_col.child(el_row);
                     } else {
-                        let fd = flat_data.as_ref().expect("flat_data present");
-                        let di = display_indices[vis_idx];
-                        let item = &fd[di];
+                        let di = display_order.get(vis_idx);
+                        let item = &data_slice[di];
                         let rk = key_for(self.row_key.as_ref(), item, di);
                         let is_exp =
                             self.expandable.is_some() && active_expanded_set.contains(rk.as_str());
@@ -2307,11 +2408,10 @@ impl<T: 'static> TableV2<T> {
                                 if *is_det {
                                     continue;
                                 }
-                                (it, r_idx, key_s.clone())
+                                (it.as_ref(), r_idx, key_s.clone())
                             } else {
-                                let fd = flat_data.as_ref().expect("flat_data present");
-                                let di = display_indices[r_idx];
-                                let it = &fd[di];
+                                let di = display_order.get(r_idx);
+                                let it = &data_slice[di];
                                 (it, di, key_for(self.row_key.as_ref(), it, di))
                             };
                             let span = rs_fn(item_ref, di);
@@ -2665,26 +2765,26 @@ fn key_for<T: 'static>(rk_fn: Option<&TableV2RowKeyFn<T>>, row: &T, idx: usize) 
 }
 
 #[allow(clippy::too_many_arguments)]
-fn flatten_tree_item<T: 'static>(
-    item: T,
+fn flatten_tree_item<'a, T: 'static>(
+    item: TreeRowItem<'a, T>,
     data_idx: usize,
     depth: usize,
     children_fn: &TableV2ChildrenFn<T>,
     rk_fn: Option<&TableV2RowKeyFn<T>>,
     det_fn: Option<&TableV2DetailPredFn<T>>,
     expanded: &BTreeSet<&str>,
-    out: &mut Vec<(T, String, usize, bool, bool, bool)>,
+    out: &mut Vec<(TreeRowItem<'a, T>, String, usize, bool, bool, bool)>,
 ) {
-    let rk = key_for(rk_fn, &item, data_idx);
-    let kids = children_fn(&item);
+    let rk = key_for(rk_fn, item.as_ref(), data_idx);
+    let kids = children_fn(item.as_ref());
     let has_kids = !kids.is_empty();
     let is_exp = has_kids && expanded.contains(rk.as_str());
-    let is_det = det_fn.is_some_and(|pred| pred(&item, data_idx));
+    let is_det = det_fn.is_some_and(|pred| pred(item.as_ref(), data_idx));
     out.push((item, rk, depth, has_kids, is_exp, is_det));
     if is_exp {
         for (ci, child) in kids.into_iter().enumerate() {
             flatten_tree_item(
-                child,
+                TreeRowItem::Owned(child),
                 data_idx.saturating_mul(1000).saturating_add(ci + 1),
                 depth + 1,
                 children_fn,
@@ -4281,5 +4381,57 @@ mod tests {
         h.pump_frames(2, 1.0 / 60.0);
         assert!(has_text(&h, "Cell Overlay OK"));
         assert!(h.next_wake().is_none(), "nested overlay must settle to 0-FPS idle");
+    }
+
+    #[test]
+    fn shared_rc_vec_and_rc_slice_zero_copy_scroll_idle_clean() {
+        let rows_vec = Rc::new(make_rows(500));
+        let rows_slice: Rc<[TestRow]> = rows_vec.iter().cloned().collect();
+        let cols_fn = || {
+            vec![
+                TableV2Column::new("name", "Name")
+                    .width(200.0)
+                    .value(|r: &TestRow| r.name.clone()),
+                TableV2Column::new("group", "Group")
+                    .width(120.0)
+                    .value(|r: &TestRow| r.group.to_owned()),
+            ]
+        };
+
+        let mut h_vec = RuneTestHarness::new(
+            rows_vec,
+            move |rows, cx| {
+                TableV2::new(Rc::clone(rows))
+                    .key("tv2-rc-vec")
+                    .width(500.0)
+                    .height(260.0)
+                    .fixed(true)
+                    .row_key(|r, _| r.id.to_string())
+                    .columns(cols_fn())
+                    .build(cx)
+            },
+            (540.0, 300.0),
+        );
+        h_vec.pump_frames(2, 1.0 / 60.0);
+        assert!(has_text(&h_vec, "Row-0"));
+        assert!(h_vec.next_wake().is_none());
+
+        let mut h_slice = RuneTestHarness::new(
+            rows_slice,
+            move |rows, cx| {
+                TableV2::new(Rc::clone(rows))
+                    .key("tv2-rc-slice")
+                    .width(500.0)
+                    .height(260.0)
+                    .fixed(true)
+                    .row_key(|r, _| r.id.to_string())
+                    .columns(cols_fn())
+                    .build(cx)
+            },
+            (540.0, 300.0),
+        );
+        h_slice.pump_frames(2, 1.0 / 60.0);
+        assert!(has_text(&h_slice, "Row-0"));
+        assert!(h_slice.next_wake().is_none());
     }
 }

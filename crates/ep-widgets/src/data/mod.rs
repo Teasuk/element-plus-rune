@@ -114,7 +114,7 @@ pub use table_v2::{
     TABLE_V2_DEFAULT_EXPAND_ROW_HEIGHT, TABLE_V2_DEFAULT_HEADER_HEIGHT,
     TABLE_V2_DEFAULT_MIN_COL_WIDTH, TABLE_V2_DEFAULT_OVERSCAN, TABLE_V2_DEFAULT_ROW_HEIGHT,
     TABLE_V2_DEFAULT_SELECTION_WIDTH, TableV2, TableV2Align, TableV2CellRenderFn,
-    TableV2CellTextFn, TableV2ChildrenFn, TableV2Column, TableV2DetailPredFn,
+    TableV2CellTextFn, TableV2ChildrenFn, TableV2Column, TableV2Data, TableV2DetailPredFn,
     TableV2ExpandRenderFn, TableV2ExpandedRowsChangeFn, TableV2FilterChangeFn,
     TableV2FilterMatchFn, TableV2FilterOption, TableV2FixedDir, TableV2Handle, TableV2HeaderGroup,
     TableV2HeaderRenderFn, TableV2HeaderStyleFn, TableV2Part, TableV2RowBgFn, TableV2RowClassFn,

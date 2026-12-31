@@ -68,16 +68,16 @@
 | --- | --- | --- |
 | **渲染架构** | 浏览器 DOM + CSS + V8 GC（桌面端通常依赖 Electron / WebView） | 原生 GPU（`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM），零 DOM、零 Electron、零 GC 停顿 |
 | **内存安全** | JS / TS 运行时 | 100% Safe Rust（`#![forbid(unsafe_code)]`、`unused_must_use = "deny"`） |
-| **整应用基准内存** | 单标签页 JS 堆已占 `5.47–29.23 MiB`（总堆 `7.82–42.85 MiB`），**另加** Chromium/Electron 多进程开销 | **`overview`：57.17 MiB 工作集 / 16.53 MiB 私有内存**；遍历 249 次路由 + 20 次主题/密度/语言切换后仍为 **96.09 MiB WS / 56.33 MiB Private** |
+| **完整 OS 进程树内存** | Chromium 4 进程树：**`227.43–308.06 MiB` WS / `98.81–171.53 MiB` Private**（仅单个官方示例页） | **单原生进程**：**`29.18 MiB` WS / `10.53 MiB` Private**（`overview`，**WS 低 `7.8×–10.6×`**）；遍历 249 次路由 + 20 次切换后仍为 **`88.42 MiB` WS / `53.28 MiB` Private** |
 | **静态空闲开销** | 依赖浏览器合成器、CSS 定时器与 GC 回收 | 全部 75 个静态路由严格 **`0 FPS` 休眠**（`Non-idle static pages: []`） |
-| **全量 83 路由切换** | 依赖 Vue 异步分片与 DOM/CSS 重排（本地 Chromium 净加载 ~`570–610 ms`/页） | 冷挂载 **3.907 ms P50 / 14.738 ms P95**，热切换 **3.775 ms P50 / 13.031 ms P95** |
-| **`TreeV2` 虚拟滚动** | `tree-v2/basic`：JS 堆已用 `29.23 MiB`，`181` CDP 节点 | **`11,100` 节点**：挂载 `2.301 ms`，仅 **`80` 个活跃元素**，滚动 **`1.492 ms P50 / 1.812 ms P95`** |
-| **`SelectV2` 虚拟滚动** | `select-v2/basic-usage`：`187` CDP 节点 | **`10,000` 选项（展开态）**：挂载 `10.792 ms`，仅 **`55` 个活跃元素**，滚动 **`4.994 ms P50 / 5.608 ms P95`** |
-| **`TableV2` 虚拟化** | `table-v2/basic`（1,000 行）：`1,117` CDP 节点，双 rAF 滚动 `33.4 ms` | **`100,000 × 6` 行**：仅 **`184` 个活跃元素**（`O(可见行)`），首帧挂载 `41.751 ms`\* |
-| **桌面分发体积** | `index.full.min.js` `1.02 MiB` + `index.css` `0.35 MiB`，但桌面端需捆绑 Electron / WebView（~100–200+ MiB） | 单个自包含 `--release` 可执行文件 `ep-gallery.exe`：**`69.16 MiB`**（内置字体、着色器、293 图标与全部 83 路由，无需任何浏览器内核） |
+| **全量 83 路由切换** | 依赖 Vue 异步分片与 DOM/CSS 重排（本地 Chromium 净加载 ~`570–610 ms`/页） | 冷挂载 **4.739 ms P50 / 15.722 ms P95**，热切换 **4.075 ms P50 / 13.692 ms P95** |
+| **`TreeV2` 虚拟滚动** | `tree-v2/basic`：Chromium 总 WS `308.06 MiB`（JS 堆 `29.23 MiB`），`181` CDP 节点 | **`11,100` 节点**：挂载 **`1.394 ms`**，仅 **`80` 个活跃元素**，滚动 **`0.823 ms P50 / 1.106 ms P95`** |
+| **`SelectV2` 虚拟滚动** | `select-v2/basic-usage`：Chromium 总 WS `237.66 MiB`，`187` CDP 节点 | **`10,000` 选项（展开态）**：挂载 **`1.534 ms`**，仅 **`55` 个活跃元素**，滚动 **`0.698 ms P50 / 0.935 ms P95`** |
+| **`TableV2` 虚拟化** | `table-v2/basic`（1,000 行）：Chromium 总 WS `252.36 MiB`，`1,117` CDP 节点，双 rAF 滚动 `33.4 ms` | **`100,000 × 6` 行**：挂载 **`1.774 ms`**，仅 **`184` 个活跃元素**，滚动 **`1.242 ms P50 / 1.527 ms P95`**（占 16.6ms 预算 `9.2%`） |
+| **桌面分发体积** | `index.full.min.js` `1.02 MiB` + `index.css` `0.35 MiB`，但桌面端需捆绑 Electron / WebView（~`100–200+ MiB`） | 单个瘦身 `--release` 可执行文件 `ep-gallery.exe`：**`56.43 MiB`**（`opt-level="s"`、`lto="thin"`、`strip="symbols"`，内置 83 路由 + 字体 + 着色器 + 293 图标） |
 | **密度与宿主能力** | 标准 `40 / 32 / 24 px` Web 尺寸；桌面系统能力需 Electron/Tauri IPC | 新增 `DensityProfile`（`Standard 32` / `Compact 28` / `DesktopCompact 26` / `IdeDense 24 px`）+ 纯 Rust `DesktopHost` |
 
-> \* **坦诚说明**：在 `bench_02_table_v2_100k_rows_scroll` 中，`TableV2` 的渲染元素数量严格为 `O(可见行)`（仅 **184** 个）；当前滚动帧耗时 `38.8 ms` P50 / `41.3 ms` P95 是因为构建器当前接收拥有所有权的 `Vec<T>`，基准视图闭包每帧执行了 10 万行含 6 个 `String` 字段的深拷贝。后续引入 `Rc<[T]>` / `Arc<[T]>` 零拷贝数据源即可消除该开销（详见 [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)）。
+> 通过零拷贝 `Rc` 数据源（`TableV2Data<T>`、`SelectV2::options_shared`、`TreeV2::new(..., Rc<Vec<_>>)`）与 `Weak` 守护缓存，三大虚拟化 `V2` 组件彻底消除了每帧全量拷贝 —— `TableV2` 10 万行滚动耗时从 `38.8 ms` 骤降至 **`1.24 ms`**（**快 31.3 倍**）。
 
 **客观选型建议：**
 - **选 Element Plus Rune**：原生桌面工具、高密度控制台/IDE、需要零 Electron/WebView 与严格 `0 FPS` 休眠的 Rust 工程、单二进制安全分发场景。
@@ -118,11 +118,11 @@
 
 | 基准负载 | P50 (ms) | P95 (ms) | 说明 |
 | --- | ---: | ---: | --- |
-| **全部 83 路由 — 冷挂载 / 热切换** | **3.907 / 3.775** | **14.738 / 13.031** | 最慢页 `table-v2`（`36.0 ms`） |
-| **`TreeV2` 11,100 节点（2,200+ 展开）滚动（60f）** | **1.492** | **1.812** | 仅 **80** 个活跃元素（`O(visible)`） |
-| **`SelectV2` 10,000 选项（展开态）滚动（60f）** | **4.994** | **5.608** | 仅 **55** 个活跃元素（`O(visible)`） |
-| **6 个复杂页明暗/密度/语言实时切换（24f）** | 3.401–11.022 | **8.721–16.544** | 全部满足 `< 16.6 ms` 60 FPS P95 |
-| **3 轮内存 &amp; `WidgetStore` GC（`83×3` + 20 切换）** | — | — | `Non-idle static pages: []`；Store 归 `0`（峰值 `256`）；R1→R3 **`+8.52 MiB` WS** |
+| **全部 83 路由 — 冷挂载 / 热切换** | **4.739 / 4.075** | **15.722 / 13.692** | 多示例完整文档页（`test-quick`） |
+| **`TableV2` 100,000 × 6 行滚动（60f）** | **1.242** | **1.527** | 仅 **184** 个活跃元素（`O(visible)`），零拷贝 `Rc` |
+| **`TreeV2` 11,100 节点（2,200+ 展开）滚动（60f）** | **0.823** | **1.106** | 仅 **80** 个活跃元素（`O(visible)`），`Weak` 缓存 |
+| **`SelectV2` 10,000 选项（展开态）滚动（60f）** | **0.698** | **0.935** | 仅 **55** 个活跃元素（`O(visible)`），`Weak` 缓存 |
+| **内存与 GC（独立干净进程，`83×3` + 20 切换）** | — | — | 启动 **`29.18 MiB` WS / `10.53 MiB` Private**；`Non-idle static pages: []`；Store `0`、TextPool `0` |
 
 ---
 
@@ -988,7 +988,7 @@ element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag =
 element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0", default-features = false, features = ["form", "data"] }
 ```
 
-> **终版验证状态**：`cargo check --workspace --all-targets`、全部 `12/12` Cargo feature 矩阵与 `wasm32-unknown-unknown` 均为 **`0` 警告**；**579/579** Rust 测试通过（`ep-tokens` `33` + `1` doctest、`ep-primitives` `90` + `7` `custom_widget_contract` + `5` `dnd_kit_contract` + `4` doctests、`ep-widgets --all-features` `432`、`ep-gallery` `2` + `route_sweep` `5`），另有 **43/43** `tools/parity` `pytest` 测试与 `openspec validate --specs`（**8/8**）全部通过。
+> **终版验证状态**：`cargo check --workspace --all-targets`、全部 `12/12` Cargo feature 矩阵与 `wasm32-unknown-unknown` 均为 **`0` 警告**；**582/582** Rust 测试通过（含零拷贝 `TableV2` / `SelectV2` / `TreeV2` 回归测试），另有 **43/43** `tools/parity` `pytest` 测试与 `parity check`（`81 baselined component(s)`）全部通过。
 
 ---
 
@@ -1001,7 +1001,7 @@ cargo check -p element-plus-rune --no-default-features; if ($LASTEXITCODE -ne 0)
 cargo check -p element-plus-rune --all-features; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 cargo check -p ep-gallery --target wasm32-unknown-unknown; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 2. 运行无头测试集（579/579）
+# 2. 运行无头测试集（582/582）
 cargo test --profile test-quick --workspace; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # 3. 运行量化性能与内存基准
@@ -1029,5 +1029,4 @@ cargo build --profile test-quick -p ep-gallery --features dev-knobs; if ($LASTEX
 - 本项目基于 [MIT License](LICENSE) 开源。
 - 欢迎提交 Issue 与 Pull Request — 详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - 设计语言、SCSS 令牌公式与官方 SVG 图标对齐 [Element Plus `2.14.10`](https://element-plus.org) 与 [`@element-plus/icons-vue` `v2.3.2`](https://github.com/element-plus/element-plus-icons)；原生 WGPU 渲染与运行时由 [Rune](https://github.com/anomalyco/rune) 驱动。
-- OpenSpec 设计与验收规格见 [`openspec/specs/`](openspec/specs/) 与归档目录 [`openspec/changes/archive/2026-12-31-element-plus-rune-foundation/`](openspec/changes/archive/2026-12-31-element-plus-rune-foundation/)。
 - 如果 `element-plus-rune` 对你有帮助，欢迎点亮一个 **Star**！

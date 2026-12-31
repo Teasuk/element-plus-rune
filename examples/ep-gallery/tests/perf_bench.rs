@@ -245,7 +245,7 @@ fn bench_02_table_v2_100k_rows_scroll() {
                         .value(move |r: &BenchRow| r.cells[c].clone())
                 })
                 .collect();
-            let tbl = TableV2::new((*s.rows).clone())
+            let tbl = TableV2::new(Rc::clone(&s.rows))
                 .key("bench-tv2-100k")
                 .width(1080.0)
                 .height(480.0)
@@ -296,7 +296,7 @@ fn bench_03_select_v2_10k_options_scroll() {
                 .width(300.0)
                 .open(true)
                 .scrollbar_always_on(true)
-                .options((*s.options).clone())
+                .options_shared(Rc::clone(&s.options))
                 .build(cx);
             col().w_full().h_full().px(20.0).py(20.0).child(sel)
         },
@@ -353,7 +353,7 @@ fn bench_04_tree_v2_10k_nodes_scroll() {
             nodes: Rc::new(nodes),
         },
         move |s, cx| {
-            let tree = TreeV2::new("bench-tree-v2-10k", (*s.nodes).clone())
+            let tree = TreeV2::new("bench-tree-v2-10k", Rc::clone(&s.nodes))
                 .max_width(600.0)
                 .height(320.0)
                 .default_expanded_keys(expanded.clone())
@@ -420,23 +420,42 @@ fn bench_06_memory_store_gc_and_zero_fps_idle() {
     let mut round_ws = Vec::new();
 
     for round in 1..=3 {
+        let mut deltas: Vec<(&'static str, f64)> = Vec::new();
         for route in ALL_ROUTES {
+            let (_, pr_before) = if round == 1 { sample_process_memory_mib() } else { (0.0, 0.0) };
             rt.state.open_route(route.slug);
             rt.invalidate();
             let _ = rt.frame(FRAME_DT);
             let _ = rt.frame(FRAME_DT);
             peak_store = peak_store.max(rt.state.store.active_entry_count());
-            if round == 1 && !CONTINUOUS_ANIMATION_ROUTES.contains(&route.slug) && !settle_idle(&mut rt) {
-                non_idle.push(route.slug);
+            if round == 1 {
+                let (_, pr_after) = sample_process_memory_mib();
+                let d = pr_after - pr_before;
+                if d > 0.5 {
+                    deltas.push((route.slug, d));
+                }
+                if !CONTINUOUS_ANIMATION_ROUTES.contains(&route.slug) && !settle_idle(&mut rt) {
+                    non_idle.push(route.slug);
+                }
             }
+        }
+        if round == 1 && !deltas.is_empty() {
+            deltas.sort_by(|a, b| b.1.total_cmp(&a.1));
+            let top: Vec<String> = deltas
+                .iter()
+                .take(5)
+                .map(|(s, d)| format!("{s}(+{d:.1}MiB)"))
+                .collect();
+            println!("Round 1 top Private deltas: {}", top.join(", "));
         }
         rt.state.open_route("overview");
         pump_gallery_gc(&mut rt);
         let (ws, pr) = sample_process_memory_mib();
         round_ws.push((ws, pr));
         println!(
-            "After Round {round} (83x{round})  | WS={ws:7.2} MiB | Private={pr:7.2} MiB | Store={} (peak {peak_store})",
-            rt.state.store.active_entry_count()
+            "After Round {round} (83x{round})  | WS={ws:7.2} MiB | Private={pr:7.2} MiB | Store={} (peak {peak_store}) | TextPool={}",
+            rt.state.store.active_entry_count(),
+            rt.state.text_edits.len()
         );
     }
 

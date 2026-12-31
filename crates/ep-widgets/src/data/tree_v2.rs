@@ -301,6 +301,16 @@ struct TreeV2State {
     nodes_override: Option<Rc<Vec<TreeV2Node>>>,
 }
 
+#[derive(Clone, Default)]
+struct TreeV2FlatMetaCache {
+    source: std::rc::Weak<Vec<TreeV2Node>>,
+    source_len: usize,
+    expanded: BTreeSet<String>,
+    query: String,
+    is_filtering: bool,
+    meta: Rc<Vec<FlatRowMeta>>,
+}
+
 /// Separate silent hover tracker stored in `WidgetStore` (never read in `view()`).
 #[derive(Clone, Debug, Default)]
 struct TreeV2HoverState {
@@ -335,7 +345,7 @@ struct FlatRowRef<'a> {
 /// Element Plus `2.14.10` virtualized `TreeV2` builder (`<el-tree-v2>`).
 pub struct TreeV2 {
     key: String,
-    data: Vec<TreeV2Node>,
+    data: Rc<Vec<TreeV2Node>>,
     height: f32,
     item_size: f32,
     overscan: usize,
@@ -375,11 +385,11 @@ pub struct TreeV2 {
 }
 
 impl TreeV2 {
-    /// Creates an Element Plus `TreeV2` keyed at `key` displaying `data`.
-    pub fn new(key: impl Into<String>, data: Vec<TreeV2Node>) -> Self {
+    /// Creates an Element Plus `TreeV2` keyed at `key` displaying owned `Vec<TreeV2Node>` or shared `Rc<Vec<TreeV2Node>>`.
+    pub fn new(key: impl Into<String>, data: impl Into<Rc<Vec<TreeV2Node>>>) -> Self {
         Self {
             key: key.into(),
-            data,
+            data: data.into(),
             height: DEFAULT_TREE_V2_HEIGHT,
             item_size: DEFAULT_TREE_V2_ITEM_SIZE,
             overscan: DEFAULT_TREE_V2_OVERSCAN,
@@ -420,8 +430,8 @@ impl TreeV2 {
     }
 
     /// Replaces the tree data nodes.
-    pub fn data(mut self, data: Vec<TreeV2Node>) -> Self {
-        self.data = data;
+    pub fn data(mut self, data: impl Into<Rc<Vec<TreeV2Node>>>) -> Self {
+        self.data = data.into();
         self
     }
 
@@ -940,7 +950,7 @@ impl TreeV2 {
 
         let nodes_rc: Rc<Vec<TreeV2Node>> = match st.nodes_override {
             Some(ref ov) => Rc::clone(ov),
-            None => Rc::new(self.data),
+            None => self.data,
         };
 
         let expanded_set: BTreeSet<String> = match &self.expanded_keys {
@@ -1053,17 +1063,45 @@ impl TreeV2 {
             cur.last_window_last = window.last;
         });
 
-        let flat_meta: Rc<Vec<FlatRowMeta>> = Rc::new(
-            flat_refs
-                .iter()
-                .map(|r| FlatRowMeta {
-                    key: r.node.key.clone(),
-                    parent_key: r.parent_key.map(str::to_owned),
-                    depth: r.depth,
-                    disabled: r.node.disabled,
-                })
-                .collect(),
-        );
+        let meta_cache_key = format!("{tree_key}/flat-meta-cache");
+        let flat_meta: Rc<Vec<FlatRowMeta>> = if let Some(hit) =
+            store.get::<TreeV2FlatMetaCache>(&scope, &meta_cache_key)
+            && hit.source_len == nodes_rc.len()
+            && hit.is_filtering == is_filtering
+            && hit.query == query
+            && hit.expanded == effective_expanded
+            && hit
+                .source
+                .upgrade()
+                .is_some_and(|prev| Rc::ptr_eq(&prev, &nodes_rc))
+        {
+            Rc::clone(&hit.meta)
+        } else {
+            let built: Rc<Vec<FlatRowMeta>> = Rc::new(
+                flat_refs
+                    .iter()
+                    .map(|r| FlatRowMeta {
+                        key: r.node.key.clone(),
+                        parent_key: r.parent_key.map(str::to_owned),
+                        depth: r.depth,
+                        disabled: r.node.disabled,
+                    })
+                    .collect(),
+            );
+            store.set_silent(
+                &scope,
+                &meta_cache_key,
+                TreeV2FlatMetaCache {
+                    source: Rc::downgrade(&nodes_rc),
+                    source_len: nodes_rc.len(),
+                    expanded: effective_expanded.clone(),
+                    query: query.to_owned(),
+                    is_filtering,
+                    meta: Rc::clone(&built),
+                },
+            );
+            built
+        };
 
         let parts = Rc::new(self.parts);
         let shared = Rc::new(TreeV2BuildShared {
@@ -2528,5 +2566,33 @@ mod tests {
             },
         );
         assert_eq!(report.variants.len(), 8);
+    }
+
+    #[test]
+    fn shared_rc_nodes_zero_copy_scroll_and_cache() {
+        let nodes = Rc::new(
+            (0..50)
+                .map(|r| {
+                    TreeV2Node::new(format!("r-{r}"), format!("Root {r}")).children(
+                        (0..10).map(|c| TreeV2Node::leaf(format!("r-{r}-{c}"), format!("Leaf {r}-{c}"))),
+                    )
+                })
+                .collect::<Vec<_>>(),
+        );
+        let mut h = RuneTestHarness::new(
+            nodes,
+            |data, cx| {
+                col().w_full().child(
+                    TreeV2::new("tv2-rc", Rc::clone(data))
+                        .height(220.0)
+                        .default_expanded_keys(vec!["r-0".to_owned(), "r-1".to_owned()])
+                        .build(cx),
+                )
+            },
+            (480.0, 280.0),
+        );
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(h.find("tv2-rc/node/r-0").is_some());
+        assert!(h.next_wake().is_none());
     }
 }
