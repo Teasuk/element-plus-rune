@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Element Plus Rune Parity Harness</title>
+    <style>
+      :root {
+        --ep-parity-font:
+          'Inter', 'Helvetica Neue', Helvetica, 'PingFang SC',
+          'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif,
+          'Segoe UI Emoji', 'Segoe UI Symbol', 'Apple Color Emoji',
+          'Noto Color Emoji';
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #app {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
+        font-family: var(--ep-parity-font);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--el-text-color-primary, #303133);
+        background-color: var(--el-bg-color, #ffffff);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      html.dark,
+      html.dark body,
+      html.dark #app {
+        color: var(--el-text-color-primary, #e5eaf3);
+        background-color: var(--el-bg-color, #141414);
+      }
+
+      #parity-root {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        padding: 24px;
+        font-family: var(--ep-parity-font);
+        background-color: var(--el-bg-color, #ffffff);
+      }
+
+      html.dark #parity-root {
+        background-color: var(--el-bg-color, #141414);
+      }
+
+      .parity-error {
+        margin: 0;
+        padding: 16px;
+        border: 1px solid var(--el-color-danger, #f56c6c);
+        border-radius: 4px;
+        color: var(--el-color-danger, #f56c6c);
+        background-color: var(--el-color-danger-light-9, #fef0f0);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

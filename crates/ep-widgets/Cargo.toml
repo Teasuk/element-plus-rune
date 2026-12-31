@@ -1,0 +1,39 @@
+[package]
+name = "ep-widgets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Official Element Plus 2.14.10 interactive components and synced SVG icon catalog for element-plus-rune"
+
+[features]
+default = []
+basic = []
+configuration = []
+form = ["basic", "feedback"]
+data = ["basic"]
+navigation = ["basic"]
+feedback = ["basic"]
+others = ["basic"]
+widgets-full = [
+    "basic",
+    "configuration",
+    "form",
+    "data",
+    "navigation",
+    "feedback",
+    "others",
+]
+full-icons = []
+native-host = ["ep-primitives/native-host"]
+testing = ["ep-primitives/testing"]
+
+[dependencies]
+ep-primitives.workspace = true
+ep-tokens.workspace = true
+rune.workspace = true
+
+[dev-dependencies]
+ep-primitives = { workspace = true, features = ["testing"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,47 @@
+[package]
+name = "element-plus-rune"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native GPU-rendered Element Plus 2.14.10 component library for Rune"
+
+[features]
+default = ["widgets-full", "full-icons"]
+basic = ["__widgets", "ep-widgets/basic"]
+configuration = ["__widgets", "ep-widgets/configuration"]
+form = ["basic", "feedback", "ep-widgets/form"]
+data = ["basic", "ep-widgets/data"]
+navigation = ["basic", "ep-widgets/navigation"]
+feedback = ["basic", "ep-widgets/feedback"]
+others = ["basic", "ep-widgets/others"]
+widgets-full = [
+    "basic",
+    "configuration",
+    "form",
+    "data",
+    "navigation",
+    "feedback",
+    "others",
+    "ep-widgets/widgets-full",
+]
+full-icons = ["__widgets", "ep-widgets/full-icons"]
+native-host = ["ep-primitives/native-host", "ep-widgets?/native-host"]
+testing = ["ep-primitives/testing", "ep-widgets?/testing"]
+
+# Internal non-public marker active whenever `ep-widgets` is enabled.
+__widgets = ["dep:ep-widgets"]
+
+[dependencies]
+ep-primitives.workspace = true
+ep-tokens.workspace = true
+ep-widgets = { workspace = true, default-features = false, optional = true }
+rune.workspace = true
+
+[dev-dependencies]
+element-plus-rune = { path = ".", default-features = false, features = ["testing"] }
+rune-headless.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

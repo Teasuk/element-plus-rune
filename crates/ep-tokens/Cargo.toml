@@ -1,0 +1,12 @@
+[package]
+name = "ep-tokens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust Element Plus 2.14.10 design tokens, color-mix palette engine, density profiles, i18n locales, breakpoints, and calendar/time math"
+
+[dependencies]
+rune.workspace = true
+
+[lints]
+workspace = true

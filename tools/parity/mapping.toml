@@ -1,0 +1,34 @@
+# Mapping between official Element Plus 2.14.10 demos (`.ref/element-plus/docs/examples/`)
+# and `element-plus-rune` gallery demos (`ep-gallery`).
+#
+# Tier-1 syntax per official component:
+#   `"official-demo" = "rune-demo-id"`
+#   `"official-demo" = { rune = "rune-demo-id", iframe = 240 }`
+#   `"official-demo" = { skip = "no-css-class-model" }`   # only skip reason allowed in Tier-1
+#   `"official-demo" = { missing = true }`
+#
+# Tier-2 desktop-only additions (never Tier-1 components/demos):
+#   `[tier2-desktop.<suite>]`
+#   `"demo" = { rune = "rune-id", verify = "headless+dx12", reason = "..." }`
+
+[button]
+"basic" = "basic"
+"custom" = "custom"
+"disabled" = "disabled"
+"group" = "group"
+"icon" = "icon"
+"link" = "link"
+"loading" = "loading"
+"size" = "size"
+"tag" = "tag"
+"text" = "text"
+
+[config-provider]
+"button" = "button-config"
+"card" = { missing = true }
+"dialog" = { missing = true }
+"empty-values" = { missing = true }
+"link" = { missing = true }
+"message" = { missing = true }
+"table" = { missing = true }
+"usage" = "usage"

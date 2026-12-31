@@ -1,0 +1,61 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/ep-tokens",
+    "crates/ep-primitives",
+    "crates/ep-widgets",
+    "crates/element-plus-rune",
+    "examples/ep-gallery",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+ep-tokens = { path = "crates/ep-tokens" }
+ep-primitives = { path = "crates/ep-primitives" }
+ep-widgets = { path = "crates/ep-widgets" }
+element-plus-rune = { path = "crates/element-plus-rune" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "1bdd76cff6eb87317b854ca6e9db1b7e2a9671db" }
+rune-headless = { git = "https://github.com/anomalyco/rune", rev = "1bdd76cff6eb87317b854ca6e9db1b7e2a9671db" }
+rune-knobs = { git = "https://github.com/anomalyco/rune", rev = "1bdd76cff6eb87317b854ca6e9db1b7e2a9671db" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+
+# Prevent multi-GB debug info link spikes on Windows debug/test builds.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.test]
+opt-level = 2
+
+[profile.test.package."*"]
+opt-level = 2
+
+[profile.test-quick]
+inherits = "test"
+debug = 0
+strip = "debuginfo"
+
+[profile.test-quick.package.ep-tokens]
+opt-level = 1
+
+[profile.test-quick.package.ep-primitives]
+opt-level = 1
+
+[profile.test-quick.package.ep-widgets]
+opt-level = 1
+
+[profile.test-quick.package.element-plus-rune]
+opt-level = 1
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
