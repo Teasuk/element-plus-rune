@@ -5,6 +5,10 @@ use std::rc::Rc;
 
 use rune::{Color, Shadow, TextStyle};
 
+use super::component_config::{
+    ButtonConfig, CardConfig, ComponentConfig, DialogConfig, EmptyValuesConfig, LinkConfig,
+    MessageConfig, TableConfig,
+};
 use super::density::DensityProfile;
 use super::ext::{CustomToken, ThemeExtensions};
 use super::palette::{DARK_BG_COLOR_HEX, ElColorRamp, derive_color_ramp};
@@ -182,6 +186,9 @@ pub struct ElTheme {
 
     // Component-level resolved tokens
     pub components: ResolvedComponentTokens,
+
+    // Global component configuration defaults (`<el-config-provider>`)
+    pub component_config: ComponentConfig,
 
     // Open custom extension tokens
     pub extensions: ThemeExtensions,
@@ -420,6 +427,7 @@ impl ElTheme {
             box_shadow_lighter,
             box_shadow_dark,
             components,
+            component_config: cfg.component_config.clone(),
             extensions: ThemeExtensions::from_registry(&cfg.extensions),
             render_empty: None,
         };
@@ -766,6 +774,7 @@ impl ConfigProvider {
                 components: ComponentTokenOverrides::default(),
                 component_size: theme.component_size,
                 density,
+                component_config: theme.component_config.clone(),
                 extensions: theme.extensions.registry().clone(),
             },
             locale: None,
@@ -937,6 +946,77 @@ impl ConfigProvider {
         self
     }
 
+    /// Merges global `<el-button>` defaults into `component_config`.
+    pub fn button_config(mut self, config: ButtonConfig) -> Self {
+        self.config.component_config.button.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Merges global `<el-card>` defaults into `component_config`.
+    pub fn card_config(mut self, config: CardConfig) -> Self {
+        self.config.component_config.card.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Merges global `<el-dialog>` defaults into `component_config`.
+    pub fn dialog_config(mut self, config: DialogConfig) -> Self {
+        self.config.component_config.dialog.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Merges global `<el-link>` defaults into `component_config`.
+    pub fn link_config(mut self, config: LinkConfig) -> Self {
+        self.config.component_config.link.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Merges global `Message` defaults into `component_config`.
+    pub fn message_config(mut self, config: MessageConfig) -> Self {
+        self.config.component_config.message.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Merges global `<el-table>` defaults into `component_config`.
+    pub fn table_config(mut self, config: TableConfig) -> Self {
+        self.config.component_config.table.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Merges global empty-value semantics into `component_config`.
+    pub fn empty_values_config(mut self, config: EmptyValuesConfig) -> Self {
+        self.config.component_config.empty_values.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Overrides global `emptyValues` on `component_config`.
+    pub fn empty_values(mut self, values: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.config.component_config.empty_values.empty_values =
+            Some(values.into_iter().map(Into::into).collect());
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Overrides global `valueOnClear` on `component_config`.
+    pub fn value_on_clear(mut self, value: Option<impl Into<String>>) -> Self {
+        self.config.component_config.empty_values.value_on_clear = Some(value.map(Into::into));
+        self.theme_overridden = true;
+        self
+    }
+
+    /// Merges an aggregated [`ComponentConfig`] bundle into `component_config`.
+    pub fn component_config(mut self, config: ComponentConfig) -> Self {
+        self.config.component_config.merge_from(&config);
+        self.theme_overridden = true;
+        self
+    }
+
     /// Resolves the configured [`ElTheme`].
     pub fn resolve(&self) -> ElTheme {
         let mut theme = ElTheme::from_config(&self.config);
@@ -1099,5 +1179,45 @@ mod tests {
         assert_eq!(custom.control_height, 24.0);
         assert_eq!(to_hex(custom.primary.base), "#67C23A");
         assert_eq!(to_hex(custom.components.table_header_bg_color), "#262626");
+    }
+
+    #[test]
+    fn from_theme_preserves_and_merges_component_config() {
+        use super::super::component_config::{CardShadowConfig, LinkTypeConfig};
+
+        let base = ConfigProvider::new()
+            .button_config(ButtonConfig::new().auto_insert_space(true).plain(true))
+            .card_config(CardConfig::new().shadow(CardShadowConfig::Hover))
+            .dialog_config(DialogConfig::new().draggable(true).transition("dialog-bounce"))
+            .link_config(LinkConfig::new().link_type(LinkTypeConfig::Success))
+            .message_config(MessageConfig::new().max(3).plain(true))
+            .table_config(TableConfig::new().show_overflow_tooltip(true))
+            .empty_values(["", "N/A"])
+            .value_on_clear(Some("fallback"))
+            .resolve();
+
+        let nested = ConfigProvider::from_theme(&base)
+            .dark(true)
+            .button_config(ButtonConfig::new().round(true))
+            .value_on_clear(None::<&str>)
+            .resolve();
+
+        assert!(nested.dark);
+        let cfg = &nested.component_config;
+        assert_eq!(cfg.button.auto_insert_space, Some(true));
+        assert_eq!(cfg.button.plain, Some(true));
+        assert_eq!(cfg.button.round, Some(true));
+        assert_eq!(cfg.card.shadow, Some(CardShadowConfig::Hover));
+        assert_eq!(cfg.dialog.draggable, Some(true));
+        assert_eq!(cfg.dialog.transition.as_deref(), Some("dialog-bounce"));
+        assert_eq!(cfg.link.type_name, Some(LinkTypeConfig::Success));
+        assert_eq!(cfg.message.max, Some(3));
+        assert_eq!(cfg.message.plain, Some(true));
+        assert_eq!(cfg.table.show_overflow_tooltip, Some(true));
+        assert_eq!(
+            cfg.empty_values.empty_values,
+            Some(vec![String::from(""), String::from("N/A")])
+        );
+        assert_eq!(cfg.empty_values.value_on_clear, Some(None));
     }
 }

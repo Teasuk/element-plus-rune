@@ -3,8 +3,11 @@
 //! Mirrors `.ref/element-plus/packages/components/notification/` and
 //! `.ref/element-plus/packages/theme-chalk/src/notification.scss`.
 
+use std::f32::consts::FRAC_PI_2;
+
 use rune::{
-    Anim, Color, Cursor, Curve, El, TextStyle, Transition, Tx, TxHandler, col, el, row, text,
+    Anim, BoolHandler, Color, Cursor, Curve, Easing, El, LoopSpec, Span, TextStyle, Transition,
+    Tx, TxHandler, col, el, rich, row, text,
 };
 
 use ep_primitives::context::UiCtx;
@@ -19,6 +22,7 @@ use ep_primitives::primitives::{
 use ep_primitives::store::WidgetStore;
 use ep_primitives::theme_ext::ElThemeExt;
 use ep_tokens::theme::ElTheme;
+use ep_tokens::types::{parse_hex, rgba};
 
 /// Official Element Plus notification card width (`--el-notification-width: 330px`).
 pub const DEFAULT_NOTIFICATION_WIDTH: f32 = 330.0;
@@ -31,6 +35,24 @@ pub const DEFAULT_NOTIFICATION_GAP: f32 = 16.0;
 
 /// Official Element Plus default auto-close duration (`4500ms`; `0` disables auto-close).
 pub const DEFAULT_NOTIFICATION_DURATION_MS: u64 = 4500;
+
+/// Official Element Plus notification progress bar height (`strokeWidth: 3` in `notification.vue`).
+pub const DEFAULT_NOTIFICATION_PROGRESS_HEIGHT: f32 = 3.0;
+
+/// Color threshold stop for a notification countdown progress bar, matching Element Plus
+/// `progress: { color: [{ color, percentage }, ...] }`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NotificationProgressStop {
+    pub color: Color,
+    pub percentage: f32,
+}
+
+impl NotificationProgressStop {
+    /// Creates a progress bar color stop at `percentage` (`0.0..=100.0`).
+    pub const fn new(color: Color, percentage: f32) -> Self {
+        Self { color, percentage }
+    }
+}
 
 /// Corner placement matching Element Plus `NotificationProps['position']`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -133,6 +155,11 @@ pub struct NotificationOptions {
     pub offset: f32,
     pub duration_ms: u64,
     pub show_close: bool,
+    pub show_progress: bool,
+    pub progress_color: Option<Color>,
+    pub progress_colors: Vec<NotificationProgressStop>,
+    pub pause_on_hover: bool,
+    pub dangerously_use_html_string: bool,
     pub icon: Option<IconSource>,
     pub close_icon: Option<IconSource>,
     pub on_close: Option<TxHandler>,
@@ -158,6 +185,11 @@ impl NotificationOptions {
             offset: 0.0,
             duration_ms: DEFAULT_NOTIFICATION_DURATION_MS,
             show_close: true,
+            show_progress: false,
+            progress_color: None,
+            progress_colors: Vec::new(),
+            pause_on_hover: true,
+            dangerously_use_html_string: false,
             icon: None,
             close_icon: None,
             on_close: None,
@@ -178,6 +210,19 @@ impl NotificationOptions {
 
     pub fn message(mut self, message: impl Into<Slot>) -> Self {
         self.message = message.into();
+        self
+    }
+
+    /// Sets a pre-built custom [`El`] as the notification body (mirrors Element Plus VNode usage).
+    pub fn message_el(mut self, el: El) -> Self {
+        self.message = Slot::el(el);
+        self
+    }
+
+    /// Sets a context-aware builder closure producing the notification body [`El`] (mirrors
+    /// dynamic VNode factory functions in Element Plus `use-vnode`).
+    pub fn message_builder(mut self, f: impl Fn(&UiCtx) -> El + 'static) -> Self {
+        self.message = Slot::render(f);
         self
     }
 
@@ -231,6 +276,41 @@ impl NotificationOptions {
     /// Whether to render the top-right close button (defaults to `true`).
     pub fn show_close(mut self, show: bool) -> Self {
         self.show_close = show;
+        self
+    }
+
+    /// Whether to display the bottom-edge auto-close countdown progress bar (defaults to `false`).
+    ///
+    /// Matches Element Plus `progress: true` (`showProgressBar = !!progress && duration > 0`).
+    pub fn show_progress(mut self, show: bool) -> Self {
+        self.show_progress = show;
+        self
+    }
+
+    /// Overrides the countdown progress bar fill with a single solid color.
+    pub fn progress_color(mut self, color: Color) -> Self {
+        self.progress_color = Some(color);
+        self
+    }
+
+    /// Configures threshold color stops for the countdown progress bar (mirrors
+    /// `progress: { color: [{ color, percentage }, ...] }`).
+    pub fn progress_colors(mut self, stops: impl Into<Vec<NotificationProgressStop>>) -> Self {
+        self.progress_colors = stops.into();
+        self
+    }
+
+    /// Whether hovering over the notification pauses the countdown progress bar (defaults to `true`).
+    pub fn pause_on_hover(mut self, pause: bool) -> Self {
+        self.pause_on_hover = pause;
+        self
+    }
+
+    /// Safely parses a restricted HTML subset in plain-text `message` (`<strong>`/`<b>`,
+    /// `<i>`/`<em>`, `<u>`, `<code>`, `<span style="color:...">`, `<p>`, `<br>`, `<a>`),
+    /// stripping unknown tags, HTML comments, and dangerous containers such as `<script>`.
+    pub fn dangerously_use_html_string(mut self, enabled: bool) -> Self {
+        self.dangerously_use_html_string = enabled;
         self
     }
 
@@ -326,6 +406,19 @@ impl Notification {
         self
     }
 
+    /// Sets a pre-built custom [`El`] as the notification body (mirrors Element Plus VNode usage).
+    pub fn message_el(mut self, el: El) -> Self {
+        self.options = self.options.message_el(el);
+        self
+    }
+
+    /// Sets a context-aware builder closure producing the notification body [`El`] (mirrors
+    /// dynamic VNode factory functions in Element Plus `use-vnode`).
+    pub fn message_builder(mut self, f: impl Fn(&UiCtx) -> El + 'static) -> Self {
+        self.options = self.options.message_builder(f);
+        self
+    }
+
     pub fn notification_type(mut self, ty: NotificationType) -> Self {
         self.options = self.options.notification_type(ty);
         self
@@ -376,6 +469,36 @@ impl Notification {
     /// Whether to display the close button (defaults to `true`).
     pub fn show_close(mut self, show: bool) -> Self {
         self.options = self.options.show_close(show);
+        self
+    }
+
+    /// Whether to display the bottom-edge auto-close countdown progress bar (defaults to `false`).
+    pub fn show_progress(mut self, show: bool) -> Self {
+        self.options = self.options.show_progress(show);
+        self
+    }
+
+    /// Overrides the countdown progress bar fill with a single solid color.
+    pub fn progress_color(mut self, color: Color) -> Self {
+        self.options = self.options.progress_color(color);
+        self
+    }
+
+    /// Configures threshold color stops for the countdown progress bar.
+    pub fn progress_colors(mut self, stops: impl Into<Vec<NotificationProgressStop>>) -> Self {
+        self.options = self.options.progress_colors(stops);
+        self
+    }
+
+    /// Whether hovering over the notification pauses the countdown progress bar (defaults to `true`).
+    pub fn pause_on_hover(mut self, pause: bool) -> Self {
+        self.options = self.options.pause_on_hover(pause);
+        self
+    }
+
+    /// Safely parses a restricted HTML subset in plain-text `message`.
+    pub fn dangerously_use_html_string(mut self, enabled: bool) -> Self {
+        self.options = self.options.dangerously_use_html_string(enabled);
         self
     }
 
@@ -797,6 +920,532 @@ fn has_visible_message(message: &Slot) -> bool {
     }
 }
 
+fn resolve_progress_color(
+    ty: NotificationType,
+    explicit: Option<Color>,
+    stops: &[NotificationProgressStop],
+    percentage: f32,
+    theme: &ElTheme,
+) -> Color {
+    if let Some(c) = explicit {
+        return c;
+    }
+    if !stops.is_empty() {
+        let mut sorted: Vec<NotificationProgressStop> = stops.to_vec();
+        sorted.sort_by(|a, b| a.percentage.total_cmp(&b.percentage));
+        for stop in &sorted {
+            if stop.percentage >= percentage {
+                return stop.color;
+            }
+        }
+        if let Some(last) = sorted.last() {
+            return last.color;
+        }
+    }
+    match ty {
+        NotificationType::Success => theme.success.base,
+        NotificationType::Warning => theme.warning.base,
+        NotificationType::Error => theme.danger.base,
+        NotificationType::Primary | NotificationType::Info | NotificationType::None => {
+            theme.primary.base
+        }
+    }
+}
+
+fn build_progress_bar(
+    card_key: &str,
+    ty: NotificationType,
+    duration_ms: u64,
+    explicit_color: Option<Color>,
+    color_stops: &[NotificationProgressStop],
+    is_paused: bool,
+    theme: &ElTheme,
+) -> El {
+    let mut bar = el()
+        .key(format!("{card_key}/progress-bar"))
+        .w_full()
+        .h_full()
+        .inert()
+        .a11y_hidden();
+
+    if explicit_color.is_some() || color_stops.len() <= 1 {
+        let color = resolve_progress_color(ty, explicit_color, color_stops, 100.0, theme);
+        bar = bar.fill(color);
+    } else {
+        let mut sorted: Vec<NotificationProgressStop> = color_stops.to_vec();
+        sorted.sort_by(|a, b| a.percentage.total_cmp(&b.percentage));
+        let mut grad: Vec<(f32, Color)> = Vec::with_capacity(sorted.len() + 2);
+        if let Some(first) = sorted.first() {
+            let p0 = (first.percentage / 100.0).clamp(0.0, 1.0);
+            if p0 > 0.0 {
+                grad.push((0.0, first.color));
+            }
+        }
+        for stop in &sorted {
+            grad.push(((stop.percentage / 100.0).clamp(0.0, 1.0), stop.color));
+        }
+        if let Some(last) = sorted.last() {
+            let p1 = (last.percentage / 100.0).clamp(0.0, 1.0);
+            if p1 < 1.0 {
+                grad.push((1.0, last.color));
+            }
+        }
+        bar = bar.linear_gradient(FRAC_PI_2, grad);
+    }
+
+    if theme.motion && !is_paused {
+        let dur_secs = (duration_ms as f64 / 1000.0).max(0.05);
+        bar = bar
+            .looping(
+                LoopSpec::slide(dur_secs, [0.0, 0.0], [-1.0, 0.0])
+                    .easing(Easing::LINEAR)
+                    .follow_clock(true),
+            )
+            .loop_times(1);
+    }
+
+    el().key(format!("{card_key}/progress"))
+        .pin(Some(0.0), None, Some(0.0), Some(0.0))
+        .h(DEFAULT_NOTIFICATION_PROGRESS_HEIGHT)
+        .fill(theme.border_color_lighter)
+        .clip_x()
+        .clip_y()
+        .inert()
+        .a11y_hidden()
+        .child(bar)
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct HtmlRichText {
+    text: String,
+    spans: Vec<Span>,
+}
+
+#[derive(Clone, Debug)]
+struct HtmlStyleFrame {
+    tag: String,
+    start: usize,
+    weight: Option<f32>,
+    italic: bool,
+    mono: bool,
+    underline: bool,
+    color: Option<Color>,
+}
+
+/// Self-contained safe HTML-subset parser producing plain UTF-8 text and overlapping [`Span`]s
+/// for [`rune::rich`].
+///
+/// Supported formatting tags: `<strong>`/`<b>`, `<i>`/`<em>`, `<u>`, `<code>`, `<a>`,
+/// `<span style="color: ...">`, `<p>`, and `<br>`. Dangerous container elements (`<script>`,
+/// `<style>`, `<iframe>`, `<svg>`, `<object>`, `<embed>`, `<noscript>`, `<template>`) and HTML
+/// comments are stripped completely including their inner content; other unknown tags are stripped
+/// while preserving any safe text inside them.
+fn parse_html_rich(input: &str, default_fg: Color, link_color: Color) -> HtmlRichText {
+    let mut text = String::new();
+    let mut spans: Vec<Span> = Vec::new();
+    let mut stack: Vec<HtmlStyleFrame> = Vec::new();
+    let mut skip_tag: Option<String> = None;
+    let mut pending_para_break = false;
+    let mut cursor = 0usize;
+
+    while cursor < input.len() {
+        let rest = &input[cursor..];
+
+        if let Some(ref skip_name) = skip_tag {
+            let Some(lt_rel) = rest.find('<') else {
+                break;
+            };
+            let after_lt = &rest[lt_rel + 1..];
+            let Some(gt_rel) = after_lt.find('>') else {
+                break;
+            };
+            let raw_tag = after_lt[..gt_rel].trim();
+            if let Some(closing) = raw_tag.strip_prefix('/') {
+                let name = extract_tag_name(closing);
+                if name.eq_ignore_ascii_case(skip_name) {
+                    skip_tag = None;
+                }
+            }
+            cursor += lt_rel + 1 + gt_rel + 1;
+            continue;
+        }
+
+        let Some(lt_rel) = rest.find('<') else {
+            append_html_text(&mut text, &mut pending_para_break, rest);
+            break;
+        };
+
+        if lt_rel > 0 {
+            append_html_text(&mut text, &mut pending_para_break, &rest[..lt_rel]);
+        }
+
+        let after_lt = &rest[lt_rel + 1..];
+        if after_lt.starts_with("!--") {
+            if let Some(end_rel) = after_lt.find("-->") {
+                cursor += lt_rel + 1 + end_rel + 3;
+            } else {
+                break;
+            }
+            continue;
+        }
+
+        let Some(gt_rel) = after_lt.find('>') else {
+            // Unclosed tag at EOF: drop safely rather than leaking markup.
+            break;
+        };
+        let raw_tag = after_lt[..gt_rel].trim();
+        cursor += lt_rel + 1 + gt_rel + 1;
+
+        if raw_tag.is_empty() || raw_tag.starts_with('!') || raw_tag.starts_with('?') {
+            continue;
+        }
+
+        if let Some(closing) = raw_tag.strip_prefix('/') {
+            let name = extract_tag_name(closing).to_ascii_lowercase();
+            if name == "p" {
+                if !text.is_empty() {
+                    pending_para_break = true;
+                }
+                continue;
+            }
+            if let Some(idx) = stack.iter().rposition(|f| f.tag == name) {
+                let frame = stack.remove(idx);
+                flush_html_frame(&mut spans, frame, text.len(), default_fg);
+            }
+            continue;
+        }
+
+        let self_closing = raw_tag.ends_with('/');
+        let tag_body = raw_tag.trim_end_matches('/').trim();
+        let name = extract_tag_name(tag_body).to_ascii_lowercase();
+        let attrs = tag_body[name.len()..].trim();
+
+        if is_dropped_container_tag(&name) {
+            if !self_closing {
+                skip_tag = Some(name);
+            }
+            continue;
+        }
+
+        match name.as_str() {
+            "br" => {
+                text.push('\n');
+                pending_para_break = false;
+            }
+            "p" => {
+                if !text.is_empty() {
+                    pending_para_break = true;
+                }
+            }
+            "strong" | "b" if !self_closing => {
+                stack.push(HtmlStyleFrame {
+                    tag: name,
+                    start: text.len(),
+                    weight: Some(700.0),
+                    italic: false,
+                    mono: false,
+                    underline: false,
+                    color: None,
+                });
+            }
+            "i" | "em" if !self_closing => {
+                stack.push(HtmlStyleFrame {
+                    tag: name,
+                    start: text.len(),
+                    weight: None,
+                    italic: true,
+                    mono: false,
+                    underline: false,
+                    color: None,
+                });
+            }
+            "u" if !self_closing => {
+                stack.push(HtmlStyleFrame {
+                    tag: name,
+                    start: text.len(),
+                    weight: None,
+                    italic: false,
+                    mono: false,
+                    underline: true,
+                    color: None,
+                });
+            }
+            "code" if !self_closing => {
+                stack.push(HtmlStyleFrame {
+                    tag: name,
+                    start: text.len(),
+                    weight: None,
+                    italic: false,
+                    mono: true,
+                    underline: false,
+                    color: None,
+                });
+            }
+            "a" if !self_closing => {
+                stack.push(HtmlStyleFrame {
+                    tag: name,
+                    start: text.len(),
+                    weight: None,
+                    italic: false,
+                    mono: false,
+                    underline: true,
+                    color: Some(link_color),
+                });
+            }
+            "span" if !self_closing => {
+                let color = extract_html_attr(attrs, "style")
+                    .as_deref()
+                    .and_then(parse_style_color);
+                stack.push(HtmlStyleFrame {
+                    tag: name,
+                    start: text.len(),
+                    weight: None,
+                    italic: false,
+                    mono: false,
+                    underline: false,
+                    color,
+                });
+            }
+            _ => {}
+        }
+    }
+
+    let end = text.len();
+    while let Some(frame) = stack.pop() {
+        flush_html_frame(&mut spans, frame, end, default_fg);
+    }
+
+    HtmlRichText { text, spans }
+}
+
+fn is_dropped_container_tag(name: &str) -> bool {
+    matches!(
+        name,
+        "script" | "style" | "iframe" | "svg" | "object" | "embed" | "noscript" | "template"
+    )
+}
+
+fn extract_tag_name(raw: &str) -> &str {
+    let trimmed = raw.trim();
+    let end = trimmed
+        .find(|c: char| c.is_ascii_whitespace() || c == '/')
+        .unwrap_or(trimmed.len());
+    &trimmed[..end]
+}
+
+fn append_html_text(out: &mut String, pending_para_break: &mut bool, raw: &str) {
+    let decoded = decode_html_entities(raw);
+    if decoded.is_empty() {
+        return;
+    }
+    if *pending_para_break && !out.is_empty() && !out.ends_with('\n') {
+        out.push('\n');
+    }
+    *pending_para_break = false;
+    out.push_str(&decoded);
+}
+
+fn flush_html_frame(spans: &mut Vec<Span>, frame: HtmlStyleFrame, end: usize, default_fg: Color) {
+    if frame.start >= end {
+        return;
+    }
+    if frame.weight.is_none()
+        && !frame.italic
+        && !frame.mono
+        && !frame.underline
+        && frame.color.is_none()
+    {
+        return;
+    }
+    let mut span = Span::new(frame.start, end);
+    span.weight = frame.weight;
+    span.italic = frame.italic;
+    span.mono = frame.mono;
+    if let Some(c) = frame.color {
+        span.color = Some(c);
+    }
+    if frame.underline {
+        span.underline = Some(frame.color.unwrap_or(default_fg));
+    }
+    spans.push(span);
+}
+
+fn decode_html_entities(input: &str) -> String {
+    if !input.contains('&') {
+        return input.to_owned();
+    }
+    let mut out = String::with_capacity(input.len());
+    let mut i = 0usize;
+    while i < input.len() {
+        let rest = &input[i..];
+        let Some(amp) = rest.find('&') else {
+            out.push_str(rest);
+            break;
+        };
+        out.push_str(&rest[..amp]);
+        let after = &rest[amp + 1..];
+        if let Some(semi) = after.find(';').filter(|&pos| pos <= 12) {
+            let entity = &after[..semi];
+            if let Some(ch) = decode_entity_value(entity) {
+                out.push_str(ch.as_ref());
+                i += amp + 1 + semi + 1;
+                continue;
+            }
+        }
+        out.push('&');
+        i += amp + 1;
+    }
+    out
+}
+
+fn decode_entity_value(entity: &str) -> Option<std::borrow::Cow<'static, str>> {
+    use std::borrow::Cow;
+    match entity {
+        "amp" => Some(Cow::Borrowed("&")),
+        "lt" => Some(Cow::Borrowed("<")),
+        "gt" => Some(Cow::Borrowed(">")),
+        "quot" => Some(Cow::Borrowed("\"")),
+        "apos" | "#39" => Some(Cow::Borrowed("'")),
+        "nbsp" => Some(Cow::Borrowed("\u{00A0}")),
+        _ => {
+            let code = if let Some(hex_digits) =
+                entity.strip_prefix("#x").or_else(|| entity.strip_prefix("#X"))
+            {
+                u32::from_str_radix(hex_digits, 16).ok()?
+            } else if let Some(dec_digits) = entity.strip_prefix('#') {
+                dec_digits.parse::<u32>().ok()?
+            } else {
+                return None;
+            };
+            let ch = char::from_u32(code)?;
+            if ch.is_control() && ch != '\n' && ch != '\t' {
+                return None;
+            }
+            Some(Cow::Owned(ch.to_string()))
+        }
+    }
+}
+
+fn extract_html_attr(attrs: &str, attr_name: &str) -> Option<String> {
+    let mut i = 0usize;
+    while i < attrs.len() {
+        let rest = attrs[i..].trim_start();
+        let skipped = attrs[i..].len() - rest.len();
+        i += skipped;
+        if rest.is_empty() {
+            break;
+        }
+        let name_end = rest
+            .find(|c: char| c.is_ascii_whitespace() || c == '=')
+            .unwrap_or(rest.len());
+        let name = &rest[..name_end];
+        i += name_end;
+        let after_name = attrs[i..].trim_start();
+        i += attrs[i..].len() - after_name.len();
+        if !after_name.starts_with('=') {
+            continue;
+        }
+        i += 1;
+        let after_eq = attrs[i..].trim_start();
+        i += attrs[i..].len() - after_eq.len();
+        let (val, consumed) = if let Some(stripped) = after_eq.strip_prefix('"') {
+            let end = stripped.find('"').unwrap_or(stripped.len());
+            (&stripped[..end], (end + 2).min(after_eq.len()))
+        } else if let Some(stripped) = after_eq.strip_prefix('\'') {
+            let end = stripped.find('\'').unwrap_or(stripped.len());
+            (&stripped[..end], (end + 2).min(after_eq.len()))
+        } else {
+            let end = after_eq
+                .find(|c: char| c.is_ascii_whitespace())
+                .unwrap_or(after_eq.len());
+            (&after_eq[..end], end)
+        };
+        i += consumed;
+        if name.eq_ignore_ascii_case(attr_name) {
+            return Some(decode_html_entities(val));
+        }
+    }
+    None
+}
+
+fn parse_style_color(style: &str) -> Option<Color> {
+    for decl in style.split(';') {
+        let Some((prop, val)) = decl.split_once(':') else {
+            continue;
+        };
+        if prop.trim().eq_ignore_ascii_case("color") {
+            return parse_css_color(val.trim());
+        }
+    }
+    None
+}
+
+fn parse_css_color(raw: &str) -> Option<Color> {
+    let s = raw.trim();
+    if s.is_empty() {
+        return None;
+    }
+    if s.starts_with('#') {
+        return parse_hex(s);
+    }
+    let lower = s.to_ascii_lowercase();
+    if let Some(inner) = lower
+        .strip_prefix("rgb(")
+        .and_then(|v| v.strip_suffix(')'))
+    {
+        let mut parts = inner.split(',').map(str::trim);
+        let r = parts.next()?.parse::<u8>().ok()?;
+        let g = parts.next()?.parse::<u8>().ok()?;
+        let b = parts.next()?.parse::<u8>().ok()?;
+        if parts.next().is_some() {
+            return None;
+        }
+        return Some(rgba(r, g, b, 1.0));
+    }
+    if let Some(inner) = lower
+        .strip_prefix("rgba(")
+        .and_then(|v| v.strip_suffix(')'))
+    {
+        let mut parts = inner.split(',').map(str::trim);
+        let r = parts.next()?.parse::<u8>().ok()?;
+        let g = parts.next()?.parse::<u8>().ok()?;
+        let b = parts.next()?.parse::<u8>().ok()?;
+        let a = parts.next()?.parse::<f32>().ok()?.clamp(0.0, 1.0);
+        if parts.next().is_some() {
+            return None;
+        }
+        return Some(rgba(r, g, b, a));
+    }
+    match lower.as_str() {
+        "teal" => parse_hex("#008080"),
+        "red" => parse_hex("#FF0000"),
+        "green" => parse_hex("#008000"),
+        "blue" => parse_hex("#0000FF"),
+        "orange" => parse_hex("#FFA500"),
+        "yellow" => parse_hex("#FFFF00"),
+        "purple" => parse_hex("#800080"),
+        "pink" => parse_hex("#FFC0CB"),
+        "gray" | "grey" => parse_hex("#808080"),
+        "black" => parse_hex("#000000"),
+        "white" => parse_hex("#FFFFFF"),
+        "cyan" | "aqua" => parse_hex("#00FFFF"),
+        "magenta" | "fuchsia" => parse_hex("#FF00FF"),
+        "navy" => parse_hex("#000080"),
+        "maroon" => parse_hex("#800000"),
+        "olive" => parse_hex("#808000"),
+        "lime" => parse_hex("#00FF00"),
+        "silver" => parse_hex("#C0C0C0"),
+        "crimson" => parse_hex("#DC143C"),
+        "coral" => parse_hex("#FF7F50"),
+        "gold" => parse_hex("#FFD700"),
+        "indigo" => parse_hex("#4B0082"),
+        "salmon" => parse_hex("#FA8072"),
+        "tomato" => parse_hex("#FF6347"),
+        "violet" => parse_hex("#EE82EE"),
+        _ => None,
+    }
+}
+
 fn build_notification_card(
     options: NotificationOptions,
     card_key: &str,
@@ -805,10 +1454,24 @@ fn build_notification_card(
 ) -> El {
     let theme = cx.theme();
     let has_title = !options.title.is_empty();
-    let has_message = has_visible_message(&options.message);
+    let parsed_html = if options.dangerously_use_html_string {
+        options
+            .message
+            .as_text()
+            .map(|s| parse_html_rich(s, theme.text_color_regular, theme.primary.base))
+    } else {
+        None
+    };
+    let has_message = if let Some(ref parsed) = parsed_html {
+        !parsed.text.is_empty()
+    } else {
+        has_visible_message(&options.message)
+    };
 
     let aria_label = if has_title {
         Some(options.title.clone())
+    } else if let Some(ref parsed) = parsed_html {
+        (!parsed.text.is_empty()).then(|| parsed.text.clone())
     } else {
         options
             .message
@@ -849,18 +1512,28 @@ fn build_notification_card(
 
     if has_message {
         let content_font = TextStyle::new(theme.font_size_base, 400.0).lh(24.0);
-        let message_el = options
-            .message
-            .render_text_with(cx, |s, _| {
-                text(s.to_owned())
-                    .w_full()
-                    .min_w(0.0)
-                    .wrap()
-                    .font(content_font)
-                    .color(theme.text_color_regular)
-            })
-            .w_full()
-            .min_w(0.0);
+        let message_el = if let Some(parsed) = parsed_html {
+            rich(parsed.text, parsed.spans)
+                .key(format!("{card_key}/content"))
+                .w_full()
+                .min_w(0.0)
+                .wrap()
+                .font(content_font)
+                .color(theme.text_color_regular)
+        } else {
+            options
+                .message
+                .render_text_with(cx, |s, _| {
+                    text(s.to_owned())
+                        .w_full()
+                        .min_w(0.0)
+                        .wrap()
+                        .font(content_font)
+                        .color(theme.text_color_regular)
+                })
+                .w_full()
+                .min_w(0.0)
+        };
         let message_el = if has_title {
             message_el.mt(6.0)
         } else {
@@ -903,6 +1576,33 @@ fn build_notification_card(
         card = card.cursor(Cursor::Pointer).on_press(click_handler);
     } else {
         card = card.on_press(TxHandler::from_erased(|_, tx| tx.live_only()));
+    }
+
+    if options.show_progress && options.duration_ms > 0 {
+        let hover_key = format!("{card_key}/paused");
+        let is_paused = options.pause_on_hover
+            && cx
+                .store()
+                .get::<bool>(cx.scope(), &hover_key)
+                .unwrap_or(false);
+        let progress_el = build_progress_bar(
+            card_key,
+            options.notification_type,
+            options.duration_ms,
+            options.progress_color,
+            &options.progress_colors,
+            is_paused,
+            theme,
+        );
+        card = card.child(progress_el);
+
+        if options.pause_on_hover {
+            let store = cx.store().clone();
+            let scope = cx.scope().to_owned();
+            card = card.on_hover_change_handler(BoolHandler::from_erased(move |_, inside, _| {
+                store.set(&scope, &hover_key, inside);
+            }));
+        }
     }
 
     if options.show_close {
@@ -1099,6 +1799,182 @@ mod tests {
             .and_then(|e| e.label);
         assert_eq!(close_label.as_deref(), Some("关闭"));
 
+        h.pump_until_idle(1.0 / 60.0, 60);
+        assert!(!h.animating());
+        assert!(h.next_wake().is_none());
+    }
+
+    #[test]
+    fn progress_bar_geometry_persistent_guard_and_zero_fps_idle_when_closed() {
+        let mut h = RuneTestHarness::with_config(
+            true,
+            |open, cx| {
+                col()
+                    .w_full()
+                    .h_full()
+                    .child(
+                        Notification::new()
+                            .key("notif-prog")
+                            .title("Success progress")
+                            .message("Hover to pause")
+                            .success()
+                            .duration(6000)
+                            .show_progress(true)
+                            .visible(*open)
+                            .build(cx),
+                    )
+                    .child(
+                        Notification::new()
+                            .key("notif-persist")
+                            .title("Persistent")
+                            .message("No countdown bar when duration == 0")
+                            .duration(0)
+                            .show_progress(true)
+                            .visible(*open)
+                            .build(cx),
+                    )
+            },
+            (800.0, 600.0),
+            ThemeConfig::default(),
+            ElLocale::en_us(),
+        );
+        h.assert_no_duplicate_keys();
+
+        let card_rect = h.presented("notif-prog").expect("card mounted").0;
+        let bar_rect = h
+            .presented("notif-prog/progress")
+            .expect("progress bar mounted")
+            .0;
+        assert!(
+            (bar_rect[3] - DEFAULT_NOTIFICATION_PROGRESS_HEIGHT).abs() < 0.5,
+            "expected progress height {DEFAULT_NOTIFICATION_PROGRESS_HEIGHT}, got {}",
+            bar_rect[3]
+        );
+        assert!(
+            (bar_rect[2] - (card_rect[2] - 2.0)).abs() < 2.0,
+            "progress bar should span inner card width: bar={} card={}",
+            bar_rect[2],
+            card_rect[2]
+        );
+        assert!(
+            (bar_rect[1] + bar_rect[3] - (card_rect[1] + card_rect[3] - 1.0)).abs() < 2.0,
+            "progress bar should pin to card bottom edge"
+        );
+        assert!(
+            h.presented("notif-persist/progress").is_none(),
+            "duration=0 notifications must omit the progress bar"
+        );
+
+        *h.state_mut() = false;
+        let _ = h.step(1.0 / 60.0);
+        h.pump_until_idle(1.0 / 60.0, 60);
+        assert!(h.presented("notif-prog").is_none());
+        assert!(h.presented("notif-prog/progress").is_none());
+        assert!(!h.animating());
+        assert!(h.next_wake().is_none());
+    }
+
+    #[test]
+    fn html_subset_parser_and_dangerously_use_html_string_render_safely() {
+        let fg = ep_tokens::types::hex(0x606266);
+        let link = ep_tokens::types::hex(0x409EFF);
+
+        let basic = parse_html_rich("<strong>This is <i>HTML</i> string</strong>", fg, link);
+        assert_eq!(basic.text, "This is HTML string");
+        assert!(basic
+            .spans
+            .iter()
+            .any(|s| s.start == 0 && s.end == 19 && s.weight == Some(700.0)));
+        assert!(basic
+            .spans
+            .iter()
+            .any(|s| s.start == 8 && s.end == 12 && s.italic));
+
+        let styled = parse_html_rich(
+            "<p>Hello <span style=\"color: teal\">world</span></p><p>Line<br/>2</p>",
+            fg,
+            link,
+        );
+        assert_eq!(styled.text, "Hello world\nLine\n2");
+        assert!(styled
+            .spans
+            .iter()
+            .any(|s| s.start == 6 && s.end == 11 && s.color == parse_hex("#008080")));
+
+        let sanitized = parse_html_rich(
+            "Safe <script>alert(1)</script><style>body{}</style><img src=x onerror=y><b>&lt;ok&gt;</b><!--drop-->",
+            fg,
+            link,
+        );
+        assert_eq!(sanitized.text, "Safe <ok>");
+        assert!(!sanitized.text.contains("alert"));
+        assert!(!sanitized.text.contains("body{}"));
+        assert!(!sanitized.text.contains("onerror"));
+
+        let unclosed_script = parse_html_rich("Lead <script>evil()", fg, link);
+        assert_eq!(unclosed_script.text, "Lead ");
+
+        let mut h = RuneTestHarness::with_config(
+            (),
+            |_, cx| {
+                Notification::new()
+                    .key("notif-html")
+                    .title("HTML String")
+                    .dangerously_use_html_string(true)
+                    .message("<strong>This is <i>HTML</i> string</strong>")
+                    .build(cx)
+            },
+            (800.0, 480.0),
+            ThemeConfig::default(),
+            ElLocale::en_us(),
+        );
+        h.assert_no_duplicate_keys();
+        let content = h
+            .elements()
+            .into_iter()
+            .find(|e| e.key.as_deref() == Some("notif-html/content"))
+            .and_then(|e| e.text);
+        assert_eq!(content.as_deref(), Some("This is HTML string"));
+        h.pump_until_idle(1.0 / 60.0, 60);
+        assert!(!h.animating());
+        assert!(h.next_wake().is_none());
+    }
+
+    #[test]
+    fn message_el_and_message_builder_render_custom_vnode_bodies() {
+        let mut h = RuneTestHarness::with_config(
+            (),
+            |_, cx| {
+                col()
+                    .w_full()
+                    .h_full()
+                    .child(
+                        Notification::new()
+                            .key("notif-el")
+                            .title("Static VNode")
+                            .message_el(text("Custom static El").key("notif-el-body"))
+                            .build(cx),
+                    )
+                    .child(
+                        Notification::new()
+                            .key("notif-fn")
+                            .title("Builder VNode")
+                            .position(NotificationPosition::BottomRight)
+                            .message_builder(|inner_cx| {
+                                text("Custom builder El")
+                                    .key("notif-fn-body")
+                                    .color(inner_cx.theme().primary.base)
+                            })
+                            .build(cx),
+                    )
+            },
+            (800.0, 600.0),
+            ThemeConfig::default(),
+            ElLocale::en_us(),
+        );
+        h.assert_no_duplicate_keys();
+        assert!(h.presented("notif-el-body").is_some());
+        assert!(h.presented("notif-fn-body").is_some());
         h.pump_until_idle(1.0 / 60.0, 60);
         assert!(!h.animating());
         assert!(h.next_wake().is_none());

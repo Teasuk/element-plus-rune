@@ -44,12 +44,12 @@ pub struct Button {
     key: Option<String>,
     label: Option<String>,
     button_type: ButtonType,
-    plain: bool,
-    text: bool,
+    plain: Option<bool>,
+    text: Option<bool>,
     bg: bool,
     link: bool,
     dashed: bool,
-    round: bool,
+    round: Option<bool>,
     circle: bool,
     active: bool,
     loading: bool,
@@ -61,7 +61,7 @@ pub struct Button {
     color: Option<Color>,
     dark_color: Option<bool>,
     tag: Option<String>,
-    auto_insert_space: bool,
+    auto_insert_space: Option<bool>,
     tooltip: Option<String>,
     block: bool,
     default_button: bool,
@@ -78,12 +78,12 @@ impl Button {
             key: None,
             label: Some(label.into()),
             button_type: ButtonType::Default,
-            plain: false,
-            text: false,
+            plain: None,
+            text: None,
             bg: false,
             link: false,
             dashed: false,
-            round: false,
+            round: None,
             circle: false,
             active: false,
             loading: false,
@@ -95,7 +95,7 @@ impl Button {
             color: None,
             dark_color: None,
             tag: None,
-            auto_insert_space: false,
+            auto_insert_space: None,
             tooltip: None,
             block: false,
             default_button: false,
@@ -159,13 +159,13 @@ impl Button {
 
     /// Enables Element Plus `plain` styling (`light-9` fill, `light-5` border, `base` text).
     pub fn plain(mut self, plain: bool) -> Self {
-        self.plain = plain;
+        self.plain = Some(plain);
         self
     }
 
     /// Enables Element Plus `text` button styling.
     pub fn text(mut self, text: bool) -> Self {
-        self.text = text;
+        self.text = Some(text);
         self
     }
 
@@ -189,7 +189,7 @@ impl Button {
 
     /// Applies Element Plus pill radius (`--el-border-radius-round: 20px`).
     pub fn round(mut self, round: bool) -> Self {
-        self.round = round;
+        self.round = Some(round);
         self
     }
 
@@ -263,7 +263,7 @@ impl Button {
     /// Automatically inserts a space between exactly two Chinese Han characters
     /// (matching Element Plus `autoInsertSpace`, default `false`).
     pub fn auto_insert_space(mut self, enabled: bool) -> Self {
-        self.auto_insert_space = enabled;
+        self.auto_insert_space = Some(enabled);
         self
     }
 
@@ -344,8 +344,21 @@ impl Button {
     }
 
     /// Builds the button using the active [`UiCtx`].
-    pub fn build(self, cx: &UiCtx) -> El {
+    pub fn build(mut self, cx: &UiCtx) -> El {
         let theme = cx.theme();
+        let btn_cfg = &theme.component_config.button;
+        let plain = self.plain.or(btn_cfg.plain).unwrap_or(false);
+        let text_mode = self.text.or(btn_cfg.text).unwrap_or(false);
+        let round = self.round.or(btn_cfg.round).unwrap_or(false);
+        let auto_insert_space = self
+            .auto_insert_space
+            .or(btn_cfg.auto_insert_space)
+            .unwrap_or(false);
+        self.plain = Some(plain);
+        self.text = Some(text_mode);
+        self.round = Some(round);
+        self.auto_insert_space = Some(auto_insert_space);
+
         let size = self.size.or_else(|| cx.field_size()).unwrap_or(theme.component_size);
         let h = theme.size_height(size);
         let font_size = match size {
@@ -360,7 +373,7 @@ impl Button {
         };
         let radius = if self.circle {
             h * 0.5
-        } else if self.round {
+        } else if round {
             theme.border_radius_round
         } else {
             base_radius
@@ -378,7 +391,7 @@ impl Button {
             ComponentSize::Small => 4.0,
         };
 
-        let is_link_mode = self.link && !self.text;
+        let is_link_mode = self.link && !text_mode;
         let bg_initial = if self.active && interactive {
             style_tokens.active_bg
         } else {
@@ -526,7 +539,8 @@ impl Button {
             })
         };
 
-        let should_insert_space = self.auto_insert_space && !has_icon && !self.loading;
+        let should_insert_space =
+            self.auto_insert_space.unwrap_or(false) && !has_icon && !self.loading;
         let text_el = self.label.filter(|s| !s.is_empty()).map(|s| {
             let display = format_cjk_label(&s, should_insert_space);
             let mut t = text(display).font(font).color(fg_initial);
@@ -643,7 +657,7 @@ fn resolve_button_tokens(theme: &ElTheme, btn: &Button, disabled: bool) -> Butto
     let ramp = ramp_for_type(theme, btn.button_type);
 
     // Link mode (`is-link`).
-    if btn.link && !btn.text {
+    if btn.link && !btn.text.unwrap_or(false) {
         return match ramp {
             Some(r) if disabled => ButtonStyleTokens {
                 bg: Color::TRANSPARENT,
@@ -697,7 +711,7 @@ fn resolve_button_tokens(theme: &ElTheme, btn: &Button, disabled: bool) -> Butto
     }
 
     // Text mode (`is-text`, optional `is-has-bg`).
-    if btn.text {
+    if btn.text.unwrap_or(false) {
         let fg = match ramp {
             Some(r) => r.base,
             None => theme.text_color_regular,
@@ -739,7 +753,7 @@ fn resolve_button_tokens(theme: &ElTheme, btn: &Button, disabled: bool) -> Butto
 
     // Semantic button (`Primary`, `Success`, `Warning`, `Info`, `Danger`).
     if let Some(r) = ramp {
-        if btn.plain {
+        if btn.plain.unwrap_or(false) {
             if disabled {
                 return ButtonStyleTokens {
                     bg: r.light_9,
@@ -849,7 +863,7 @@ fn resolve_button_tokens(theme: &ElTheme, btn: &Button, disabled: bool) -> Butto
         };
     }
 
-    if btn.plain || btn.dashed {
+    if btn.plain.unwrap_or(false) || btn.dashed {
         return ButtonStyleTokens {
             bg: base_bg,
             hover_bg: theme.fill_color_blank,
@@ -894,7 +908,7 @@ fn resolve_custom_color_tokens(
         ep_tokens::types::ep_color_mix_level(ramp.base, 2, hex(0x141414))
     };
 
-    if btn.plain {
+    if btn.plain.unwrap_or(false) {
         if disabled {
             return ButtonStyleTokens {
                 bg: ramp.light_9,
@@ -923,7 +937,7 @@ fn resolve_custom_color_tokens(
         };
     }
 
-    if btn.link || btn.text {
+    if btn.link || btn.text.unwrap_or(false) {
         let hover_fg = ramp.light_3;
         if disabled {
             return ButtonStyleTokens {
@@ -939,7 +953,7 @@ fn resolve_custom_color_tokens(
                 outline_color: ramp.light_5,
             };
         }
-        let (bg, hover_bg, press_bg) = if btn.text {
+        let (bg, hover_bg, press_bg) = if btn.text.unwrap_or(false) {
             if btn.bg {
                 (theme.fill_color_light, theme.fill_color, theme.fill_color_dark)
             } else {
@@ -1097,7 +1111,11 @@ impl ButtonGroup {
             {
                 btn.button_type = ty;
             }
-            if total > 1 && btn.corners_override.is_none() && !btn.circle && !btn.round {
+            let is_round = btn
+                .round
+                .or(cx.theme().component_config.button.round)
+                .unwrap_or(false);
+            if total > 1 && btn.corners_override.is_none() && !btn.circle && !is_round {
                 let is_first = i == 0;
                 let is_last = i + 1 == total;
                 btn.corners_override = Some(match (self.direction, is_first, is_last) {

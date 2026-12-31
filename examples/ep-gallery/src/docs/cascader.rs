@@ -1,14 +1,23 @@
 //! Interactive Element Plus `2.14.10` `Cascader` documentation page.
 //!
-//! Mirrors `.ref/element-plus/docs/examples/cascader/{basic,option-disabling,clearable,last-level,multiple-selection,any-level,filterable,custom-content,panel,clear-icon,show-checked-strategy,check-on-click-node,custom-header-footer,fit-input-width}.vue`.
+//! Mirrors all 18 official Element Plus `2.14.10` demos under `.ref/element-plus/docs/examples/cascader/`:
+//! `basic`, `option-disabling`, `clearable`, `last-level`, `multiple-selection`, `any-level`,
+//! `filterable`, `custom-content`, `custom-suggestion-item`, `custom-tag`, `dynamic-loading`,
+//! `virtual-scroll`, `panel`, `clear-icon`, `show-checked-strategy`, `check-on-click-node`,
+//! `custom-header-footer`, `fit-input-width`.
+
+use std::collections::BTreeSet;
+use std::rc::Rc;
 
 use element_plus_rune::basic::{Button, ButtonType};
+use element_plus_rune::data::Tag;
 use element_plus_rune::form::{
     Cascader, CascaderCheckedStrategy, CascaderExpandTrigger, CascaderNode, CascaderPanel,
 };
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
-use rune::{El, TxHandler, col, row, text};
+use element_plus_rune::types::hex;
+use rune::{El, TxHandler, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
 use crate::routes::RouteMeta;
@@ -17,6 +26,8 @@ use crate::state::GalleryState;
 const DEMO_LOG_KEY: &str = "ep-doc-cascader/log";
 const PREFIX_TOGGLE_KEY: &str = "ep-doc-cascader/show-prefix";
 const HEADER_FOOTER_KEY: &str = "ep-doc-cascader/header-footer-vals";
+const DYNAMIC_LOADING_SEQ_KEY: &str = "ep-doc-cascader/dynamic-loading-seq";
+const VIRTUAL_OPTIONS_KEY: &str = "ep-doc-cascader/virtual-options-20k";
 
 #[derive(Clone, Debug, Default)]
 struct CascaderDemoLog {
@@ -138,6 +149,34 @@ pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
             cx,
         ))
         .child(demo_card(
+            "cas-demo-custom-suggestion-item",
+            if is_zh { "自定义建议项 (custom-suggestion-item)" } else { "Custom suggestion item" },
+            "Use `.render_suggestion_item(...)` to customize filterable search suggestion rows with icons and custom separators.",
+            build_custom_suggestion_item(cx),
+            cx,
+        ))
+        .child(demo_card(
+            "cas-demo-custom-tag",
+            if is_zh { "自定义标签 (custom-tag)" } else { "Custom tag" },
+            "Use `.render_tag(...)` receiving the full tag list to style alternating chips or summarize top-level labels.",
+            build_custom_tag(cx),
+            cx,
+        ))
+        .child(demo_card(
+            "cas-demo-dynamic-loading",
+            if is_zh { "动态加载 (dynamic-loading)" } else { "Dynamic loading" },
+            "Enable `.lazy(true)` with `.lazy_load(|node, level, resolve| ...)` to load options dynamically on open/expand (with `CircularArc` spinner while pending and 0-FPS idle when settled).",
+            build_dynamic_loading(cx),
+            cx,
+        ))
+        .child(demo_card(
+            "cas-demo-virtual-scroll",
+            if is_zh { "虚拟滚动 (virtual-scroll)" } else { "Virtual scrolling" },
+            "Render 20,000 top-level options (80,000 nodes) in `O(visible)` time via `OverlayScrollbar` windowing and virtualized search suggestions.",
+            build_virtual_scroll(cx),
+            cx,
+        ))
+        .child(demo_card(
             "cas-demo-panel",
             if is_zh { "级联面板 (panel)" } else { "Cascader panel" },
             "Standalone `CascaderPanel` renders the multi-column selector inline.",
@@ -201,6 +240,10 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
         "any-level" => build_any_level(cx),
         "filterable" => build_filterable(cx),
         "custom-content" => build_custom_content(cx),
+        "custom-suggestion-item" => build_custom_suggestion_item(cx),
+        "custom-tag" => build_custom_tag(cx),
+        "dynamic-loading" => build_dynamic_loading(cx),
+        "virtual-scroll" => build_virtual_scroll(cx),
         "panel" => build_panel(cx),
         "clear-icon" => build_clear_icon(cx),
         "show-checked-strategy" => build_show_checked_strategy(cx),
@@ -483,6 +526,208 @@ fn build_custom_content(cx: &UiCtx) -> El {
                     text("").font(t.font_extra_small())
                 })
         })
+        .on_change_any(make_single_cb(cx))
+        .build(cx)
+}
+
+fn build_custom_suggestion_item(cx: &UiCtx) -> El {
+    Cascader::new("doc-cas-custom-suggestion")
+        .options(element_plus_options(false))
+        .filterable(true)
+        .placeholder("Try searching: Guide")
+        .width(300.0)
+        .render_suggestion_item(|item, inner_cx| {
+            let t = inner_cx.theme();
+            let fg = if item.disabled {
+                t.text_color_disabled
+            } else if item.checked {
+                t.primary.base
+            } else {
+                t.text_color_regular
+            };
+            row()
+                .grow(1.0)
+                .min_w(0.0)
+                .gap(6.0)
+                .center_y()
+                .child(ElIcon::new(&icons::SEARCH).size(13.0).color(t.primary.base).build(inner_cx))
+                .child(
+                    text(item.path_labels.join(" > "))
+                        .grow(1.0)
+                        .min_w(0.0)
+                        .truncate()
+                        .clip_x()
+                        .font(t.font_base())
+                        .color(fg),
+                )
+        })
+        .on_change_any(make_single_cb(cx))
+        .build(cx)
+}
+
+fn build_custom_tag(cx: &UiCtx) -> El {
+    let theme = cx.theme();
+    let opts = region_options();
+    let preset = vec![
+        vec!["asia".into(), "china".into(), "beijing".into()],
+        vec!["asia".into(), "china".into(), "shanghai".into()],
+        vec!["europe".into(), "france".into(), "paris".into()],
+        vec!["na".into(), "us".into(), "ny".into()],
+    ];
+
+    col()
+        .gap(14.0)
+        .child(
+            col()
+                .gap(6.0)
+                .child(
+                    text("Using custom tag slot with alternating colors")
+                        .font(theme.font_sm())
+                        .color(theme.text_color_secondary),
+                )
+                .child(
+                    Cascader::new("doc-cas-custom-tag-alt")
+                        .options(opts.clone())
+                        .multiple(true)
+                        .clearable(true)
+                        .width(340.0)
+                        .default_values(preset.clone())
+                        .render_tag(|tags, inner_cx| {
+                            let t = inner_cx.theme();
+                            let yellow = hex(0xFFDE0A);
+                            let yellow_fg = hex(0x303133);
+                            row()
+                                .flex_wrap()
+                                .gap(4.0)
+                                .center_y()
+                                .children(tags.iter().map(|item| {
+                                    if item.index % 2 == 0 {
+                                        el().h(24.0)
+                                            .px(8.0)
+                                            .radius(t.border_radius_base)
+                                            .fill(yellow)
+                                            .center_y()
+                                            .child(
+                                                text(item.text.clone())
+                                                    .font(t.font_extra_small())
+                                                    .color(yellow_fg),
+                                            )
+                                    } else {
+                                        Tag::new(item.text.clone()).build(inner_cx)
+                                    }
+                                }))
+                        })
+                        .on_multi_change_any(make_multi_cb(cx))
+                        .build(cx),
+                ),
+        )
+        .child(
+            col()
+                .gap(6.0)
+                .child(
+                    text("Display top-level tags only")
+                        .font(theme.font_sm())
+                        .color(theme.text_color_secondary),
+                )
+                .child(
+                    Cascader::new("doc-cas-custom-tag-top")
+                        .options(opts)
+                        .multiple(true)
+                        .clearable(true)
+                        .width(340.0)
+                        .default_values(preset)
+                        .render_tag(|tags, inner_cx| {
+                            let mut seen = BTreeSet::new();
+                            let mut top_labels = Vec::new();
+                            for item in tags {
+                                if let Some(top) = item.path_labels.first()
+                                    && seen.insert(top.as_str())
+                                {
+                                    top_labels.push(top.clone());
+                                }
+                            }
+                            row()
+                                .flex_wrap()
+                                .gap(4.0)
+                                .center_y()
+                                .children(top_labels.into_iter().map(|lbl| Tag::new(lbl).build(inner_cx)))
+                        })
+                        .on_multi_change_any(make_multi_cb(cx))
+                        .build(cx),
+                ),
+        )
+}
+
+fn build_dynamic_loading(cx: &UiCtx) -> El {
+    let seq_store = cx.store().clone();
+    let seq_scope = cx.scope().to_owned();
+    Cascader::new("doc-cas-dynamic-loading")
+        .lazy(true)
+        .clearable(true)
+        .width(280.0)
+        .placeholder("Expand to dynamically load")
+        .lazy_load(move |_node, level, resolve| {
+            let count = level + 1;
+            let mut nodes = Vec::with_capacity(count);
+            seq_store.update_in_place_silent(
+                &seq_scope,
+                DYNAMIC_LOADING_SEQ_KEY,
+                || 0usize,
+                |id| {
+                    for _ in 0..count {
+                        *id += 1;
+                        nodes.push(
+                            CascaderNode::new(id.to_string(), format!("Option - {id}"))
+                                .leaf(level >= 2),
+                        );
+                    }
+                },
+            );
+            resolve.resolve(nodes);
+        })
+        .on_change_any(make_single_cb(cx))
+        .build(cx)
+}
+
+fn generate_virtual_options(count: usize) -> Rc<[CascaderNode]> {
+    (0..count)
+        .map(|i| {
+            CascaderNode::new(format!("option-{i}"), format!("Option {}", i + 1))
+                .child(
+                    CascaderNode::new(format!("child-{i}-1"), format!("Child {}-1", i + 1))
+                        .child(CascaderNode::new(
+                            format!("grandchild-{i}-1-1"),
+                            format!("Grandchild {}-1-1", i + 1),
+                        ))
+                        .child(CascaderNode::new(
+                            format!("grandchild-{i}-1-2"),
+                            format!("Grandchild {}-1-2", i + 1),
+                        )),
+                )
+                .child(CascaderNode::new(
+                    format!("child-{i}-2"),
+                    format!("Child {}-2", i + 1),
+                ))
+        })
+        .collect::<Vec<_>>()
+        .into()
+}
+
+fn build_virtual_scroll(cx: &UiCtx) -> El {
+    let opts = cx
+        .store()
+        .get_or_insert_with(cx.scope(), VIRTUAL_OPTIONS_KEY, || generate_virtual_options(20_000));
+    Cascader::new("doc-cas-virtual-scroll")
+        .options_rc(opts)
+        .filterable(true)
+        .virtual_scroll(true)
+        .clearable(true)
+        .width(280.0)
+        .filter_method(|_vp, lp, kw| {
+            let k = kw.to_lowercase();
+            lp.iter().any(|l| l.to_lowercase().contains(&k))
+        })
+        .placeholder("Select with large data")
         .on_change_any(make_single_cb(cx))
         .build(cx)
 }
@@ -910,13 +1155,20 @@ const CASCADER_API_ROWS: &[ApiRow] = &[
     ApiRow { name: "check_on_click_node", desc: "Select/toggle node when clicking its row body", ty: "bool", default: "false" },
     ApiRow { name: "header / footer", desc: "Custom dropdown header and footer slots", ty: "Option<Slot>", default: "None" },
     ApiRow { name: "render_label", desc: "Custom node label renderer `(node, is_leaf, cx) -> El`", ty: "CascaderLabelFn", default: "None" },
+    ApiRow { name: "render_suggestion_item", desc: "Custom filter suggestion row renderer `(item, cx) -> El`", ty: "CascaderSuggestionItemFn", default: "None" },
+    ApiRow { name: "render_tag", desc: "Custom multi-select tag strip renderer `(tags, cx) -> El`", ty: "CascaderTagFn", default: "None" },
+    ApiRow { name: "lazy / lazy_load", desc: "Dynamic child loading on expand with pending `CircularArc` spinner", ty: "bool / CascaderLazyLoadFn", default: "false / None" },
+    ApiRow { name: "virtual_scroll", desc: "Enable `O(visible)` windowed rendering via `OverlayScrollbar`", ty: "bool", default: "false" },
+    ApiRow { name: "item_height / overscan", desc: "Uniform row height and overscan rows for `virtual_scroll`", ty: "f32 / usize", default: "34.0 / 4" },
 ];
 
 const CASCADER_PANEL_API_ROWS: &[ApiRow] = &[
-    ApiRow { name: "options", desc: "Hierarchical `Vec<CascaderNode>` tree data", ty: "Vec<CascaderNode>", default: "[]" },
+    ApiRow { name: "options / options_rc", desc: "Hierarchical `CascaderNode` tree data (owned or shared `Rc<[T]>`)", ty: "Vec / Rc<[CascaderNode]>", default: "[]" },
     ApiRow { name: "expand_trigger", desc: "Trigger mode for expanding child columns", ty: "CascaderExpandTrigger", default: "Click" },
     ApiRow { name: "multiple", desc: "Enable multi-selection checkboxes", ty: "bool", default: "false" },
     ApiRow { name: "check_strictly", desc: "Decouple parent and child check states", ty: "bool", default: "false" },
+    ApiRow { name: "lazy / lazy_load", desc: "Dynamic child loading on expand with pending spinner", ty: "bool / CascaderLazyLoadFn", default: "false / None" },
+    ApiRow { name: "virtual_scroll", desc: "Enable `O(visible)` windowed columns via `OverlayScrollbar`", ty: "bool", default: "false" },
     ApiRow { name: "border", desc: "Render outer 1px panel border", ty: "bool", default: "true" },
     ApiRow { name: "menu_height", desc: "Fixed height of each scrolling column", ty: "f32", default: "204.0" },
     ApiRow { name: "column_min_width", desc: "Minimum width of each column", ty: "f32", default: "180.0" },

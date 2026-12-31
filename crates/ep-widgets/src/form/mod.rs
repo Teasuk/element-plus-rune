@@ -33,10 +33,12 @@ pub use autocomplete::{
     FetchSuggestionsFn,
 };
 pub use cascader::{
-    CASCADER_DEFAULT_SEPARATOR, CASCADER_ITEM_HEIGHT, CASCADER_MENU_HEIGHT,
-    CASCADER_MENU_MIN_WIDTH, Cascader, CascaderChangeFn, CascaderCheckedStrategy,
-    CascaderExpandTrigger, CascaderFilterFn, CascaderLabelFn, CascaderMultiChangeFn,
-    CascaderNode, CascaderPanel, CascaderPart,
+    CASCADER_DEFAULT_OVERSCAN, CASCADER_DEFAULT_SEPARATOR, CASCADER_ITEM_HEIGHT,
+    CASCADER_MENU_HEIGHT, CASCADER_MENU_MIN_WIDTH, Cascader, CascaderChangeFn,
+    CascaderCheckedStrategy, CascaderExpandTrigger, CascaderFilterFn, CascaderLabelFn,
+    CascaderLazyLoadFn, CascaderLazyResolve, CascaderMultiChangeFn, CascaderNode, CascaderPanel,
+    CascaderPart, CascaderSuggestionItem, CascaderSuggestionItemFn, CascaderTagFn,
+    CascaderTagItem, compute_cascader_window,
 };
 pub use checkbox::{
     Checkbox, CheckboxButton, CheckboxChangeFn, CheckboxGroup, CheckboxGroupChangeFn,

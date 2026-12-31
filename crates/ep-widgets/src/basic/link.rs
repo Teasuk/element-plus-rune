@@ -8,7 +8,7 @@ use rune::{Anim, Color, Cursor, Curve, Easing, El, TxHandler, el, row};
 use ep_primitives::context::UiCtx;
 use ep_primitives::icons::ElIcon;
 use ep_primitives::primitives::{IconSource, Slot};
-use ep_tokens::theme::{ElColorRamp, ElTheme};
+use ep_tokens::theme::{ElColorRamp, ElTheme, LinkTypeConfig, LinkUnderlineConfig};
 
 const ICON_GAP: f32 = 6.0;
 const UNDERLINE_THICKNESS: f32 = 1.0;
@@ -41,8 +41,8 @@ pub enum LinkUnderline {
 pub struct Link {
     key: Option<String>,
     content: Slot,
-    link_type: LinkType,
-    underline: LinkUnderline,
+    link_type: Option<LinkType>,
+    underline: Option<LinkUnderline>,
     disabled: bool,
     icon: Option<IconSource>,
     icon_right: bool,
@@ -57,8 +57,8 @@ impl Link {
         Self {
             key: None,
             content: content.into(),
-            link_type: LinkType::Default,
-            underline: LinkUnderline::Hover,
+            link_type: None,
+            underline: None,
             disabled: false,
             icon: None,
             icon_right: false,
@@ -76,43 +76,43 @@ impl Link {
 
     /// Sets the semantic [`LinkType`].
     pub fn link_type(mut self, ty: LinkType) -> Self {
-        self.link_type = ty;
+        self.link_type = Some(ty);
         self
     }
 
     /// Shorthand for [`LinkType::Primary`].
     pub fn primary(mut self) -> Self {
-        self.link_type = LinkType::Primary;
+        self.link_type = Some(LinkType::Primary);
         self
     }
 
     /// Shorthand for [`LinkType::Success`].
     pub fn success(mut self) -> Self {
-        self.link_type = LinkType::Success;
+        self.link_type = Some(LinkType::Success);
         self
     }
 
     /// Shorthand for [`LinkType::Warning`].
     pub fn warning(mut self) -> Self {
-        self.link_type = LinkType::Warning;
+        self.link_type = Some(LinkType::Warning);
         self
     }
 
     /// Shorthand for [`LinkType::Danger`].
     pub fn danger(mut self) -> Self {
-        self.link_type = LinkType::Danger;
+        self.link_type = Some(LinkType::Danger);
         self
     }
 
     /// Shorthand for [`LinkType::Info`].
     pub fn info(mut self) -> Self {
-        self.link_type = LinkType::Info;
+        self.link_type = Some(LinkType::Info);
         self
     }
 
     /// Sets when the `1px` bottom underline is shown (`Always`, `Hover`, or `Never`).
     pub fn underline(mut self, underline: LinkUnderline) -> Self {
-        self.underline = underline;
+        self.underline = Some(underline);
         self
     }
 
@@ -185,9 +185,23 @@ impl Link {
     /// Builds the link using the active [`UiCtx`].
     pub fn build(self, cx: &UiCtx) -> El {
         let theme = cx.theme();
+        let link_cfg = &theme.component_config.link;
+        let effective_type = self.link_type.unwrap_or_else(|| match link_cfg.type_name {
+            Some(LinkTypeConfig::Default) | None => LinkType::Default,
+            Some(LinkTypeConfig::Primary) => LinkType::Primary,
+            Some(LinkTypeConfig::Success) => LinkType::Success,
+            Some(LinkTypeConfig::Warning) => LinkType::Warning,
+            Some(LinkTypeConfig::Danger) => LinkType::Danger,
+            Some(LinkTypeConfig::Info) => LinkType::Info,
+        });
+        let effective_underline = self.underline.unwrap_or_else(|| match link_cfg.underline {
+            Some(LinkUnderlineConfig::Always) => LinkUnderline::Always,
+            Some(LinkUnderlineConfig::Hover) | None => LinkUnderline::Hover,
+            Some(LinkUnderlineConfig::Never) => LinkUnderline::Never,
+        });
         let disabled = self.disabled;
         let interactive = !disabled;
-        let colors = resolve_link_colors(theme, self.link_type);
+        let colors = resolve_link_colors(theme, effective_type);
         let fg_initial = if disabled {
             colors.disabled_fg
         } else {
@@ -268,7 +282,7 @@ impl Link {
             (None, None, _) => {}
         }
 
-        let underline_el = match (self.underline, disabled) {
+        let underline_el = match (effective_underline, disabled) {
             (LinkUnderline::Always, true) => Some(
                 el().pin(Some(0.0), None, Some(0.0), Some(0.0))
                     .h(UNDERLINE_THICKNESS)
@@ -541,5 +555,45 @@ mod tests {
 
         click_key(&mut rt, "lnk-disabled");
         assert_eq!(rt.state.clicks, 1);
+    }
+
+    #[test]
+    fn link_inherits_config_provider_defaults_unless_explicit() {
+        use ep_tokens::theme::{ConfigProvider as ThemeCfg, LinkConfig};
+
+        let themed = ThemeCfg::new()
+            .link_config(
+                LinkConfig::new()
+                    .link_type(LinkTypeConfig::Success)
+                    .underline(LinkUnderlineConfig::Always),
+            )
+            .resolve();
+
+        fn view(st: &ElTheme, _: &mut Cx<ElTheme>) -> El {
+            let cx = UiCtx::standalone(st);
+            col()
+                .size(300.0, 120.0)
+                .gap(8.0)
+                .child(Link::new("Inherited").key("lnk-inh").build(&cx))
+                .child(
+                    Link::new("Explicit")
+                        .danger()
+                        .underline(LinkUnderline::Never)
+                        .key("lnk-exp")
+                        .build(&cx),
+                )
+        }
+
+        let mut rt = Runtime::new(themed, view, (300.0, 120.0), Env::new(true, 1.0));
+        rt.frame(0.0);
+        let els = rt.elements();
+        assert!(
+            els.iter().any(|e| e.key.as_deref() == Some("lnk-inh/underline")),
+            "Link without explicit underline should inherit Always from ConfigProvider"
+        );
+        assert!(
+            els.iter().all(|e| e.key.as_deref() != Some("lnk-exp/underline")),
+            "Explicit LinkUnderline::Never must override ConfigProvider"
+        );
     }
 }

@@ -27,7 +27,7 @@
   "official_total": 605,
   "official_visible": 605,
   "official_doc_referenced": 602,
-  "rune_total": 587,
+  "rune_total": 622,
   "official": [
     {
       "component": "affix",
@@ -6162,6 +6162,36 @@
       "title": "Scoped Button Config"
     },
     {
+      "slug": "config-provider",
+      "id": "card",
+      "title": "Scoped Card Config"
+    },
+    {
+      "slug": "config-provider",
+      "id": "dialog",
+      "title": "Scoped Dialog Config"
+    },
+    {
+      "slug": "config-provider",
+      "id": "empty-values",
+      "title": "Global Empty Values"
+    },
+    {
+      "slug": "config-provider",
+      "id": "link",
+      "title": "Scoped Link Config"
+    },
+    {
+      "slug": "config-provider",
+      "id": "message",
+      "title": "Scoped Message Config"
+    },
+    {
+      "slug": "config-provider",
+      "id": "table",
+      "title": "Scoped Table Config"
+    },
+    {
       "slug": "border",
       "id": "border",
       "title": "Border styles"
@@ -6493,6 +6523,11 @@
     },
     {
       "slug": "watermark",
+      "id": "image",
+      "title": "Image watermark"
+    },
+    {
+      "slug": "watermark",
       "id": "custom",
       "title": "Custom configuration"
     },
@@ -6668,6 +6703,11 @@
     },
     {
       "slug": "message",
+      "id": "raw-html",
+      "title": "Use HTML string"
+    },
+    {
+      "slug": "message",
       "id": "centered",
       "title": "Centered text"
     },
@@ -6707,6 +6747,31 @@
       "title": "Customization"
     },
     {
+      "slug": "message-box",
+      "id": "customized-icon",
+      "title": "Customized icon"
+    },
+    {
+      "slug": "message-box",
+      "id": "distinguishable-close-cancel",
+      "title": "Distinguishable close and cancel"
+    },
+    {
+      "slug": "message-box",
+      "id": "use-html",
+      "title": "Use HTML string"
+    },
+    {
+      "slug": "message-box",
+      "id": "use-vnode",
+      "title": "Use VNode"
+    },
+    {
+      "slug": "message-box",
+      "id": "use-vnode-with-action-handlers",
+      "title": "Use VNode with action handlers"
+    },
+    {
       "slug": "notification",
       "id": "basic",
       "title": "Basic usage"
@@ -6730,6 +6795,21 @@
       "slug": "notification",
       "id": "no-close",
       "title": "Hide close button"
+    },
+    {
+      "slug": "notification",
+      "id": "progress-bar",
+      "title": "Progress bar"
+    },
+    {
+      "slug": "notification",
+      "id": "raw-html",
+      "title": "Use HTML string"
+    },
+    {
+      "slug": "notification",
+      "id": "use-vnode",
+      "title": "Use VNode"
     },
     {
       "slug": "popconfirm",
@@ -7155,6 +7235,26 @@
       "slug": "cascader",
       "id": "custom-content",
       "title": "Custom option content"
+    },
+    {
+      "slug": "cascader",
+      "id": "custom-suggestion-item",
+      "title": "Custom suggestion item"
+    },
+    {
+      "slug": "cascader",
+      "id": "custom-tag",
+      "title": "Custom tag"
+    },
+    {
+      "slug": "cascader",
+      "id": "dynamic-loading",
+      "title": "Dynamic loading"
+    },
+    {
+      "slug": "cascader",
+      "id": "virtual-scroll",
+      "title": "Virtual scroll"
     },
     {
       "slug": "cascader",
@@ -8313,6 +8413,26 @@
     },
     {
       "slug": "table",
+      "id": "fixed-column-and-header",
+      "title": "Fixed columns and header"
+    },
+    {
+      "slug": "table",
+      "id": "fixed-header-with-fluid-header",
+      "title": "Fluid height"
+    },
+    {
+      "slug": "table",
+      "id": "grouping-header",
+      "title": "Grouping table head"
+    },
+    {
+      "slug": "table",
+      "id": "fixed-column-and-group-header",
+      "title": "Fixed column and group header"
+    },
+    {
+      "slug": "table",
       "id": "single-select",
       "title": "Single select"
     },
@@ -8338,13 +8458,53 @@
     },
     {
       "slug": "table",
+      "id": "custom-header",
+      "title": "Table with custom header"
+    },
+    {
+      "slug": "table",
       "id": "expandable-row",
       "title": "Expandable row"
     },
     {
       "slug": "table",
+      "id": "tree-and-lazy",
+      "title": "Tree data and lazy mode"
+    },
+    {
+      "slug": "table",
+      "id": "check-strictly",
+      "title": "Check strictly"
+    },
+    {
+      "slug": "table",
       "id": "summary",
       "title": "Summary row"
+    },
+    {
+      "slug": "table",
+      "id": "rowspan-and-colspan",
+      "title": "Rowspan and colspan"
+    },
+    {
+      "slug": "table",
+      "id": "custom-index",
+      "title": "Custom index"
+    },
+    {
+      "slug": "table",
+      "id": "show-overflow-tooltip",
+      "title": "Show overflow tooltip"
+    },
+    {
+      "slug": "table",
+      "id": "tooltip-formatter",
+      "title": "Tooltip formatter"
+    },
+    {
+      "slug": "table",
+      "id": "table-layout",
+      "title": "Table layout"
     },
     {
       "slug": "tag",
@@ -9015,6 +9175,21 @@
       "slug": "tree-v2",
       "id": "filter",
       "title": "Filter"
+    },
+    {
+      "slug": "transitions",
+      "id": "collapse",
+      "title": "Collapse transition"
+    },
+    {
+      "slug": "transitions",
+      "id": "fade",
+      "title": "Fade transition"
+    },
+    {
+      "slug": "transitions",
+      "id": "zoom",
+      "title": "Zoom transition"
     }
   ]
 }

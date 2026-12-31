@@ -20,7 +20,7 @@
 use std::rc::Rc;
 
 use rune::{
-    Cursor, Drag, DragHandler, EditLens, El, Key, KeyEvent, KeyHandler, Phase, StateAccess,
+    Color, Cursor, Drag, DragHandler, EditLens, El, Key, KeyEvent, KeyHandler, Phase, StateAccess,
     TextEdit, Tx, TxHandler, col, el, row, text, text_input,
 };
 
@@ -37,7 +37,7 @@ use ep_primitives::primitives::{
 use ep_primitives::store::WidgetStore;
 use ep_primitives::theme_ext::ElThemeExt;
 use ep_tokens::theme::ElTheme;
-use ep_tokens::types::{ComponentSize, ValidateStatus, Variant};
+use ep_tokens::types::{ComponentSize, ValidateStatus, Variant, hex, rgba};
 
 const DEFAULT_WIDTH: f32 = 420.0;
 const OVERLAY_PADDING: f32 = 16.0;
@@ -52,6 +52,20 @@ type ActionHandlerFn = Rc<dyn Fn(StateAccess<'_>, MessageBoxAction, &mut Tx)>;
 type ValueHandlerFn = Rc<dyn Fn(StateAccess<'_>, &str, &mut Tx)>;
 type BoolHandlerFn = Rc<dyn Fn(StateAccess<'_>, bool, &mut Tx)>;
 type InputValidatorFn = Rc<dyn Fn(&str) -> Result<(), String>>;
+type MessageWithActionsFn = Rc<dyn Fn(&UiCtx, MessageBoxActionHandlers) -> El>;
+
+/// Action callbacks passed to [`MessageBox::message_with_actions`], mirroring
+/// Element Plus `2.14.10` `({ confirm, cancel, close }) => VNode`.
+#[derive(Clone)]
+pub struct MessageBoxActionHandlers {
+    /// Triggers validation (in Prompt mode) and confirms the dialog.
+    pub confirm: TxHandler,
+    /// Cancels and closes the dialog (`MessageBoxAction::Cancel`).
+    pub cancel: TxHandler,
+    /// Closes the dialog (`MessageBoxAction::Close` when `distinguish_cancel_and_close` is
+    /// enabled, otherwise `MessageBoxAction::Cancel`).
+    pub close: TxHandler,
+}
 
 /// Interaction variant matching Element Plus `boxType` (`alert`, `confirm`, `prompt`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -121,6 +135,8 @@ pub struct MessageBox {
     title: Option<String>,
     hide_title: bool,
     message: Option<Slot>,
+    message_with_actions: Option<MessageWithActionsFn>,
+    dangerously_use_html_string: bool,
     confirm_button_text: Option<String>,
     cancel_button_text: Option<String>,
     confirm_button_type: ButtonType,
@@ -174,6 +190,8 @@ impl MessageBox {
             title: None,
             hide_title: false,
             message: None,
+            message_with_actions: None,
+            dangerously_use_html_string: false,
             confirm_button_text: None,
             cancel_button_text: None,
             confirm_button_type: ButtonType::Primary,
@@ -308,6 +326,41 @@ impl MessageBox {
     /// Sets the body message content (supports `&str`, `String`, `El`, or `Slot::render`).
     pub fn message(mut self, message: impl Into<Slot>) -> Self {
         self.message = Some(message.into());
+        self.message_with_actions = None;
+        self
+    }
+
+    /// Sets the body content to a pre-built custom [`El`] (`use-vnode`).
+    pub fn message_el(mut self, el: El) -> Self {
+        self.message = Some(Slot::el(el));
+        self.message_with_actions = None;
+        self
+    }
+
+    /// Sets a context-aware body builder closure (`(&UiCtx) -> El`) for dynamic custom VNodes.
+    pub fn body_builder(mut self, f: impl Fn(&UiCtx) -> El + 'static) -> Self {
+        self.message = Some(Slot::render(f));
+        self.message_with_actions = None;
+        self
+    }
+
+    /// Sets a custom body renderer receiving [`MessageBoxActionHandlers`] (`confirm`, `cancel`,
+    /// `close`), mirroring Element Plus `2.14.10` `use-vnode-with-action-handlers`.
+    pub fn message_with_actions(
+        mut self,
+        f: impl Fn(&UiCtx, MessageBoxActionHandlers) -> El + 'static,
+    ) -> Self {
+        self.message_with_actions = Some(Rc::new(f));
+        self
+    }
+
+    /// Parses a safe HTML subset (`<strong>`/`<b>`, `<i>`/`<em>`, `<span style="color:...">`,
+    /// `<p>`, `<br>`) when rendering text messages (`dangerouslyUseHTMLString`).
+    ///
+    /// Unknown tags are stripped and `<script>` / `<style>` elements (including their body)
+    /// are dropped safely.
+    pub fn dangerously_use_html_string(mut self, enabled: bool) -> Self {
+        self.dangerously_use_html_string = enabled;
         self
     }
 
@@ -815,7 +868,7 @@ impl MessageBox {
 
         // Resolve status icon.
         let status_icon = resolve_status_icon(self.icon.clone(), self.box_type, theme);
-        let has_message = self.message.is_some();
+        let has_message = self.message.is_some() || self.message_with_actions.is_some();
 
         // Build header.
         let header_el = if !self.hide_title {
@@ -907,22 +960,42 @@ impl MessageBox {
                         .build(cx),
                 );
             }
-            if let Some(msg_slot) = self.message {
-                let msg_el = msg_slot.render_text_with(cx, |s, c| {
-                    let t = c.theme();
-                    let mut txt = text(s.to_owned())
-                        .w_full()
-                        .min_w(0.0)
-                        .font(t.font_base())
-                        .color(t.text_color_regular)
-                        .wrap()
-                        .selectable(true)
-                        .selection_color(t.primary.base.alpha(0.22));
-                    if self.center {
-                        txt = txt.align(rune::Align::Center);
+            let msg_el_opt = if let Some(render_with_actions) = self.message_with_actions {
+                Some(render_with_actions(
+                    cx,
+                    MessageBoxActionHandlers {
+                        confirm: confirm_handler.clone(),
+                        cancel: cancel_handler.clone(),
+                        close: close_handler.clone(),
+                    },
+                ))
+            } else if let Some(msg_slot) = self.message {
+                let use_html = self.dangerously_use_html_string;
+                let is_center = self.center;
+                let msg_key = key.clone();
+                Some(msg_slot.render_text_with(cx, |s, c| {
+                    if use_html {
+                        render_safe_html(&msg_key, s, is_center, c)
+                    } else {
+                        let t = c.theme();
+                        let mut txt = text(s.to_owned())
+                            .w_full()
+                            .min_w(0.0)
+                            .font(t.font_base())
+                            .color(t.text_color_regular)
+                            .wrap()
+                            .selectable(true)
+                            .selection_color(t.primary.base.alpha(0.22));
+                        if is_center {
+                            txt = txt.align(rune::Align::Center);
+                        }
+                        txt
                     }
-                    txt
-                });
+                }))
+            } else {
+                None
+            };
+            if let Some(msg_el) = msg_el_opt {
                 let msg_wrap = col()
                     .key(format!("{key}/message"))
                     .grow(1.0)
@@ -1478,6 +1551,521 @@ fn resolve_status_icon(
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+struct HtmlRun {
+    text: String,
+    bold: bool,
+    italic: bool,
+    color: Option<Color>,
+}
+
+fn render_safe_html(key: &str, html: &str, center: bool, cx: &UiCtx) -> El {
+    let t = cx.theme();
+    let mut lines = parse_safe_html(html);
+    if lines.is_empty() {
+        return text(String::new())
+            .key(format!("{key}/html-empty"))
+            .w_full()
+            .min_w(0.0)
+            .font(t.font_base())
+            .color(t.text_color_regular);
+    }
+
+    let sel_color = t.primary.base.alpha(0.22);
+    let build_run_text = |run: HtmlRun, node_key: String, wrap_full: bool| {
+        let mut style = t.font_base();
+        if run.bold {
+            style.weight = t.font_weight_bold;
+        }
+        if run.italic {
+            style = style.italic();
+        }
+        let fg = run.color.unwrap_or(t.text_color_regular);
+        let mut txt = text(run.text)
+            .key(node_key)
+            .font(style)
+            .color(fg)
+            .selectable(true)
+            .selection_color(sel_color);
+        if wrap_full {
+            txt = txt.w_full().min_w(0.0).wrap();
+            if center {
+                txt = txt.align(rune::Align::Center);
+            }
+        }
+        txt
+    };
+
+    if lines.len() == 1 && lines[0].len() == 1 {
+        let run = lines.remove(0).remove(0);
+        return build_run_text(run, format!("{key}/html-0-0"), true);
+    }
+
+    let mut container = col().w_full().min_w(0.0).gap(4.0);
+    for (li, mut line) in lines.into_iter().enumerate() {
+        if line.is_empty() {
+            container = container.child(
+                el().key(format!("{key}/html-br-{li}"))
+                    .h(t.font_size_base * t.line_height_sm),
+            );
+        } else if line.len() == 1 {
+            let run = line.remove(0);
+            container =
+                container.child(build_run_text(run, format!("{key}/html-{li}-0"), true));
+        } else {
+            let mut line_row = row().w_full().min_w(0.0).flex_wrap().center_y();
+            if center {
+                line_row = line_row.justify_center();
+            }
+            for (ri, run) in line.into_iter().enumerate() {
+                line_row = line_row.child(build_run_text(
+                    run,
+                    format!("{key}/html-{li}-{ri}"),
+                    false,
+                ));
+            }
+            container = container.child(line_row);
+        }
+    }
+    container
+}
+
+fn parse_safe_html(input: &str) -> Vec<Vec<HtmlRun>> {
+    let mut lines: Vec<Vec<HtmlRun>> = Vec::new();
+    let mut current_line: Vec<HtmlRun> = Vec::new();
+    let mut bold_depth: usize = 0;
+    let mut italic_depth: usize = 0;
+    let mut span_color_stack: Vec<Option<Color>> = Vec::new();
+    let mut buf = String::new();
+
+    let flush_buf = |buf: &mut String,
+                     line: &mut Vec<HtmlRun>,
+                     bold: usize,
+                     italic: usize,
+                     colors: &[Option<Color>]| {
+        if !buf.is_empty() {
+            let text = std::mem::take(buf);
+            let is_bold = bold > 0;
+            let is_italic = italic > 0;
+            let color = colors.iter().rev().find_map(|c| *c);
+            if let Some(last) = line.last_mut()
+                && last.bold == is_bold
+                && last.italic == is_italic
+                && last.color == color
+            {
+                last.text.push_str(&text);
+            } else {
+                line.push(HtmlRun {
+                    text,
+                    bold: is_bold,
+                    italic: is_italic,
+                    color,
+                });
+            }
+        }
+    };
+
+    let mut rest = input;
+    while !rest.is_empty() {
+        let Some(lt) = rest.find('<') else {
+            decode_html_entities_into(rest, &mut buf);
+            break;
+        };
+        if lt > 0 {
+            decode_html_entities_into(&rest[..lt], &mut buf);
+        }
+        let after_lt = &rest[lt..];
+        if after_lt.starts_with("<!--") {
+            if let Some(end) = after_lt[4..].find("-->") {
+                rest = &after_lt[4 + end + 3..];
+                continue;
+            }
+            break;
+        }
+        let Some(gt_rel) = find_tag_end(&after_lt[1..]) else {
+            buf.push('<');
+            rest = &after_lt[1..];
+            continue;
+        };
+        let tag_inner = &after_lt[1..1 + gt_rel];
+        let next_rest = &after_lt[1 + gt_rel + 1..];
+        let Some((is_closing, tag_name, attrs, is_self_closing)) = parse_tag_parts(tag_inner)
+        else {
+            if tag_inner.starts_with(|c: char| c.is_ascii_whitespace()) {
+                buf.push('<');
+                rest = &after_lt[1..];
+            } else {
+                rest = next_rest;
+            }
+            continue;
+        };
+
+        match tag_name.as_str() {
+            "br" => {
+                flush_buf(
+                    &mut buf,
+                    &mut current_line,
+                    bold_depth,
+                    italic_depth,
+                    &span_color_stack,
+                );
+                lines.push(std::mem::take(&mut current_line));
+            }
+            "p" => {
+                flush_buf(
+                    &mut buf,
+                    &mut current_line,
+                    bold_depth,
+                    italic_depth,
+                    &span_color_stack,
+                );
+                if !current_line.is_empty() {
+                    lines.push(std::mem::take(&mut current_line));
+                }
+            }
+            "strong" | "b" => {
+                flush_buf(
+                    &mut buf,
+                    &mut current_line,
+                    bold_depth,
+                    italic_depth,
+                    &span_color_stack,
+                );
+                if is_closing {
+                    bold_depth = bold_depth.saturating_sub(1);
+                } else if !is_self_closing {
+                    bold_depth += 1;
+                }
+            }
+            "em" | "i" => {
+                flush_buf(
+                    &mut buf,
+                    &mut current_line,
+                    bold_depth,
+                    italic_depth,
+                    &span_color_stack,
+                );
+                if is_closing {
+                    italic_depth = italic_depth.saturating_sub(1);
+                } else if !is_self_closing {
+                    italic_depth += 1;
+                }
+            }
+            "span" => {
+                flush_buf(
+                    &mut buf,
+                    &mut current_line,
+                    bold_depth,
+                    italic_depth,
+                    &span_color_stack,
+                );
+                if is_closing {
+                    let _ = span_color_stack.pop();
+                } else if !is_self_closing {
+                    span_color_stack.push(extract_style_color(attrs));
+                }
+            }
+            _ => {
+                if !is_closing
+                    && !is_self_closing
+                    && matches!(tag_name.as_str(), "script" | "style")
+                {
+                    if let Some(skip) = find_closing_raw_tag(next_rest, &tag_name) {
+                        rest = &next_rest[skip..];
+                    } else {
+                        rest = "";
+                    }
+                    continue;
+                }
+            }
+        }
+        rest = next_rest;
+    }
+
+    flush_buf(
+        &mut buf,
+        &mut current_line,
+        bold_depth,
+        italic_depth,
+        &span_color_stack,
+    );
+    if !current_line.is_empty() {
+        lines.push(current_line);
+    }
+    lines
+}
+
+fn find_tag_end(s: &str) -> Option<usize> {
+    let mut quote: Option<u8> = None;
+    for (i, b) in s.bytes().enumerate() {
+        match quote {
+            Some(q) if b == q => quote = None,
+            Some(_) => {}
+            None if b == b'"' || b == b'\'' => quote = Some(b),
+            None if b == b'>' => return Some(i),
+            None => {}
+        }
+    }
+    None
+}
+
+fn parse_tag_parts(inner: &str) -> Option<(bool, String, &str, bool)> {
+    if inner.is_empty() || inner.starts_with(|c: char| c.is_ascii_whitespace()) {
+        return None;
+    }
+    let (is_closing, body) = match inner.strip_prefix('/') {
+        Some(rest) => (true, rest.trim_start()),
+        None => (false, inner),
+    };
+    if body.is_empty() || body.starts_with('!') || body.starts_with('?') {
+        return None;
+    }
+    let name_end = body
+        .find(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_' && c != ':')
+        .unwrap_or(body.len());
+    if name_end == 0 {
+        return None;
+    }
+    let tag_name = body[..name_end].to_ascii_lowercase();
+    let rem = body[name_end..].trim();
+    let (attrs, is_self_closing) = if !is_closing
+        && let Some(trimmed) = rem.strip_suffix('/')
+    {
+        (trimmed.trim(), true)
+    } else {
+        (rem, false)
+    };
+    Some((is_closing, tag_name, attrs, is_self_closing))
+}
+
+fn find_closing_raw_tag(haystack: &str, tag_name: &str) -> Option<usize> {
+    let lower = haystack.to_ascii_lowercase();
+    let needle = format!("</{tag_name}");
+    let mut offset = 0;
+    while let Some(rel) = lower[offset..].find(&needle) {
+        let start = offset + rel;
+        let after = &lower[start + needle.len()..];
+        if let Some(ch) = after.chars().next()
+            && (ch == '>' || ch.is_ascii_whitespace())
+        {
+            if let Some(gt_rel) = after.find('>') {
+                return Some(start + needle.len() + gt_rel + 1);
+            }
+            return Some(haystack.len());
+        }
+        offset = start + needle.len();
+    }
+    None
+}
+
+fn decode_html_entities_into(src: &str, out: &mut String) {
+    let mut rest = src;
+    while let Some(amp) = rest.find('&') {
+        if amp > 0 {
+            out.push_str(&rest[..amp]);
+        }
+        let after_amp = &rest[amp + 1..];
+        let semi_pos = after_amp
+            .bytes()
+            .take(12)
+            .position(|b| b == b';' || b.is_ascii_whitespace())
+            .filter(|&i| after_amp.as_bytes()[i] == b';');
+        if let Some(semi) = semi_pos {
+            let entity = &after_amp[..semi];
+            let decoded = match entity {
+                "lt" => Some('<'),
+                "gt" => Some('>'),
+                "amp" => Some('&'),
+                "quot" => Some('"'),
+                "apos" | "#39" => Some('\''),
+                "nbsp" => Some('\u{00A0}'),
+                _ => {
+                    if let Some(hex_num) =
+                        entity.strip_prefix("#x").or_else(|| entity.strip_prefix("#X"))
+                    {
+                        u32::from_str_radix(hex_num, 16)
+                            .ok()
+                            .and_then(char::from_u32)
+                    } else if let Some(dec_num) = entity.strip_prefix('#') {
+                        dec_num.parse::<u32>().ok().and_then(char::from_u32)
+                    } else {
+                        None
+                    }
+                }
+            };
+            if let Some(ch) = decoded {
+                out.push(ch);
+                rest = &after_amp[semi + 1..];
+                continue;
+            }
+        }
+        out.push('&');
+        rest = after_amp;
+    }
+    out.push_str(rest);
+}
+
+fn extract_style_color(attrs: &str) -> Option<Color> {
+    let mut s = attrs.trim_start();
+    let mut found = None;
+    while !s.is_empty() {
+        let name_end = s
+            .find(|c: char| c.is_ascii_whitespace() || c == '=' || c == '/')
+            .unwrap_or(s.len());
+        if name_end == 0 {
+            let ch_len = s.chars().next().map_or(1, char::len_utf8);
+            s = s[ch_len..].trim_start();
+            continue;
+        }
+        let name = &s[..name_end];
+        s = s[name_end..].trim_start();
+        let value = if let Some(after_eq) = s.strip_prefix('=') {
+            let v = after_eq.trim_start();
+            if let Some(rest) = v.strip_prefix('"') {
+                let end = rest.find('"').unwrap_or(rest.len());
+                let val = &rest[..end];
+                s = rest.get(end + 1..).unwrap_or("").trim_start();
+                Some(val)
+            } else if let Some(rest) = v.strip_prefix('\'') {
+                let end = rest.find('\'').unwrap_or(rest.len());
+                let val = &rest[..end];
+                s = rest.get(end + 1..).unwrap_or("").trim_start();
+                Some(val)
+            } else {
+                let end = v
+                    .find(|c: char| c.is_ascii_whitespace())
+                    .unwrap_or(v.len());
+                let val = &v[..end];
+                s = v[end..].trim_start();
+                Some(val)
+            }
+        } else {
+            None
+        };
+        if name.eq_ignore_ascii_case("style")
+            && let Some(style_str) = value
+        {
+            for decl in style_str.split(';') {
+                if let Some((prop, raw_val)) = decl.split_once(':')
+                    && prop.trim().eq_ignore_ascii_case("color")
+                {
+                    let trimmed = raw_val.trim();
+                    let cleaned = if let Some(idx) = trimmed.len().checked_sub(10)
+                        && trimmed.is_char_boundary(idx)
+                        && trimmed[idx..].eq_ignore_ascii_case("!important")
+                    {
+                        trimmed[..idx].trim()
+                    } else {
+                        trimmed
+                    };
+                    if let Some(c) = parse_css_color(cleaned) {
+                        found = Some(c);
+                    }
+                }
+            }
+        }
+    }
+    found
+}
+
+fn parse_rgb_channel(raw: &str) -> Option<u8> {
+    let v = raw.parse::<f32>().ok()?;
+    if !v.is_finite() {
+        return None;
+    }
+    Some(v.clamp(0.0, 255.0).round() as u8)
+}
+
+fn parse_css_color(raw: &str) -> Option<Color> {
+    let s = raw.trim().to_ascii_lowercase();
+    if let Some(hex_str) = s.strip_prefix('#') {
+        return match hex_str.len() {
+            3 => {
+                let mut it = hex_str.chars();
+                let r = it.next()?.to_digit(16)? as u8;
+                let g = it.next()?.to_digit(16)? as u8;
+                let b = it.next()?.to_digit(16)? as u8;
+                Some(rgba(r * 17, g * 17, b * 17, 1.0))
+            }
+            6 => {
+                if !hex_str.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return None;
+                }
+                u32::from_str_radix(hex_str, 16).ok().map(hex)
+            }
+            8 => {
+                if !hex_str.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return None;
+                }
+                let v = u32::from_str_radix(hex_str, 16).ok()?;
+                let r = ((v >> 24) & 0xFF) as u8;
+                let g = ((v >> 16) & 0xFF) as u8;
+                let b = ((v >> 8) & 0xFF) as u8;
+                let a = (v & 0xFF) as f32 / 255.0;
+                Some(rgba(r, g, b, a))
+            }
+            _ => None,
+        };
+    }
+    if let Some(inner) = s.strip_prefix("rgb(").and_then(|v| v.strip_suffix(')')) {
+        let mut parts = inner.split(',').map(str::trim);
+        let r = parse_rgb_channel(parts.next()?)?;
+        let g = parse_rgb_channel(parts.next()?)?;
+        let b = parse_rgb_channel(parts.next()?)?;
+        if parts.next().is_some() {
+            return None;
+        }
+        return Some(rgba(r, g, b, 1.0));
+    }
+    if let Some(inner) = s.strip_prefix("rgba(").and_then(|v| v.strip_suffix(')')) {
+        let mut parts = inner.split(',').map(str::trim);
+        let r = parse_rgb_channel(parts.next()?)?;
+        let g = parse_rgb_channel(parts.next()?)?;
+        let b = parse_rgb_channel(parts.next()?)?;
+        let a = parts.next()?.parse::<f32>().ok()?;
+        if !a.is_finite() || parts.next().is_some() {
+            return None;
+        }
+        return Some(rgba(r, g, b, a.clamp(0.0, 1.0)));
+    }
+    Some(match s.as_str() {
+        "black" => hex(0x000000),
+        "white" => hex(0xFFFFFF),
+        "red" => hex(0xFF0000),
+        "green" => hex(0x008000),
+        "blue" => hex(0x0000FF),
+        "yellow" => hex(0xFFFF00),
+        "cyan" | "aqua" => hex(0x00FFFF),
+        "magenta" | "fuchsia" => hex(0xFF00FF),
+        "teal" => hex(0x008080),
+        "navy" => hex(0x000080),
+        "maroon" => hex(0x800000),
+        "olive" => hex(0x808000),
+        "lime" => hex(0x00FF00),
+        "purple" => hex(0x800080),
+        "silver" => hex(0xC0C0C0),
+        "gray" | "grey" => hex(0x808080),
+        "darkgray" | "darkgrey" => hex(0xA9A9A9),
+        "lightgray" | "lightgrey" => hex(0xD3D3D3),
+        "orange" => hex(0xFFA500),
+        "orangered" => hex(0xFF4500),
+        "coral" => hex(0xFF7F50),
+        "crimson" => hex(0xDC143C),
+        "tomato" => hex(0xFF6347),
+        "salmon" => hex(0xFA8072),
+        "pink" => hex(0xFFC0CB),
+        "gold" => hex(0xFFD700),
+        "brown" => hex(0xA52A2A),
+        "indigo" => hex(0x4B0082),
+        "violet" => hex(0xEE82EE),
+        "rebeccapurple" => hex(0x663399),
+        "steelblue" => hex(0x4682B4),
+        "dodgerblue" => hex(0x1E90FF),
+        "transparent" => rgba(0, 0, 0, 0.0),
+        _ => return None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use rune::{Key, col};
@@ -1732,6 +2320,228 @@ mod tests {
         h.click_key("mb-unc/confirm");
         h.pump_until_idle(1.0 / 60.0, 40);
         assert!(h.find("mb-unc").is_none());
+        assert!(!h.animating());
+    }
+
+    #[test]
+    fn custom_icon_renders_in_message_box() {
+        let mut h = RuneTestHarness::new(
+            true,
+            |open, cx| {
+                let mb = MessageBox::confirm("It will permanently delete the file. Continue?")
+                    .key("mb-custom-ic")
+                    .title("Warning")
+                    .warning()
+                    .icon(&ep_primitives::core_icons::DELETE)
+                    .open(*open)
+                    .build(cx);
+                col().padding(24.0).child(mb)
+            },
+            (800.0, 600.0),
+        );
+        h.assert_no_duplicate_keys();
+        assert!(h.find("mb-custom-ic").is_some());
+        h.pump_until_idle(1.0 / 60.0, 40);
+        assert!(!h.animating());
+    }
+
+    #[test]
+    fn safe_html_parser_supports_subset_and_strips_unsafe_tags() {
+        let lines = parse_safe_html("<strong>proxy is <i>HTML</i> string</strong>");
+        assert_eq!(lines.len(), 1);
+        assert_eq!(lines[0].len(), 3);
+        assert_eq!(lines[0][0].text, "proxy is ");
+        assert!(lines[0][0].bold && !lines[0][0].italic);
+        assert_eq!(lines[0][1].text, "HTML");
+        assert!(lines[0][1].bold && lines[0][1].italic);
+        assert_eq!(lines[0][2].text, " string");
+        assert!(lines[0][2].bold && !lines[0][2].italic);
+
+        let styled = parse_safe_html(
+            "<p>A <span style=\"font-size:12px; color: teal\">B</span></p><p>C<br/>D</p>",
+        );
+        assert_eq!(styled.len(), 3);
+        assert_eq!(styled[0][1].text, "B");
+        assert_eq!(styled[0][1].color, Some(hex(0x008080)));
+        assert_eq!(styled[1][0].text, "C");
+        assert_eq!(styled[2][0].text, "D");
+
+        let nested_color =
+            parse_safe_html("<span style='color: #f00'>R<span style='color: rgb(0, 0, 255)'>B</span>R2</span>");
+        assert_eq!(nested_color[0][0].color, Some(rgba(255, 0, 0, 1.0)));
+        assert_eq!(nested_color[0][1].color, Some(rgba(0, 0, 255, 1.0)));
+        assert_eq!(nested_color[0][2].color, Some(rgba(255, 0, 0, 1.0)));
+
+        let sanitized = parse_safe_html(
+            "<script>alert('xss')</script><style>.a{color:red}</style><img src=x onerror=alert(1)><a href=\"javascript:bad()\">safe</a>&amp;&lt;ok&gt;",
+        );
+        assert_eq!(sanitized.len(), 1);
+        assert_eq!(sanitized[0].len(), 1);
+        assert_eq!(sanitized[0][0].text, "safe&<ok>");
+
+        let unclosed_script = parse_safe_html("before<script>alert(1)");
+        assert_eq!(unclosed_script.len(), 1);
+        assert_eq!(unclosed_script[0][0].text, "before");
+
+        let mut h = RuneTestHarness::new(
+            true,
+            |open, cx| {
+                let mb = MessageBox::alert("<strong>proxy is <i>HTML</i> string</strong>")
+                    .key("mb-html")
+                    .title("HTML String")
+                    .dangerously_use_html_string(true)
+                    .open(*open)
+                    .build(cx);
+                col().padding(24.0).child(mb)
+            },
+            (800.0, 600.0),
+        );
+        h.assert_no_duplicate_keys();
+        let texts: Vec<String> = h.elements().into_iter().filter_map(|e| e.text).collect();
+        assert!(texts.iter().any(|t| t == "proxy is "));
+        assert!(texts.iter().any(|t| t == "HTML"));
+        assert!(texts.iter().any(|t| t == " string"));
+        h.pump_until_idle(1.0 / 60.0, 40);
+        assert!(!h.animating());
+    }
+
+    #[test]
+    fn custom_el_and_body_builder_render_inside_modal() {
+        let mut h = RuneTestHarness::new(
+            (true, false),
+            |(open_static, open_dyn), cx| {
+                let static_mb = MessageBox::alert("")
+                    .key("mb-vnode-static")
+                    .title("Message")
+                    .open(*open_static)
+                    .message_el(
+                        row()
+                            .gap(4.0)
+                            .child(text("Message can be "))
+                            .child(text("VNode").color(hex(0x008080))),
+                    )
+                    .build(cx);
+                let dyn_mb = MessageBox::alert("")
+                    .key("mb-vnode-dyn")
+                    .title("Dynamic")
+                    .open(*open_dyn)
+                    .body_builder(|c| {
+                        text("Built via body_builder")
+                            .key("mb-vnode-dyn-text")
+                            .color(c.theme().primary.base)
+                    })
+                    .build(cx);
+                col().padding(24.0).child(static_mb).child(dyn_mb)
+            },
+            (800.0, 600.0),
+        );
+        h.assert_no_duplicate_keys();
+        let texts: Vec<String> = h.elements().into_iter().filter_map(|e| e.text).collect();
+        assert!(texts.iter().any(|t| t == "VNode"));
+        h.state_mut().0 = false;
+        h.state_mut().1 = true;
+        h.step(0.0);
+        h.pump_until_idle(1.0 / 60.0, 40);
+        assert!(h.find("mb-vnode-dyn-text").is_some());
+        assert!(!h.animating());
+    }
+
+    #[test]
+    fn message_with_actions_supports_interactive_body_and_escape_close() {
+        #[derive(Default)]
+        struct St {
+            open: bool,
+            force: bool,
+            resolved: Option<(MessageBoxAction, bool)>,
+        }
+        let mut h = RuneTestHarness::new(
+            St {
+                open: true,
+                force: false,
+                resolved: None,
+            },
+            |s, cx| {
+                let force = s.force;
+                let mb = MessageBox::confirm("")
+                    .key("mb-actions")
+                    .title("Message")
+                    .open(s.open)
+                    .show_confirm_button(false)
+                    .show_cancel_button(false)
+                    .distinguish_cancel_and_close(true)
+                    .message_with_actions(move |c, actions| {
+                        col()
+                            .gap(8.0)
+                            .child(
+                                Button::new(if force { "Force: ON" } else { "Force: OFF" })
+                                    .key("mb-actions-toggle")
+                                    .on_press(|st: &mut St| st.force = !st.force)
+                                    .build(c),
+                            )
+                            .child(
+                                row()
+                                    .gap(8.0)
+                                    .child(
+                                        Button::new("Resolve")
+                                            .key("mb-actions-resolve")
+                                            .primary()
+                                            .on_press_handler(actions.confirm)
+                                            .build(c),
+                                    )
+                                    .child(
+                                        Button::new("Reject")
+                                            .key("mb-actions-reject")
+                                            .danger()
+                                            .on_press_handler(actions.cancel)
+                                            .build(c),
+                                    )
+                                    .child(
+                                        Button::new("Close")
+                                            .key("mb-actions-close")
+                                            .on_press_handler(actions.close)
+                                            .build(c),
+                                    ),
+                            )
+                    })
+                    .on_action(|st: &mut St, act| {
+                        st.resolved = Some((act, st.force));
+                        st.open = false;
+                    })
+                    .build(cx);
+                col().padding(24.0).child(mb)
+            },
+            (800.0, 600.0),
+        );
+        h.assert_no_duplicate_keys();
+        assert!(h.find("mb-actions/confirm").is_none());
+        assert!(h.find("mb-actions/cancel").is_none());
+
+        // Toggle interactive control inside body, then click Resolve.
+        h.click_key("mb-actions-toggle");
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(h.state().force);
+        h.click_key("mb-actions-resolve");
+        h.pump_until_idle(1.0 / 60.0, 40);
+        assert!(!h.state().open);
+        assert_eq!(h.state().resolved, Some((MessageBoxAction::Confirm, true)));
+        assert!(!h.animating());
+
+        // Reopen and click Reject -> Cancel.
+        h.state_mut().open = true;
+        h.state_mut().resolved = None;
+        h.pump_frames(2, 1.0 / 60.0);
+        h.click_key("mb-actions-reject");
+        h.pump_until_idle(1.0 / 60.0, 40);
+        assert_eq!(h.state().resolved, Some((MessageBoxAction::Cancel, true)));
+
+        // Reopen and press Escape -> Close (distinguished).
+        h.state_mut().open = true;
+        h.state_mut().resolved = None;
+        h.pump_frames(2, 1.0 / 60.0);
+        h.press_key(Key::Escape);
+        h.pump_until_idle(1.0 / 60.0, 40);
+        assert!(!h.state().open);
+        assert_eq!(h.state().resolved, Some((MessageBoxAction::Close, true)));
         assert!(!h.animating());
     }
 }

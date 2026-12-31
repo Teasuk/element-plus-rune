@@ -24,7 +24,7 @@ use rune::{BoolHandler, Color, Curve, Easing, El, Live, Tx, col, el};
 use ep_primitives::context::UiCtx;
 use ep_primitives::primitives::{PartModifiers, Slot};
 use ep_primitives::theme_ext::ElThemeExt;
-use ep_tokens::theme::ElTheme;
+use ep_tokens::theme::{CardShadowConfig, ElTheme};
 
 /// Transition duration (`0.30s`) matching Element Plus `--el-transition-duration`.
 const CARD_SHADOW_DURATION_SECS: f32 = 0.30;
@@ -152,7 +152,7 @@ pub struct Card {
     footer: Option<Slot>,
     body_slot: Option<Slot>,
     children: Vec<El>,
-    shadow: CardShadow,
+    shadow: Option<CardShadow>,
     width: Option<f32>,
     min_width: Option<f32>,
     max_width: Option<f32>,
@@ -174,7 +174,7 @@ impl Default for Card {
 }
 
 impl Card {
-    /// Creates a new `Card` with Element Plus defaults (`shadow = CardShadow::Always`).
+    /// Creates a new `Card` with Element Plus defaults (inherits `cx.theme().component_config.card.shadow`, defaulting to `CardShadow::Always`).
     pub fn new() -> Self {
         Self {
             key: None,
@@ -182,7 +182,7 @@ impl Card {
             footer: None,
             body_slot: None,
             children: Vec::new(),
-            shadow: CardShadow::Always,
+            shadow: None,
             width: None,
             min_width: None,
             max_width: None,
@@ -246,7 +246,7 @@ impl Card {
 
     /// Configures when `box_shadow_light` is displayed (`Always`, `Hover`, or `Never`).
     pub fn shadow(mut self, shadow: CardShadow) -> Self {
-        self.shadow = shadow;
+        self.shadow = Some(shadow);
         self
     }
 
@@ -507,7 +507,14 @@ impl Card {
 
         // Fixed-topology unclipped outer wrapper so `.shadow_outside()` halos radiate cleanly
         // outside the rounded clipped card surface without muddying translucent fills.
-        match self.shadow {
+        let effective_shadow = self
+            .shadow
+            .unwrap_or_else(|| match theme.component_config.card.shadow {
+                Some(CardShadowConfig::Always) | None => CardShadow::Always,
+                Some(CardShadowConfig::Hover) => CardShadow::Hover,
+                Some(CardShadowConfig::Never) => CardShadow::Never,
+            });
+        match effective_shadow {
             CardShadow::Always => {
                 let shadow_layer = el()
                     .key(format!("{root_key}/shadow"))
@@ -579,7 +586,7 @@ mod tests {
     use rune::{Key, col, text};
 
     use ep_primitives::testing::RuneTestHarness;
-    use ep_tokens::theme::ElTheme;
+    use ep_tokens::theme::{CardConfig, CardShadowConfig, ConfigProvider as ThemeCfg, ElTheme};
     use ep_tokens::types::to_hex;
 
     use super::*;
@@ -779,5 +786,40 @@ mod tests {
         assert!(els.iter().any(|e| e.key.as_deref() == Some("mod-card/custom-hdr")));
         assert!(els.iter().any(|e| e.key.as_deref() == Some("mod-card/custom-body")));
         assert!(els.iter().any(|e| e.key.as_deref() == Some("mod-card/custom-ftr")));
+    }
+
+    #[test]
+    fn card_inherits_config_provider_shadow_unless_explicit() {
+        let themed = ThemeCfg::new()
+            .card_config(CardConfig::new().shadow(CardShadowConfig::Never))
+            .resolve();
+
+        let h = RuneTestHarness::new(
+            themed,
+            |st, cx| {
+                let scx = cx.with_theme(st.clone());
+                col()
+                    .w_full()
+                    .gap(12.0)
+                    .child(Card::new().key("inh-card").body("Inherited").build(&scx))
+                    .child(
+                        Card::new()
+                            .key("exp-card")
+                            .shadow(CardShadow::Always)
+                            .body("Explicit")
+                            .build(&scx),
+                    )
+            },
+            (400.0, 260.0),
+        );
+        let els = h.elements();
+        assert!(
+            els.iter().all(|e| e.key.as_deref() != Some("inh-card/shadow")),
+            "Card without explicit shadow must inherit CardShadowConfig::Never"
+        );
+        assert!(
+            els.iter().any(|e| e.key.as_deref() == Some("exp-card/shadow")),
+            "Explicit CardShadow::Always must override ConfigProvider"
+        );
     }
 }

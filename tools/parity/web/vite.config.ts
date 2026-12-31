@@ -126,6 +126,7 @@ function resolveRefDemosPlugin(): Plugin {
 }
 
 export default defineConfig({
+  publicDir: path.resolve(REPO_ROOT, '.ref/element-plus/docs/public'),
   plugins: [resolveRefDemosPlugin(), vue(), vueJsx()],
   resolve: {
     alias: {

@@ -1,11 +1,12 @@
 //! Interactive Element Plus `2.14.10` `MessageBox` documentation page.
 //!
-//! Mirrors `.ref/element-plus/docs/examples/message-box/{alert,confirm,prompt,centered-content,draggable,customization,customized-icon,distinguishable-close-cancel,use-vnode}.vue`.
+//! Mirrors `.ref/element-plus/docs/examples/message-box/{alert,confirm,prompt,centered-content,draggable,customization,customized-icon,distinguishable-close-cancel,use-html,use-vnode,use-vnode-with-action-handlers}.vue`.
 
-use element_plus_rune::basic::Button;
+use element_plus_rune::basic::{Button, ButtonType};
 use element_plus_rune::feedback::message_box::{
     MessageBox, MessageBoxAction, MessageBoxPart,
 };
+use element_plus_rune::form::Switch;
 use element_plus_rune::icons;
 use element_plus_rune::prelude::*;
 use rune::{El, TxHandler, col, row, text};
@@ -22,6 +23,8 @@ struct MessageBoxDocState {
     active_demo: Option<String>,
     last_action: String,
     last_value: Option<String>,
+    vnode_switch_checked: bool,
+    action_force_mode: bool,
 }
 
 impl Default for MessageBoxDocState {
@@ -30,6 +33,8 @@ impl Default for MessageBoxDocState {
             active_demo: None,
             last_action: String::from("None"),
             last_value: None,
+            vnode_switch_checked: false,
+            action_force_mode: false,
         }
     }
 }
@@ -145,6 +150,41 @@ pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
             build_customized(&doc_state, cx),
             cx,
         ))
+        .child(demo_card(
+            "mb-demo-customized-icon",
+            if is_zh { "自定义图标 (customized-icon)" } else { "Customized icon" },
+            "Replace the default status icon with a custom Delete icon while retaining warning color semantics.",
+            build_customized_icon(&doc_state, cx),
+            cx,
+        ))
+        .child(demo_card(
+            "mb-demo-distinguishable-close-cancel",
+            if is_zh { "区分取消与关闭 (distinguishable-close-cancel)" } else { "Distinguish cancel and close" },
+            "Enable distinguish_cancel_and_close to separate Cancel button clicks from X / backdrop / Escape dismissal.",
+            build_distinguishable_close_cancel(&doc_state, cx),
+            cx,
+        ))
+        .child(demo_card(
+            "mb-demo-use-html",
+            if is_zh { "使用 HTML 片段 (use-html)" } else { "Use HTML String" },
+            "Parse a safe HTML subset (strong/b, i/em, span color, p, br) while stripping unknown tags and scripts.",
+            build_use_html(&doc_state, cx),
+            cx,
+        ))
+        .child(demo_card(
+            "mb-demo-use-vnode",
+            if is_zh { "使用 VNode (use-vnode)" } else { "Use VNode" },
+            "Render static custom El trees via message_el and reactive interactive controls via body_builder.",
+            build_use_vnode(&doc_state, cx),
+            cx,
+        ))
+        .child(demo_card(
+            "mb-demo-use-vnode-with-action-handlers",
+            if is_zh { "带动作回调的 VNode (use-vnode-with-action-handlers)" } else { "Use VNode with action handlers" },
+            "Custom interactive body receiving confirm, cancel, and close action handlers alongside a live Switch toggle.",
+            build_use_vnode_with_action_handlers(&doc_state, cx),
+            cx,
+        ))
         .child(api_table(
             if is_zh { "MessageBox 属性" } else { "MessageBox Attributes" },
             MESSAGE_BOX_API_ROWS,
@@ -161,6 +201,11 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
         "center" => build_center(&doc_state, cx),
         "draggable" => build_draggable(&doc_state, cx),
         "customized" => build_customized(&doc_state, cx),
+        "customized-icon" => build_customized_icon(&doc_state, cx),
+        "distinguishable-close-cancel" => build_distinguishable_close_cancel(&doc_state, cx),
+        "use-html" => build_use_html(&doc_state, cx),
+        "use-vnode" => build_use_vnode(&doc_state, cx),
+        "use-vnode-with-action-handlers" => build_use_vnode_with_action_handlers(&doc_state, cx),
         _ => return None,
     })
 }
@@ -592,6 +637,384 @@ fn build_customized(st: &MessageBoxDocState, cx: &UiCtx) -> El {
         )
 }
 
+fn build_customized_icon(st: &MessageBoxDocState, cx: &UiCtx) -> El {
+    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
+    let is_open = st.active_demo.as_deref() == Some("customized-icon");
+    let store = cx.store().clone();
+
+    row()
+        .w_full()
+        .flex_wrap()
+        .gap(10.0)
+        .child(
+            Button::new(if is_zh {
+                "点击打开自定义图标弹窗"
+            } else {
+                "Click to open Message Box"
+            })
+            .key("mb-btn-customized-icon")
+            .plain(true)
+            .on_press_handler(open_handler(cx, "customized-icon"))
+            .build(cx),
+        )
+        .child(
+            MessageBox::confirm(if is_zh {
+                "此操作将永久删除该文件，是否继续？"
+            } else {
+                "It will permanently delete the file. Continue?"
+            })
+            .key("mb-modal-customized-icon")
+            .title(if is_zh { "警告" } else { "Warning" })
+            .confirm_button_text(if is_zh { "确定" } else { "OK" })
+            .cancel_button_text(if is_zh { "取消" } else { "Cancel" })
+            .warning()
+            .icon(&icons::DELETE)
+            .open(is_open)
+            .focus_return("mb-btn-customized-icon")
+            .on_action_any(move |act, _| {
+                let msg = match act {
+                    MessageBoxAction::Confirm => "customized-icon: Delete completed",
+                    MessageBoxAction::Cancel | MessageBoxAction::Close => {
+                        "customized-icon: Delete canceled"
+                    }
+                };
+                record_action(&store, String::from(msg), None);
+            })
+            .build(cx),
+        )
+}
+
+fn build_distinguishable_close_cancel(st: &MessageBoxDocState, cx: &UiCtx) -> El {
+    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
+    let is_open = st.active_demo.as_deref() == Some("distinguishable-close-cancel");
+    let store = cx.store().clone();
+
+    row()
+        .w_full()
+        .flex_wrap()
+        .gap(10.0)
+        .child(
+            Button::new(if is_zh {
+                "点击打开区分取消与关闭弹窗"
+            } else {
+                "Click to open Message Box"
+            })
+            .key("mb-btn-distinguishable-close-cancel")
+            .plain(true)
+            .on_press_handler(open_handler(cx, "distinguishable-close-cancel"))
+            .build(cx),
+        )
+        .child(
+            MessageBox::confirm(if is_zh {
+                "检测到未保存的修改，离开页面前是否保存？"
+            } else {
+                "You have unsaved changes, save and proceed?"
+            })
+            .key("mb-modal-distinguishable-close-cancel")
+            .title(if is_zh { "确认" } else { "Confirm" })
+            .confirm_button_text(if is_zh { "保存" } else { "Save" })
+            .cancel_button_text(if is_zh {
+                "放弃修改"
+            } else {
+                "Discard Changes"
+            })
+            .distinguish_cancel_and_close(true)
+            .open(is_open)
+            .focus_return("mb-btn-distinguishable-close-cancel")
+            .on_action_any(move |act, _| {
+                let msg = match act {
+                    MessageBoxAction::Confirm => {
+                        "distinguishable: Changes saved. Proceeding to a new route."
+                    }
+                    MessageBoxAction::Cancel => {
+                        "distinguishable: Changes discarded. Proceeding to a new route."
+                    }
+                    MessageBoxAction::Close => "distinguishable: Stay in the current route",
+                };
+                record_action(&store, String::from(msg), None);
+            })
+            .build(cx),
+        )
+}
+
+fn build_use_html(st: &MessageBoxDocState, cx: &UiCtx) -> El {
+    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
+    let is_open = st.active_demo.as_deref() == Some("use-html");
+    let store = cx.store().clone();
+
+    row()
+        .w_full()
+        .flex_wrap()
+        .gap(10.0)
+        .child(
+            Button::new(if is_zh {
+                "点击打开 HTML 片段弹窗"
+            } else {
+                "Click to open Message Box"
+            })
+            .key("mb-btn-use-html")
+            .plain(true)
+            .on_press_handler(open_handler(cx, "use-html"))
+            .build(cx),
+        )
+        .child(
+            MessageBox::alert("<strong>proxy is <i>HTML</i> string</strong>")
+                .key("mb-modal-use-html")
+                .title(if is_zh { "HTML 片段" } else { "HTML String" })
+                .dangerously_use_html_string(true)
+                .open(is_open)
+                .focus_return("mb-btn-use-html")
+                .on_action_any(move |act, _| {
+                    record_action(&store, format!("use-html: {act:?}"), None);
+                })
+                .build(cx),
+        )
+}
+
+fn build_use_vnode(st: &MessageBoxDocState, cx: &UiCtx) -> El {
+    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
+    let common_open = st.active_demo.as_deref() == Some("use-vnode-common");
+    let dynamic_open = st.active_demo.as_deref() == Some("use-vnode-dynamic");
+    let switch_checked = st.vnode_switch_checked;
+
+    let store_common = cx.store().clone();
+    let store_dyn = cx.store().clone();
+    let store_sw = cx.store().clone();
+    let t = cx.theme();
+
+    let common_el = row()
+        .flex_wrap()
+        .center_y()
+        .child(
+            text("Message can be ")
+                .font(t.font_base())
+                .color(t.text_color_regular),
+        )
+        .child(
+            text("VNode")
+                .font(t.font_base().italic())
+                .color(hex(0x008080)),
+        );
+
+    row()
+        .w_full()
+        .flex_wrap()
+        .gap(10.0)
+        .child(
+            Button::new(if is_zh { "普通 VNode" } else { "Common VNode" })
+                .key("mb-btn-vnode-common")
+                .plain(true)
+                .on_press_handler(open_handler(cx, "use-vnode-common"))
+                .build(cx),
+        )
+        .child(
+            Button::new(if is_zh { "动态属性" } else { "Dynamic props" })
+                .key("mb-btn-vnode-dynamic")
+                .plain(true)
+                .on_press_handler(open_handler(cx, "use-vnode-dynamic"))
+                .build(cx),
+        )
+        .child(
+            MessageBox::alert("")
+                .key("mb-modal-vnode-common")
+                .title(if is_zh { "消息" } else { "Message" })
+                .message_el(common_el)
+                .open(common_open)
+                .focus_return("mb-btn-vnode-common")
+                .on_action_any(move |act, _| {
+                    record_action(&store_common, format!("use-vnode common: {act:?}"), None);
+                })
+                .build(cx),
+        )
+        .child(
+            MessageBox::alert("")
+                .key("mb-modal-vnode-dynamic")
+                .title(if is_zh { "消息" } else { "Message" })
+                .body_builder(move |c| {
+                    let s_sw = store_sw.clone();
+                    let ct = c.theme();
+                    row()
+                        .gap(12.0)
+                        .center_y()
+                        .child(
+                            Switch::new()
+                                .key("mb-vnode-switch")
+                                .checked(switch_checked)
+                                .on_change_handler(move |val, tx| {
+                                    let next = val.as_bool().unwrap_or(false);
+                                    s_sw.update(
+                                        DOC_SCOPE,
+                                        DOC_KEY,
+                                        MessageBoxDocState::default,
+                                        |doc| {
+                                            doc.vnode_switch_checked = next;
+                                        },
+                                    );
+                                    tx.animated();
+                                })
+                                .build(c),
+                        )
+                        .child(
+                            text(if switch_checked {
+                                if is_zh { "开关状态：开启" } else { "Switch: ON" }
+                            } else if is_zh {
+                                "开关状态：关闭"
+                            } else {
+                                "Switch: OFF"
+                            })
+                            .font(ct.font_base())
+                            .color(ct.text_color_regular),
+                        )
+                })
+                .open(dynamic_open)
+                .focus_return("mb-btn-vnode-dynamic")
+                .on_action_any(move |act, _| {
+                    let checked = store_dyn
+                        .get_or_insert_with(DOC_SCOPE, DOC_KEY, MessageBoxDocState::default)
+                        .vnode_switch_checked;
+                    record_action(
+                        &store_dyn,
+                        format!("use-vnode dynamic: {act:?} (switch={checked})"),
+                        None,
+                    );
+                })
+                .build(cx),
+        )
+}
+
+fn build_use_vnode_with_action_handlers(st: &MessageBoxDocState, cx: &UiCtx) -> El {
+    let is_zh = element_plus_rune::locale::is_zh_cn_tag(cx.locale().lang_tag());
+    let is_open = st.active_demo.as_deref() == Some("use-vnode-with-action-handlers");
+    let force_mode = st.action_force_mode;
+
+    let store_sw = cx.store().clone();
+    let store_act = cx.store().clone();
+
+    row()
+        .w_full()
+        .flex_wrap()
+        .gap(10.0)
+        .child(
+            Button::new(if is_zh {
+                "点击打开带动作回调的 VNode 弹窗"
+            } else {
+                "Click to open Message Box"
+            })
+            .key("mb-btn-vnode-actions")
+            .plain(true)
+            .on_press_handler(open_handler(cx, "use-vnode-with-action-handlers"))
+            .build(cx),
+        )
+        .child(
+            MessageBox::confirm("")
+                .key("mb-modal-vnode-actions")
+                .title(if is_zh { "消息" } else { "Message" })
+                .show_confirm_button(false)
+                .show_cancel_button(false)
+                .distinguish_cancel_and_close(true)
+                .open(is_open)
+                .focus_return("mb-btn-vnode-actions")
+                .message_with_actions(move |c, actions| {
+                    let ct = c.theme();
+                    let s_sw = store_sw.clone();
+                    col()
+                        .w_full()
+                        .gap(10.0)
+                        .child(
+                            text(if is_zh {
+                                "使用自定义按钮与 MessageBox 动作回调"
+                            } else {
+                                "Custom buttons with MessageBox action handlers"
+                            })
+                            .font(ct.font_base())
+                            .color(ct.text_color_regular)
+                            .wrap(),
+                        )
+                        .child(
+                            row()
+                                .gap(10.0)
+                                .center_y()
+                                .child(
+                                    Switch::new()
+                                        .key("mb-vnode-actions-switch")
+                                        .checked(force_mode)
+                                        .on_change_handler(move |val, tx| {
+                                            let next = val.as_bool().unwrap_or(false);
+                                            s_sw.update(
+                                                DOC_SCOPE,
+                                                DOC_KEY,
+                                                MessageBoxDocState::default,
+                                                |doc| {
+                                                    doc.action_force_mode = next;
+                                                },
+                                            );
+                                            tx.animated();
+                                        })
+                                        .build(c),
+                                )
+                                .child(
+                                    text(if is_zh {
+                                        if force_mode {
+                                            "强制执行：已开启"
+                                        } else {
+                                            "强制执行：未开启"
+                                        }
+                                    } else if force_mode {
+                                        "Force option: ON"
+                                    } else {
+                                        "Force option: OFF"
+                                    })
+                                    .font(ct.font_sm())
+                                    .color(ct.text_color_secondary),
+                                ),
+                        )
+                        .child(
+                            row()
+                                .flex_wrap()
+                                .gap(8.0)
+                                .child(
+                                    Button::new(if is_zh { "确认" } else { "Resolve" })
+                                        .key("mb-vnode-actions-resolve")
+                                        .button_type(ButtonType::Primary)
+                                        .on_press_handler(actions.confirm)
+                                        .build(c),
+                                )
+                                .child(
+                                    Button::new(if is_zh { "拒绝" } else { "Reject" })
+                                        .key("mb-vnode-actions-reject")
+                                        .button_type(ButtonType::Danger)
+                                        .on_press_handler(actions.cancel)
+                                        .build(c),
+                                )
+                                .child(
+                                    Button::new(if is_zh { "关闭" } else { "Close" })
+                                        .key("mb-vnode-actions-close")
+                                        .on_press_handler(actions.close)
+                                        .build(c),
+                                ),
+                        )
+                })
+                .on_action_any(move |act, _| {
+                    let force = store_act
+                        .get_or_insert_with(DOC_SCOPE, DOC_KEY, MessageBoxDocState::default)
+                        .action_force_mode;
+                    let msg = match act {
+                        MessageBoxAction::Confirm => {
+                            format!("resolved: confirm (force={force})")
+                        }
+                        MessageBoxAction::Cancel => {
+                            format!("rejected: cancel (force={force})")
+                        }
+                        MessageBoxAction::Close => {
+                            format!("rejected: close (force={force})")
+                        }
+                    };
+                    record_action(&store_act, msg, None);
+                })
+                .build(cx),
+        )
+}
+
 const MESSAGE_BOX_API_ROWS: &[ApiRow] = &[
     ApiRow {
         name: "mode",
@@ -622,6 +1045,36 @@ const MESSAGE_BOX_API_ROWS: &[ApiRow] = &[
         desc: "Dialog body text or custom Slot renderer.",
         ty: "impl Into<Slot>",
         default: "—",
+    },
+    ApiRow {
+        name: "message_el",
+        desc: "Pre-built custom El body content (use-vnode).",
+        ty: "El",
+        default: "—",
+    },
+    ApiRow {
+        name: "body_builder",
+        desc: "Dynamic body renderer closure receiving &UiCtx.",
+        ty: "Fn(&UiCtx) -> El",
+        default: "—",
+    },
+    ApiRow {
+        name: "message_with_actions",
+        desc: "Custom body renderer receiving MessageBoxActionHandlers (confirm, cancel, close).",
+        ty: "Fn(&UiCtx, MessageBoxActionHandlers) -> El",
+        default: "—",
+    },
+    ApiRow {
+        name: "dangerously_use_html_string",
+        desc: "Parse safe HTML subset (strong/b, i/em, span color, p, br); strips unknown tags and scripts.",
+        ty: "bool",
+        default: "false",
+    },
+    ApiRow {
+        name: "icon",
+        desc: "Custom status icon replacing the default message_type icon.",
+        ty: "impl Into<IconSource>",
+        default: "None",
     },
     ApiRow {
         name: "confirm_button_text",

@@ -180,9 +180,10 @@ pub struct Dialog {
     close_icon: Option<IconSource>,
     close_label: Option<String>,
     center: bool,
-    align_center: bool,
-    draggable: bool,
-    overflow: bool,
+    align_center: Option<bool>,
+    draggable: Option<bool>,
+    overflow: Option<bool>,
+    transition: Option<String>,
     destroy_on_close: bool,
     focus_return: Option<String>,
     header: Option<Slot>,
@@ -215,9 +216,10 @@ impl Dialog {
             close_icon: None,
             close_label: None,
             center: false,
-            align_center: false,
-            draggable: false,
-            overflow: false,
+            align_center: None,
+            draggable: None,
+            overflow: None,
+            transition: None,
             destroy_on_close: false,
             focus_return: None,
             header: None,
@@ -370,19 +372,19 @@ impl Dialog {
 
     /// Aligns the dialog vertically and horizontally in the center of the viewport.
     pub fn align_center(mut self, align_center: bool) -> Self {
-        self.align_center = align_center;
+        self.align_center = Some(align_center);
         self
     }
 
     /// Enables dragging the dialog by its header (disabled when `fullscreen` is enabled).
     pub fn draggable(mut self, draggable: bool) -> Self {
-        self.draggable = draggable;
+        self.draggable = Some(draggable);
         self
     }
 
     /// Allows a draggable dialog to be dragged outside the viewport bounds (`false` by default).
     pub fn overflow(mut self, overflow: bool) -> Self {
-        self.overflow = overflow;
+        self.overflow = Some(overflow);
         self
     }
 
@@ -482,6 +484,13 @@ impl Dialog {
         self
     }
 
+    /// Sets a named modal transition (`"dialog-fade"`, `"dialog-bounce"`, or `"none"`),
+    /// overriding [`DialogConfig::transition`](ep_tokens::theme::DialogConfig::transition).
+    pub fn transition(mut self, name: impl Into<String>) -> Self {
+        self.transition = Some(name.into());
+        self
+    }
+
     /// Applies a custom modifier to the dialog panel while it is actively being dragged
     /// (matching Element Plus `.is-dragging` custom dragging style).
     pub fn dragging_style(mut self, f: impl Fn(El, &ElTheme) -> El + 'static) -> Self {
@@ -549,7 +558,37 @@ impl Dialog {
         }
     }
 
-    fn clamp_drag_offset(
+    fn resolve_dialog_transition(
+    name: Option<&str>,
+    theme: &ElTheme,
+) -> ep_primitives::primitives::ModalTransition {
+    use ep_primitives::primitives::ModalTransition;
+    use rune::Transition;
+
+    if !theme.motion {
+        return MotionPrimitives::modal_transition(theme);
+    }
+    let base = MotionPrimitives::modal_transition(theme);
+    match name.map(str::trim) {
+        Some("none") | Some("") => ModalTransition {
+            scrim: Transition::none(),
+            dialog: Transition::none(),
+            enter_motion: Anim::INSTANT,
+            exit_motion: Anim::INSTANT,
+        },
+        Some("dialog-fade") => ModalTransition {
+            dialog: Transition::opacity(),
+            ..base
+        },
+        Some("dialog-bounce") => ModalTransition {
+            dialog: Transition::scale(0.88).combined(Transition::opacity()),
+            ..base
+        },
+        _ => base,
+    }
+}
+
+fn clamp_drag_offset(
         raw: [f32; 2],
         base_x: f32,
         base_y: f32,
@@ -642,13 +681,21 @@ impl Dialog {
             commit_close
         };
 
+        let dlg_cfg = &theme.component_config.dialog;
+        let effective_align_center = self
+            .align_center
+            .or(dlg_cfg.align_center)
+            .unwrap_or(false);
+        let cfg_draggable = self.draggable.or(dlg_cfg.draggable).unwrap_or(false);
+        let effective_overflow = self.overflow.or(dlg_cfg.overflow).unwrap_or(false);
+
         let (vw, vh) = Self::resolve_viewport(theme);
         let dialog_w = if self.fullscreen {
             vw
         } else {
             Self::resolve_width_px(self.width, vw)
         };
-        let top_px = if self.fullscreen || self.align_center {
+        let top_px = if self.fullscreen || effective_align_center {
             0.0
         } else {
             Self::resolve_top_px(self.top, vh)
@@ -656,7 +703,7 @@ impl Dialog {
 
         let drag_state = store.get_or_insert_with(scope, &drag_key, DialogDragState::default);
         let measured = store.get_or_insert_with(scope, &size_key, DialogMeasuredSize::default);
-        let effective_draggable = self.draggable && !self.fullscreen;
+        let effective_draggable = cfg_draggable && !self.fullscreen;
         let active_offset = if self.fullscreen {
             [0.0, 0.0]
         } else {
@@ -706,8 +753,8 @@ impl Dialog {
             let scope_drag = scope.to_owned();
             let drag_key_d = drag_key.clone();
             let size_key_d = size_key.clone();
-            let overflow = self.overflow;
-            let align_center = self.align_center;
+            let overflow = effective_overflow;
+            let align_center = effective_align_center;
             let current_off = drag_state.offset;
             let fallback_w = dialog_w;
             let fallback_h = if measured.height > 0.0 {
@@ -981,8 +1028,16 @@ impl Dialog {
         panel = self.parts.apply_part(DialogPart::Root, panel, theme);
         panel = self.parts.apply_root(panel, theme);
 
-        let tr = MotionPrimitives::modal_transition(theme);
-        let animated_panel = tr.apply_dialog(panel);
+        let effective_transition = self
+            .transition
+            .as_deref()
+            .or(dlg_cfg.transition.as_deref());
+        let tr = Self::resolve_dialog_transition(effective_transition, theme);
+        let is_instant_tr = tr.enter_motion == Anim::INSTANT && tr.dialog == rune::Transition::none();
+        let mut animated_panel = tr.apply_dialog(panel);
+        if is_instant_tr {
+            animated_panel = animated_panel.frame_motion(Anim::INSTANT).instant_changes();
+        }
 
         if self.modal {
             let mut scrim = el()
@@ -990,6 +1045,9 @@ impl Dialog {
                 .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
                 .fill(theme.overlay_color_lighter)
                 .a11y_hidden();
+            if is_instant_tr {
+                scrim = scrim.frame_motion(Anim::INSTANT).instant_changes();
+            }
             scrim = self.parts.apply_part(DialogPart::Scrim, scrim, theme);
             cx.push_modal(tr.apply_scrim(scrim));
         }
@@ -997,14 +1055,20 @@ impl Dialog {
         let mut layer = col()
             .key(format!("{key}/layer"))
             .pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0));
-        if !self.modal && self.modal_penetrable && !self.fullscreen {
+        if is_instant_tr {
+            layer = layer
+                .frame_motion(Anim::INSTANT)
+                .transition(rune::Transition::none())
+                .transition_motion(Anim::INSTANT, Anim::INSTANT)
+                .instant_changes();
+        } else if !self.modal && self.modal_penetrable && !self.fullscreen {
             // Non-modal penetrable wrapper keeps background controls interactive; only `panel`
             // receives pointer hits via `.hit()`.
             layer = layer.frame_motion(Anim::INSTANT);
         }
         layer = if self.fullscreen {
             layer
-        } else if self.align_center {
+        } else if effective_align_center {
             layer.center()
         } else {
             layer.items_center().pt(top_px)
@@ -1393,5 +1457,149 @@ mod tests {
         assert!(h.state().open, "Escape must be blocked");
         h.click_at(10.0, 10.0);
         assert!(!h.state().open, "Scrim click must close");
+    }
+
+    #[test]
+    fn dialog_inherits_config_provider_defaults_unless_explicit() {
+        use ep_tokens::theme::{ConfigProvider as ThemeCfg, DialogConfig};
+
+        let themed = ThemeCfg::new()
+            .dialog_config(
+                DialogConfig::new()
+                    .draggable(true)
+                    .overflow(true)
+                    .align_center(true),
+            )
+            .resolve();
+
+        let mut h = RuneTestHarness::new(
+            themed.clone(),
+            |st, cx| {
+                let scx = cx.with_theme(st.clone());
+                Dialog::new("cfg-dlg")
+                    .open(true)
+                    .width(360)
+                    .title("Configured")
+                    .body("Inherited draggable + align_center + overflow")
+                    .build(&scx)
+            },
+            (800.0, 600.0),
+        );
+
+        let before = h.presented("cfg-dlg/panel").unwrap().0;
+        let expected_y = (600.0 - before[3]) * 0.5;
+        assert!(
+            (before[1] - expected_y).abs() < 2.0,
+            "expected vertically centered y≈{expected_y}, got {}",
+            before[1]
+        );
+        // Drag past right viewport edge: overflow=true inherited from ConfigProvider allows it.
+        h.drag_key("cfg-dlg/header", (500.0, 0.0), 4);
+        let after = h.presented("cfg-dlg/panel").unwrap().0;
+        assert!(
+            after[0] + after[2] > 805.0,
+            "inherited overflow=true should permit dragging past right viewport edge, got {after:?}"
+        );
+
+        // Explicit align_center(false) and draggable(false) override ConfigProvider.
+        let h2 = RuneTestHarness::new(
+            themed,
+            |st, cx| {
+                let scx = cx.with_theme(st.clone());
+                Dialog::new("exp-dlg")
+                    .open(true)
+                    .width(360)
+                    .top_px(40.0)
+                    .align_center(false)
+                    .draggable(false)
+                    .title("Explicit")
+                    .body("Overrides")
+                    .build(&scx)
+            },
+            (800.0, 600.0),
+        );
+        let p2 = h2.presented("exp-dlg/panel").unwrap().0;
+        assert!(
+            (p2[1] - 40.0).abs() < 2.0,
+            "explicit align_center(false) + top_px(40) should position at y=40, got {}",
+            p2[1]
+        );
+    }
+
+    #[test]
+    fn dialog_transition_inherits_config_provider_and_explicit_override() {
+        let mut none_cfg = ep_tokens::ConfigProvider::new()
+            .dialog_config(ep_tokens::theme::DialogConfig::new().transition("none"))
+            .resolve();
+        none_cfg.motion = true;
+        let base_tr = MotionPrimitives::modal_transition(&none_cfg);
+        assert_eq!(
+            Dialog::resolve_dialog_transition(None, &none_cfg),
+            base_tr,
+            "unset transition should fall back to MotionPrimitives::modal_transition"
+        );
+        let instant_tr = Dialog::resolve_dialog_transition(Some("none"), &none_cfg);
+        assert_eq!(instant_tr.dialog, rune::Transition::none());
+        assert_eq!(instant_tr.scrim, rune::Transition::none());
+        assert_eq!(instant_tr.enter_motion, Anim::INSTANT);
+        let fade_tr = Dialog::resolve_dialog_transition(Some("dialog-fade"), &none_cfg);
+        assert_eq!(fade_tr.dialog, rune::Transition::opacity());
+        let bounce_tr = Dialog::resolve_dialog_transition(Some("dialog-bounce"), &none_cfg);
+        assert_eq!(
+            bounce_tr.dialog,
+            rune::Transition::scale(0.88).combined(rune::Transition::opacity())
+        );
+
+        let mut h = RuneTestHarness::new(
+            (false, none_cfg.clone()),
+            |(open, th), cx| {
+                let scx = cx.with_theme(th.clone());
+                Dialog::new("tr-none-dlg")
+                    .open(*open)
+                    .title("No transition")
+                    .body("Instant")
+                    .build(&scx)
+            },
+            (800.0, 600.0),
+        );
+        h.pump_until_idle(1.0 / 60.0, 60);
+        h.state_mut().0 = true;
+        h.step(0.0);
+        let (_, none_opacity_t0) = h
+            .presented("tr-none-dlg/panel")
+            .expect("none-transition dialog panel mounted");
+        assert!(
+            (none_opacity_t0 - 1.0).abs() < 0.01,
+            "inherited DialogConfig::transition(\"none\") must open at opacity=1.0, got {none_opacity_t0}"
+        );
+        h.pump_until_idle(1.0 / 60.0, 60);
+        assert!(!h.animating());
+
+        let mut h_override = RuneTestHarness::new(
+            (false, none_cfg),
+            |(open, th), cx| {
+                let scx = cx.with_theme(th.clone());
+                Dialog::new("tr-fade-dlg")
+                    .open(*open)
+                    .transition("dialog-fade")
+                    .title("Override fade")
+                    .body("Animated")
+                    .build(&scx)
+            },
+            (800.0, 600.0),
+        );
+        h_override.pump_until_idle(1.0 / 60.0, 60);
+        h_override.state_mut().0 = true;
+        h_override.step(0.0);
+        let (_, fade_opacity_t0) = h_override
+            .presented("tr-fade-dlg/panel")
+            .expect("fade-transition dialog panel mounted");
+        assert!(
+            fade_opacity_t0 < 0.5,
+            "explicit transition(\"dialog-fade\") must override inherited \"none\" and fade in from opacity < 0.5, got {fade_opacity_t0}"
+        );
+        h_override.pump_until_idle(1.0 / 60.0, 60);
+        let (_, fade_opacity_done) = h_override.presented("tr-fade-dlg/panel").unwrap();
+        assert!((fade_opacity_done - 1.0).abs() < 0.01 && !h_override.animating());
     }
 }

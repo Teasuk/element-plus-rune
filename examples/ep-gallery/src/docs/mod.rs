@@ -77,6 +77,7 @@ pub mod timeline;
 pub mod tooltip;
 pub mod tour;
 pub mod transfer;
+pub mod transitions;
 pub mod tree;
 pub mod tree_select;
 pub mod tree_v2;
@@ -107,11 +108,17 @@ pub const WAVE0_DEMOS: &[(&str, &str, &str)] = &[
     // Icon
     ("icon", "usage", "Icon sizing & spin"),
     ("icon", "catalog", "Searchable icon catalog"),
-    // ConfigProvider
+    // ConfigProvider (10 demos: 4 core + 6 official component config demos)
     ("config-provider", "usage", "Scoped Locale"),
     ("config-provider", "theme", "Nested Theme & Primary Seed"),
     ("config-provider", "size-density", "Size & DensityProfile"),
     ("config-provider", "button-config", "Scoped Button Config"),
+    ("config-provider", "card", "Scoped Card Config"),
+    ("config-provider", "dialog", "Scoped Dialog Config"),
+    ("config-provider", "empty-values", "Global Empty Values"),
+    ("config-provider", "link", "Scoped Link Config"),
+    ("config-provider", "message", "Scoped Message Config"),
+    ("config-provider", "table", "Scoped Table Config"),
 ];
 
 /// Static list of Wave 1 interactive demos `(slug, demo_id, title)` for `--list-demos` & `--demo`.
@@ -191,9 +198,10 @@ pub const WAVE1_DEMOS: &[(&str, &str, &str)] = &[
     ("divider", "custom-content", "Custom content"),
     ("divider", "line-dashed", "Dashed line"),
     ("divider", "vertical-divider", "Vertical divider"),
-    // Watermark (3 official demos implemented; image.vue missing in v1)
+    // Watermark (4 official Element Plus 2.14.10 examples)
     ("watermark", "basic", "Basic usage"),
     ("watermark", "multi-line", "Multi-line watermark"),
+    ("watermark", "image", "Image watermark"),
     ("watermark", "custom", "Custom configuration"),
 ];
 
@@ -232,27 +240,36 @@ pub const WAVE2_DEMOS: &[(&str, &str, &str)] = &[
     ("loading", "basic", "Basic usage"),
     ("loading", "customization", "Customization"),
     ("loading", "fullscreen", "Fullscreen"),
-    // Message (6 official + 1 extended demo)
+    // Message (7 official + 1 extended demo)
     ("message", "basic", "Basic usage"),
     ("message", "types", "Different types"),
     ("message", "closable", "Closable"),
     ("message", "plain", "Plain"),
     ("message", "grouping", "Grouping"),
+    ("message", "raw-html", "Use HTML string"),
     ("message", "centered", "Centered text"),
     ("message", "placement", "Placement"),
-    // MessageBox (5 official + 1 alias demo)
+    // MessageBox (10 official + 1 alias demo)
     ("message-box", "alert", "Alert"),
     ("message-box", "confirm", "Confirm"),
     ("message-box", "prompt", "Prompt"),
     ("message-box", "center", "Centered content"),
     ("message-box", "draggable", "Draggable"),
     ("message-box", "customized", "Customization"),
-    // Notification (5 official Element Plus 2.14.10 examples)
+    ("message-box", "customized-icon", "Customized icon"),
+    ("message-box", "distinguishable-close-cancel", "Distinguishable close and cancel"),
+    ("message-box", "use-html", "Use HTML string"),
+    ("message-box", "use-vnode", "Use VNode"),
+    ("message-box", "use-vnode-with-action-handlers", "Use VNode with action handlers"),
+    // Notification (8 official Element Plus 2.14.10 examples)
     ("notification", "basic", "Basic usage"),
     ("notification", "different-types", "Different types"),
     ("notification", "positioning", "Global positioning"),
     ("notification", "offsetting", "With offset"),
     ("notification", "no-close", "Hide close button"),
+    ("notification", "progress-bar", "Progress bar"),
+    ("notification", "raw-html", "Use HTML string"),
+    ("notification", "use-vnode", "Use VNode"),
     // Popconfirm (4 official Element Plus 2.14.10 examples)
     ("popconfirm", "basic-usage", "Basic usage"),
     ("popconfirm", "customize", "Customize"),
@@ -347,7 +364,7 @@ pub const WAVE3_DEMOS: &[(&str, &str, &str)] = &[
     ("autocomplete", "custom-header-footer", "Custom header and footer"),
     ("autocomplete", "custom-loading", "Custom loading"),
     ("autocomplete", "remote-search", "Remote search"),
-    // Cascader (14 official Element Plus 2.14.10 examples; 4 missing)
+    // Cascader (18 official Element Plus 2.14.10 examples)
     ("cascader", "basic", "Basic usage"),
     ("cascader", "option-disabling", "Disabled option"),
     ("cascader", "clearable", "Clearable"),
@@ -356,6 +373,10 @@ pub const WAVE3_DEMOS: &[(&str, &str, &str)] = &[
     ("cascader", "any-level", "Select any level of options"),
     ("cascader", "filterable", "Filterable"),
     ("cascader", "custom-content", "Custom option content"),
+    ("cascader", "custom-suggestion-item", "Custom suggestion item"),
+    ("cascader", "custom-tag", "Custom tag"),
+    ("cascader", "dynamic-loading", "Dynamic loading"),
+    ("cascader", "virtual-scroll", "Virtual scroll"),
     ("cascader", "panel", "Cascader panel"),
     ("cascader", "clear-icon", "Custom clear icon"),
     ("cascader", "show-checked-strategy", "Show checked strategy"),
@@ -614,20 +635,32 @@ pub const WAVE4_DEMOS: &[(&str, &str, &str)] = &[
     ("statistic", "countdown", "Countdown"),
     ("statistic", "card", "Statistic card"),
     ("statistic", "formatting", "Formatting"),
-    // Table (13 official Element Plus 2.14.10 examples; 12 missing)
+    // Table (25 official Element Plus 2.14.10 examples)
     ("table", "basic", "Basic table"),
     ("table", "striped", "Table with striped rows"),
     ("table", "with-border", "Table with border"),
     ("table", "with-status", "Table with status"),
     ("table", "fixed-header", "Table with fixed header"),
     ("table", "fixed-column", "Table with fixed column"),
+    ("table", "fixed-column-and-header", "Fixed columns and header"),
+    ("table", "fixed-header-with-fluid-header", "Fluid height"),
+    ("table", "grouping-header", "Grouping table head"),
+    ("table", "fixed-column-and-group-header", "Fixed column and group header"),
     ("table", "single-select", "Single select"),
     ("table", "multi-select", "Multiple select"),
     ("table", "sort", "Sorting"),
     ("table", "filter", "Filter"),
     ("table", "custom-column", "Custom column template"),
+    ("table", "custom-header", "Table with custom header"),
     ("table", "expandable-row", "Expandable row"),
+    ("table", "tree-and-lazy", "Tree data and lazy mode"),
+    ("table", "check-strictly", "Check strictly"),
     ("table", "summary", "Summary row"),
+    ("table", "rowspan-and-colspan", "Rowspan and colspan"),
+    ("table", "custom-index", "Custom index"),
+    ("table", "show-overflow-tooltip", "Show overflow tooltip"),
+    ("table", "tooltip-formatter", "Tooltip formatter"),
+    ("table", "table-layout", "Table layout"),
     // Tag (7 official Element Plus 2.14.10 examples)
     ("tag", "basic", "Basic usage"),
     ("tag", "removable", "Removable tag"),
@@ -784,6 +817,13 @@ pub const WAVE5_DEMOS: &[(&str, &str, &str)] = &[
     ("tree-v2", "filter", "Filter"),
 ];
 
+/// Official Element Plus `2.14.10` `transitions` demos (isolated parity targets; not a nav route).
+pub const TRANSITIONS_DEMOS: &[(&str, &str, &str)] = &[
+    ("transitions", "collapse", "Collapse transition"),
+    ("transitions", "fade", "Fade transition"),
+    ("transitions", "zoom", "Zoom transition"),
+];
+
 /// Returns all `(slug, id, title)` demo descriptors.
 pub fn collect_all_demos() -> Vec<(String, String, String)> {
     WAVE0_DEMOS
@@ -793,6 +833,7 @@ pub fn collect_all_demos() -> Vec<(String, String, String)> {
         .chain(WAVE3_DEMOS.iter())
         .chain(WAVE4_DEMOS.iter())
         .chain(WAVE5_DEMOS.iter())
+        .chain(TRANSITIONS_DEMOS.iter())
         .map(|&(slug, id, title)| (slug.to_owned(), id.to_owned(), title.to_owned()))
         .collect()
 }
@@ -800,6 +841,9 @@ pub fn collect_all_demos() -> Vec<(String, String, String)> {
 /// Finds the component slug owning `target_id` without rendering any widget tree.
 pub fn find_demo_slug(target_id: &str) -> Option<String> {
     if let Some((slug, _)) = target_id.split_once('/') {
+        if slug.eq_ignore_ascii_case("transitions") {
+            return Some("transitions".to_owned());
+        }
         return find_route(slug).map(|r| r.slug.to_owned());
     }
     WAVE0_DEMOS
@@ -809,6 +853,7 @@ pub fn find_demo_slug(target_id: &str) -> Option<String> {
         .chain(WAVE3_DEMOS.iter())
         .chain(WAVE4_DEMOS.iter())
         .chain(WAVE5_DEMOS.iter())
+        .chain(TRANSITIONS_DEMOS.iter())
         .find(|&&(_, id, _)| id.eq_ignore_ascii_case(target_id))
         .map(|&(slug, _, _)| slug.to_owned())
 }
@@ -817,6 +862,9 @@ pub fn find_demo_slug(target_id: &str) -> Option<String> {
 pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
     let route = find_route(&s.active_route).unwrap_or(&crate::routes::ALL_ROUTES[0]);
     if let Some(target_id) = s.isolate_demo.as_deref() {
+        if s.isolate_slug.as_deref() == Some("transitions") {
+            return render_isolated_transitions(target_id, cx);
+        }
         return render_isolated_demo(route, target_id, s, cx);
     }
     match route.slug {
@@ -905,6 +953,20 @@ pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
         "tree-v2" => tree_v2::page(cx),
         _ => render_planned_page(route, cx),
     }
+}
+
+fn render_isolated_transitions(demo_id: &str, cx: &UiCtx) -> El {
+    let theme = cx.theme();
+    let content = transitions::render_demo(demo_id, cx).unwrap_or_else(|| {
+        render_planned_page(&crate::routes::ALL_ROUTES[0], cx)
+    });
+    col()
+        .key("parity-root")
+        .w_full()
+        .min_w(0.0)
+        .padding(24.0)
+        .fill(theme.bg_color)
+        .child(content)
 }
 
 fn render_isolated_demo(route: &RouteMeta, demo_id: &str, s: &GalleryState, cx: &UiCtx) -> El {
@@ -1000,7 +1062,7 @@ fn render_isolated_demo(route: &RouteMeta, demo_id: &str, s: &GalleryState, cx: 
         .key("parity-root")
         .w_full()
         .min_w(0.0)
-        .padding(20.0)
+        .padding(24.0)
         .fill(theme.bg_color)
         .child(content)
 }

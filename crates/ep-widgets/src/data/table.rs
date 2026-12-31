@@ -10,23 +10,24 @@
 //! `&UiCtx`, and `0 FPS` idle when settled.
 
 use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f32::consts::FRAC_PI_2;
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use rune::{
     Anim, Color, Cursor, El, Live, ScrollPos, ScrollSpec, StateAccess, TextStyle, Tx, TxHandler,
-    col, el, row, text,
+    WakeKey, col, el, row, text,
 };
 
 use ep_primitives::context::UiCtx;
-use ep_primitives::core_icons::{ARROW_RIGHT, CARET_BOTTOM, CARET_TOP, FILTER};
+use ep_primitives::core_icons::{ARROW_RIGHT, CARET_BOTTOM, CARET_TOP, FILTER, LOADING};
 use ep_primitives::icons::ElIcon;
 use ep_primitives::primitives::{
     CheckIndicator, CheckIndicatorHover, CheckIndicatorState, OverlayScrollBarInsets,
-    OverlayScrollBarStyle, PartModifiers, PopperFrame, PopupDismiss, PopupWidthMode,
-    ScrollBarConfig, ScrollBarVisibility, build_overlay_scrollbar_track,
-    get_or_init_overlay_scrollbar_handles,
+    OverlayScrollBarStyle, PartModifiers, PopperFrame, PopupDismiss, PopupTriggerController,
+    PopupTriggerMode, PopupWidthMode, ScrollBarConfig, ScrollBarVisibility,
+    build_overlay_scrollbar_track, get_or_init_overlay_scrollbar_handles,
 };
 use ep_tokens::theme::ElTheme;
 use ep_tokens::types::{ComponentSize, Placement, rgba};
@@ -74,6 +75,72 @@ impl TableSortOrder {
 pub enum TableColumnFixed {
     Left,
     Right,
+}
+
+/// Table layout algorithm matching Element Plus `table-layout` (`fixed` / `auto`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum TableLayout {
+    #[default]
+    Fixed,
+    Auto,
+}
+
+/// Row/column span returned by [`Table::span_method`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct TableSpan {
+    pub rowspan: usize,
+    pub colspan: usize,
+}
+
+impl TableSpan {
+    /// Default unmerged cell (`1 x 1`).
+    pub const ONE: Self = Self {
+        rowspan: 1,
+        colspan: 1,
+    };
+    /// Hidden cell swallowed by an earlier spanned cell (`0 x 0`).
+    pub const HIDDEN: Self = Self {
+        rowspan: 0,
+        colspan: 0,
+    };
+
+    /// Creates a new `(rowspan, colspan)` descriptor.
+    pub const fn new(rowspan: usize, colspan: usize) -> Self {
+        Self { rowspan, colspan }
+    }
+}
+
+impl From<(usize, usize)> for TableSpan {
+    fn from((rowspan, colspan): (usize, usize)) -> Self {
+        Self { rowspan, colspan }
+    }
+}
+
+/// Configuration for tree tables matching Element Plus `tree-props`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TableTreeProps {
+    /// When `true`, parent and child row checkboxes are independent (`checkStrictly`).
+    /// When `false` (default), checking a parent cascades to selectable descendants.
+    pub check_strictly: bool,
+    /// Horizontal indentation in logical points per tree nesting level (default `16.0`).
+    pub indent: f32,
+}
+
+impl Default for TableTreeProps {
+    fn default() -> Self {
+        Self {
+            check_strictly: false,
+            indent: 16.0,
+        }
+    }
+}
+
+/// Data passed to overflow tooltip formatter callbacks (`TableTooltipData`).
+pub struct TableTooltipData<'a, T: 'static> {
+    pub row: &'a T,
+    pub column: &'a TableColumn<T>,
+    pub cell_value: &'a str,
+    pub row_index: usize,
 }
 
 /// Single filter menu option matching Element Plus `{ text, value }`.
@@ -132,6 +199,16 @@ pub type TableSummaryFn<T> = Rc<dyn Fn(&[TableColumn<T>], &[&T], &UiCtx) -> Vec<
 pub type TableNumericFn<T> = Rc<dyn Fn(&T) -> Option<f64>>;
 /// Callback type formatting row index labels.
 pub type TableIndexFn = Rc<dyn Fn(usize) -> String>;
+/// Callback type computing cell merge spans `(row, column, row_index, column_index) -> (rowspan, colspan)`.
+pub type TableSpanFn<T> = Rc<dyn Fn(&T, &TableColumn<T>, usize, usize) -> (usize, usize)>;
+/// Callback type extracting inline child rows for tree tables (`children`).
+pub type TableTreeChildrenFn<T> = Rc<dyn Fn(&T) -> Vec<T>>;
+/// Callback type indicating whether a lazy tree row has loadable children (`hasChildren`).
+pub type TableHasChildrenFn<T> = Rc<dyn Fn(&T) -> bool>;
+/// Callback type loading child rows for a lazy tree row (`(row, row_key, level) -> Vec<T>`).
+pub type TableLoadFn<T> = Rc<dyn Fn(&T, &str, usize) -> Vec<T>>;
+/// Callback type formatting overflow tooltip content (`(data, &UiCtx) -> El`).
+pub type TableTooltipFormatterFn<T> = Rc<dyn Fn(TableTooltipData<'_, T>, &UiCtx) -> El>;
 
 type SortChangeFn = Rc<dyn Fn(StateAccess<'_>, &str, TableSortOrder, &mut Tx)>;
 type SelectionChangeFn = Rc<dyn Fn(StateAccess<'_>, Vec<String>, &mut Tx)>;
@@ -168,11 +245,13 @@ pub struct TableColumn<T: 'static> {
     filter_method: Option<TableFilterMatchFn<T>>,
     filter_multiple: bool,
     filter_placement: Placement,
-    show_overflow_tooltip: bool,
+    show_overflow_tooltip: Option<bool>,
+    tooltip_formatter: Option<TableTooltipFormatterFn<T>>,
     tabular: bool,
     sum: bool,
     index_method: Option<TableIndexFn>,
     selectable: Option<TableSelectableFn<T>>,
+    children: Vec<TableColumn<T>>,
 }
 
 impl<T: 'static> TableColumn<T> {
@@ -197,11 +276,13 @@ impl<T: 'static> TableColumn<T> {
             filter_method: None,
             filter_multiple: true,
             filter_placement: Placement::BottomStart,
-            show_overflow_tooltip: false,
+            show_overflow_tooltip: None,
+            tooltip_formatter: None,
             tabular: false,
             sum: true,
             index_method: None,
             selectable: None,
+            children: Vec::new(),
         }
     }
 
@@ -378,9 +459,30 @@ impl<T: 'static> TableColumn<T> {
         self
     }
 
-    /// Truncates long single-line text with ellipsis and attaches the full string as hover help.
+    /// Truncates long single-line text with ellipsis and shows a hover popper tooltip.
     pub fn show_overflow_tooltip(mut self, show: bool) -> Self {
-        self.show_overflow_tooltip = show;
+        self.show_overflow_tooltip = Some(show);
+        self
+    }
+
+    /// Custom overflow tooltip content formatter overriding the table-level formatter.
+    pub fn tooltip_formatter(
+        mut self,
+        f: impl Fn(TableTooltipData<'_, T>, &UiCtx) -> El + 'static,
+    ) -> Self {
+        self.tooltip_formatter = Some(Rc::new(f));
+        self
+    }
+
+    /// Appends a nested child column to form a multi-row grouped header.
+    pub fn child(mut self, child: TableColumn<T>) -> Self {
+        self.children.push(child);
+        self
+    }
+
+    /// Appends multiple nested child columns to form a multi-row grouped header.
+    pub fn children(mut self, children: impl IntoIterator<Item = TableColumn<T>>) -> Self {
+        self.children.extend(children);
         self
     }
 
@@ -410,10 +512,6 @@ impl<T: 'static> TableColumn<T> {
 
     fn effective_header_align(&self) -> TableColumnAlign {
         self.header_align.unwrap_or(self.align)
-    }
-
-    fn layout_width(&self) -> f32 {
-        self.width.unwrap_or(self.min_width)
     }
 
     fn extract_text(&self, row: &T, idx: usize) -> String {
@@ -457,6 +555,99 @@ struct TableInternalState {
     filters: BTreeMap<String, Vec<String>>,
     open_filter_col: Option<String>,
     draft_filter_values: Vec<String>,
+    loading_deadlines: BTreeMap<String, Instant>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct TableLayoutWidth(f32);
+
+struct TreeLoadedCache<T: 'static> {
+    children: BTreeMap<String, Rc<Vec<T>>>,
+}
+
+impl<T: 'static> Clone for TreeLoadedCache<T> {
+    fn clone(&self) -> Self {
+        Self {
+            children: self.children.clone(),
+        }
+    }
+}
+
+impl<T: 'static> Default for TreeLoadedCache<T> {
+    fn default() -> Self {
+        Self {
+            children: BTreeMap::new(),
+        }
+    }
+}
+
+struct RowRef<T: 'static> {
+    buf: Rc<Vec<T>>,
+    idx: usize,
+}
+
+impl<T: 'static> Clone for RowRef<T> {
+    fn clone(&self) -> Self {
+        Self {
+            buf: Rc::clone(&self.buf),
+            idx: self.idx,
+        }
+    }
+}
+
+impl<T: 'static> RowRef<T> {
+    fn get(&self) -> &T {
+        &self.buf[self.idx]
+    }
+}
+
+struct RowEntry<T: 'static> {
+    key: String,
+    orig_idx: usize,
+    row_ref: RowRef<T>,
+    level: usize,
+    parent_key: Option<String>,
+    direct_child_keys: Vec<String>,
+    has_children: bool,
+    is_loaded: bool,
+    is_loading: bool,
+    selectable: bool,
+    visible: bool,
+}
+
+#[derive(Clone, Debug)]
+struct TreeSelectionNode {
+    parent: Option<String>,
+    children: Vec<String>,
+    selectable: bool,
+}
+
+#[derive(Clone)]
+struct HeaderNode {
+    key: String,
+    label: String,
+    align: TableColumnAlign,
+    header_render: Option<TableHeaderRenderFn>,
+    fixed: Option<TableColumnFixed>,
+    leaf_indices: Vec<usize>,
+    children: Vec<HeaderNode>,
+}
+
+impl HeaderNode {
+    fn depth(&self) -> usize {
+        if self.children.is_empty() {
+            1
+        } else {
+            1 + self.children.iter().map(Self::depth).max().unwrap_or(0)
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct ColFlexSpec {
+    width: Option<f32>,
+    grow: f32,
+    min_w: f32,
 }
 
 #[derive(Clone)]
@@ -565,6 +756,17 @@ pub struct Table<T: 'static> {
     summary_method: Option<TableSummaryFn<T>>,
     empty_text: Option<String>,
     row_bg: Option<TableRowBgFn<T>>,
+    table_layout: TableLayout,
+    span_method: Option<TableSpanFn<T>>,
+    show_overflow_tooltip: Option<bool>,
+    tooltip_formatter: Option<TableTooltipFormatterFn<T>>,
+    tree_props: TableTreeProps,
+    tree_children: Option<TableTreeChildrenFn<T>>,
+    has_children_fn: Option<TableHasChildrenFn<T>>,
+    lazy: bool,
+    load_fn: Option<TableLoadFn<T>>,
+    load_delay_ms: u64,
+    lazy_loading_keys: Option<Vec<String>>,
     scrollbar_visibility: ScrollBarVisibility,
     on_sort_change: Option<SortChangeFn>,
     on_selection_change: Option<SelectionChangeFn>,
@@ -605,6 +807,17 @@ impl<T: 'static> Table<T> {
             summary_method: None,
             empty_text: None,
             row_bg: None,
+            table_layout: TableLayout::Fixed,
+            span_method: None,
+            show_overflow_tooltip: None,
+            tooltip_formatter: None,
+            tree_props: TableTreeProps::default(),
+            tree_children: None,
+            has_children_fn: None,
+            lazy: false,
+            load_fn: None,
+            load_delay_ms: 0,
+            lazy_loading_keys: None,
             scrollbar_visibility: ScrollBarVisibility::Optional,
             on_sort_change: None,
             on_selection_change: None,
@@ -782,6 +995,86 @@ impl<T: 'static> Table<T> {
         self
     }
 
+    /// Sets table column width distribution mode (`TableLayout::Fixed` vs `TableLayout::Auto`).
+    pub fn table_layout(mut self, layout: TableLayout) -> Self {
+        self.table_layout = layout;
+        self
+    }
+
+    /// Supplies a cell merge callback returning `(rowspan, colspan)`.
+    pub fn span_method(
+        mut self,
+        f: impl Fn(&T, &TableColumn<T>, usize, usize) -> (usize, usize) + 'static,
+    ) -> Self {
+        self.span_method = Some(Rc::new(f));
+        self
+    }
+
+    /// Enables or disables overflow tooltip poppers across all columns unless overridden per column.
+    pub fn show_overflow_tooltip(mut self, show: bool) -> Self {
+        self.show_overflow_tooltip = Some(show);
+        self
+    }
+
+    /// Sets a table-level formatter returning custom content for overflow tooltips.
+    pub fn tooltip_formatter(
+        mut self,
+        f: impl Fn(TableTooltipData<'_, T>, &UiCtx) -> El + 'static,
+    ) -> Self {
+        self.tooltip_formatter = Some(Rc::new(f));
+        self
+    }
+
+    /// Configures tree table hierarchy indentation and checkbox coupling (`tree-props`).
+    pub fn tree_props(mut self, props: TableTreeProps) -> Self {
+        self.tree_props = props;
+        self
+    }
+
+    /// Convenience shorthand setting `tree_props.check_strictly`.
+    pub fn check_strictly(mut self, strictly: bool) -> Self {
+        self.tree_props.check_strictly = strictly;
+        self
+    }
+
+    /// Supplies an extractor returning inline child rows for tree tables (`children`).
+    pub fn tree_children(mut self, f: impl Fn(&T) -> Vec<T> + 'static) -> Self {
+        self.tree_children = Some(Rc::new(f));
+        self
+    }
+
+    /// Supplies a predicate indicating whether a lazy row has loadable children (`hasChildren`).
+    pub fn has_children(mut self, f: impl Fn(&T) -> bool + 'static) -> Self {
+        self.has_children_fn = Some(Rc::new(f));
+        self
+    }
+
+    /// Enables lazy child loading on tree row expansion (`lazy`).
+    pub fn lazy(mut self, lazy: bool) -> Self {
+        self.lazy = lazy;
+        self
+    }
+
+    /// Supplies a lazy loader returning child rows for an expanded tree row (`load`).
+    pub fn load(mut self, f: impl Fn(&T, &str, usize) -> Vec<T> + 'static) -> Self {
+        self.load_fn = Some(Rc::new(f));
+        self.lazy = true;
+        self
+    }
+
+    /// Sets an optional simulated async delay (ms) before lazy child loading resolves.
+    /// Defaults to `0` (immediate synchronous resolution with 0-FPS idle).
+    pub fn load_delay_ms(mut self, delay_ms: u64) -> Self {
+        self.load_delay_ms = delay_ms;
+        self
+    }
+
+    /// Controlled override of row keys currently displaying a lazy loading spinner.
+    pub fn lazy_loading_keys(mut self, keys: Vec<String>) -> Self {
+        self.lazy_loading_keys = Some(keys);
+        self
+    }
+
     /// Configures overlay scrollbar visibility (`Optional` by default).
     pub fn scrollbar_visibility(mut self, visibility: ScrollBarVisibility) -> Self {
         self.scrollbar_visibility = visibility;
@@ -901,56 +1194,35 @@ impl<T: 'static> Table<T> {
             .unwrap_or(theme.component_size);
         let metrics = TableMetrics::from_theme(theme, size);
 
-        if self.selectable
-            && !self
-                .columns
-                .iter()
-                .any(|c| c.kind == TableColumnKind::Selection)
-        {
-            self.columns.insert(0, TableColumn::selection());
+        // Flatten grouped header definitions into (header_tree, leaf_columns, max_depth)
+        // after injecting optional Selection / Expand columns at the top level.
+        let mut raw_cols = std::mem::take(&mut self.columns);
+        let has_sel_col = has_col_kind(&raw_cols, TableColumnKind::Selection);
+        let has_exp_col = has_col_kind(&raw_cols, TableColumnKind::Expand);
+        if self.selectable && !has_sel_col {
+            raw_cols.insert(0, TableColumn::selection());
         }
-        if self.expand_render.is_some()
-            && !self
-                .columns
-                .iter()
-                .any(|c| c.kind == TableColumnKind::Expand)
-        {
+        if self.expand_render.is_some() && !has_exp_col {
             let insert_at = usize::from(
-                self.columns
+                raw_cols
                     .first()
                     .is_some_and(|c| c.kind == TableColumnKind::Selection),
             );
-            self.columns.insert(insert_at, TableColumn::expand());
+            raw_cols.insert(insert_at, TableColumn::expand());
         }
+        let (header_tree, leaf_columns, max_header_depth) = flatten_columns(raw_cols, None);
+        self.columns = leaf_columns;
+        let has_group_header = max_header_depth > 1;
 
-        let row_keys: Vec<String> = self
-            .data
-            .iter()
-            .enumerate()
-            .map(|(i, row)| {
-                self.row_key
-                    .as_ref()
-                    .map_or_else(|| i.to_string(), |f| f(row, i))
-            })
-            .collect();
-
-        let row_selectable_flags: Vec<bool> = {
-            let col_pred = self
-                .columns
-                .iter()
-                .find(|c| c.kind == TableColumnKind::Selection)
-                .and_then(|c| c.selectable.as_ref());
-            let pred = self.row_selectable.as_ref().or(col_pred);
-            self.data
-                .iter()
-                .enumerate()
-                .map(|(i, row)| pred.is_none_or(|f| f(row, i)))
-                .collect()
-        };
+        let has_tree = self.tree_children.is_some()
+            || self.lazy
+            || self.load_fn.is_some()
+            || self.has_children_fn.is_some();
 
         let store = cx.store();
         let scope = cx.scope().to_owned();
         let mut st = store.get_or_insert_with(&scope, &base_key, TableInternalState::default);
+        let mut st_dirty = false;
 
         if !st.sort_initialized {
             st.sort_initialized = true;
@@ -958,20 +1230,119 @@ impl<T: 'static> Table<T> {
                 st.sort_col = Some(col_key.clone());
                 st.sort_order = *order;
             }
+            st_dirty = true;
+        }
+
+        let loaded_cache_key = format!("{base_key}/tree-loaded");
+        let mut loaded_cache: TreeLoadedCache<T> = if has_tree {
+            store.get_or_insert_with(&scope, &loaded_cache_key, TreeLoadedCache::<T>::default)
+        } else {
+            TreeLoadedCache::default()
+        };
+        let mut cache_dirty = false;
+
+        let root_data = Rc::new(std::mem::take(&mut self.data));
+        let col_sel_pred = self
+            .columns
+            .iter()
+            .find(|c| c.kind == TableColumnKind::Selection)
+            .and_then(|c| c.selectable.as_ref());
+        let eff_selectable = self.row_selectable.as_ref().or(col_sel_pred);
+
+        let controlled_loading: BTreeSet<String> = self
+            .lazy_loading_keys
+            .as_deref()
+            .map(|keys| keys.iter().cloned().collect())
+            .unwrap_or_default();
+
+        // Collect all rows (flat or recursive tree), resolving any expired lazy load deadlines.
+        let now = Instant::now();
+        let mut all_entries: Vec<RowEntry<T>> = Vec::new();
+        let mut pending_timers: Vec<(String, Duration)> = Vec::new();
+
+        if has_tree {
+            let mut default_expand_keys: Vec<String> = Vec::new();
+            let mut visit_ctx = TreeBuildCtx {
+                row_key: self.row_key.as_ref(),
+                selectable: eff_selectable,
+                tree_children: self.tree_children.as_ref(),
+                has_children_fn: self.has_children_fn.as_ref(),
+                lazy: self.lazy,
+                load_fn: self.load_fn.as_ref(),
+                loaded_cache: &mut loaded_cache,
+                cache_dirty: &mut cache_dirty,
+                loading_deadlines: &mut st.loading_deadlines,
+                expanded_keys: &mut st.expanded_keys,
+                st_dirty: &mut st_dirty,
+                controlled_loading: &controlled_loading,
+                now,
+                pending_timers: &mut pending_timers,
+                default_expand_keys: &mut default_expand_keys,
+            };
+            collect_tree_entries(
+                &root_data,
+                0,
+                None,
+                &mut visit_ctx,
+                &mut all_entries,
+            );
+            if !st.expand_initialized {
+                st.expand_initialized = true;
+                if self.default_expand_all {
+                    for k in default_expand_keys {
+                        if !st.expanded_keys.contains(&k) {
+                            st.expanded_keys.push(k);
+                        }
+                    }
+                }
+                st_dirty = true;
+            }
+        } else {
+            for i in 0..root_data.len() {
+                let rk = self
+                    .row_key
+                    .as_ref()
+                    .map_or_else(|| i.to_string(), |f| f(&root_data[i], i));
+                let sel = eff_selectable.is_none_or(|f| f(&root_data[i], i));
+                all_entries.push(RowEntry {
+                    key: rk,
+                    orig_idx: i,
+                    row_ref: RowRef {
+                        buf: Rc::clone(&root_data),
+                        idx: i,
+                    },
+                    level: 0,
+                    parent_key: None,
+                    direct_child_keys: Vec::new(),
+                    has_children: false,
+                    is_loaded: true,
+                    is_loading: false,
+                    selectable: sel,
+                    visible: true,
+                });
+            }
+            if !st.expand_initialized {
+                st.expand_initialized = true;
+                if self.default_expand_all && self.expand_render.is_some() {
+                    st.expanded_keys = all_entries
+                        .iter()
+                        .filter(|e| {
+                            self.row_expandable
+                                .as_ref()
+                                .is_none_or(|f| f(e.row_ref.get(), e.orig_idx))
+                        })
+                        .map(|e| e.key.clone())
+                        .collect();
+                }
+                st_dirty = true;
+            }
+        }
+
+        if st_dirty {
             store.set_silent(&scope, &base_key, st.clone());
         }
-        if !st.expand_initialized {
-            st.expand_initialized = true;
-            if self.default_expand_all && self.expand_render.is_some() {
-                st.expanded_keys = self
-                    .data
-                    .iter()
-                    .enumerate()
-                    .filter(|(i, row)| self.row_expandable.as_ref().is_none_or(|f| f(row, *i)))
-                    .map(|(i, _)| row_keys[i].clone())
-                    .collect();
-            }
-            store.set_silent(&scope, &base_key, st.clone());
+        if cache_dirty {
+            store.set_silent(&scope, &loaded_cache_key, loaded_cache.clone());
         }
 
         let (active_sort_col, active_sort_order) = match &self.controlled_sort {
@@ -991,41 +1362,93 @@ impl<T: 'static> Table<T> {
             .clone()
             .unwrap_or_else(|| st.current_row_key.clone());
 
-        // Compute filtered + stably sorted visible row indices.
-        let mut visible_indices: Vec<usize> = (0..self.data.len())
-            .filter(|&i| {
-                let row = &self.data[i];
-                for col in &self.columns {
-                    if let Some(selected_vals) = st.filters.get(&col.key)
-                        && !selected_vals.is_empty()
-                        && !selected_vals.iter().any(|v| col.matches_filter(v, row))
-                    {
-                        return false;
-                    }
-                }
-                true
-            })
-            .collect();
+        let sort_col_def = if active_sort_order != TableSortOrder::None {
+            active_sort_col
+                .as_deref()
+                .and_then(|sk| self.columns.iter().find(|c| c.key == sk))
+        } else {
+            None
+        };
 
-        if active_sort_order != TableSortOrder::None
-            && let Some(sort_key) = active_sort_col.as_deref()
-            && let Some(sort_col) = self.columns.iter().find(|c| c.key == sort_key)
-        {
-            visible_indices.sort_by(|&a, &b| {
-                let ord = compare_rows(sort_col, &self.data[a], a, &self.data[b], b);
-                if active_sort_order == TableSortOrder::Descending {
-                    ord.reverse()
-                } else {
-                    ord
+        // Mark per-entry filter pass.
+        for entry in &mut all_entries {
+            let row = entry.row_ref.get();
+            let mut ok = true;
+            for col in &self.columns {
+                if let Some(selected_vals) = st.filters.get(&col.key)
+                    && !selected_vals.is_empty()
+                    && !selected_vals.iter().any(|v| col.matches_filter(v, row))
+                {
+                    ok = false;
+                    break;
                 }
-            });
+            }
+            entry.visible = ok;
         }
+
+        // Compute visible row indices (filtered + stably sorted; per-level for tree tables).
+        let mut visible_indices: Vec<usize> = Vec::new();
+        if has_tree {
+            let mut by_parent: BTreeMap<Option<String>, Vec<usize>> = BTreeMap::new();
+            for (idx, entry) in all_entries.iter().enumerate() {
+                by_parent
+                    .entry(entry.parent_key.clone())
+                    .or_default()
+                    .push(idx);
+            }
+            emit_tree_visible(
+                None,
+                &all_entries,
+                &by_parent,
+                &active_expanded,
+                sort_col_def,
+                active_sort_order,
+                &mut visible_indices,
+            );
+        } else {
+            visible_indices = (0..all_entries.len())
+                .filter(|&i| all_entries[i].visible)
+                .collect();
+            if let Some(sc) = sort_col_def {
+                visible_indices.sort_by(|&a, &b| {
+                    let ord = compare_rows(
+                        sc,
+                        all_entries[a].row_ref.get(),
+                        all_entries[a].orig_idx,
+                        all_entries[b].row_ref.get(),
+                        all_entries[b].orig_idx,
+                    );
+                    if active_sort_order == TableSortOrder::Descending {
+                        ord.reverse()
+                    } else {
+                        ord
+                    }
+                });
+            }
+        }
+
+        // Build selection graph for tree cascading / indeterminate state.
+        let sel_graph: Rc<BTreeMap<String, TreeSelectionNode>> = Rc::new(
+            all_entries
+                .iter()
+                .map(|e| {
+                    (
+                        e.key.clone(),
+                        TreeSelectionNode {
+                            parent: e.parent_key.clone(),
+                            children: e.direct_child_keys.clone(),
+                            selectable: e.selectable,
+                        },
+                    )
+                })
+                .collect(),
+        );
 
         let selectable_visible_keys: Vec<String> = visible_indices
             .iter()
             .copied()
-            .filter(|&i| row_selectable_flags[i])
-            .map(|i| row_keys[i].clone())
+            .filter(|&i| all_entries[i].selectable)
+            .map(|i| all_entries[i].key.clone())
             .collect();
 
         let selected_visible_count = selectable_visible_keys
@@ -1036,22 +1459,26 @@ impl<T: 'static> Table<T> {
             && selected_visible_count == selectable_visible_keys.len();
         let some_selected = selected_visible_count > 0 && !all_selected;
 
+        let visible_row_refs: Vec<&T> = visible_indices
+            .iter()
+            .map(|&i| all_entries[i].row_ref.get())
+            .collect();
+
         let summary_values = if self.show_summary && !visible_indices.is_empty() {
-            let rows_ref: Vec<&T> = visible_indices.iter().map(|&i| &self.data[i]).collect();
             if let Some(sum_fn) = &self.summary_method {
-                sum_fn(&self.columns, &rows_ref, cx)
+                sum_fn(&self.columns, &visible_row_refs, cx)
             } else {
                 let sum_label = self
                     .sum_text
                     .as_deref()
                     .unwrap_or(&cx.locale().table.sum_text);
-                compute_default_summaries(&self.columns, &self.data, &visible_indices, sum_label)
+                compute_default_summaries(&self.columns, &all_entries, &visible_indices, sum_label)
             }
         } else {
             Vec::new()
         };
 
-        // Partition columns for fixed-column support.
+        // Partition leaf columns for fixed-column support.
         let left_indices: Vec<usize> = self
             .columns
             .iter()
@@ -1075,6 +1502,26 @@ impl<T: 'static> Table<T> {
             .collect();
         let has_fixed = !left_indices.is_empty() || !right_indices.is_empty();
         let has_v_scroll = self.height.is_some() || self.max_height.is_some();
+        let has_span = self.span_method.is_some();
+
+        let col_flex_specs =
+            compute_col_flex_specs(&self.columns, &visible_row_refs, self.table_layout, metrics);
+
+        let layout_w_key = format!("{base_key}/layout-w");
+        let need_layout_measure = !has_fixed && (has_group_header || has_span);
+        let resolved_widths: Option<Vec<f32>> = if need_layout_measure {
+            store
+                .get::<TableLayoutWidth>(&scope, &layout_w_key)
+                .filter(|w| w.0.is_finite() && w.0 > 1.0)
+                .map(|w| resolve_col_widths(&col_flex_specs, w.0))
+        } else {
+            None
+        };
+
+        let first_data_col_idx = self
+            .columns
+            .iter()
+            .position(|c| c.kind == TableColumnKind::Data);
 
         let render_ctx = TableRenderCtx {
             base_key: &base_key,
@@ -1093,8 +1540,6 @@ impl<T: 'static> Table<T> {
             all_selected,
             some_selected,
             selectable_visible_keys: &selectable_visible_keys,
-            row_keys: &row_keys,
-            row_selectable_flags: &row_selectable_flags,
             filters: &st.filters,
             open_filter_col: st.open_filter_col.as_deref(),
             draft_filter_values: &st.draft_filter_values,
@@ -1102,6 +1547,24 @@ impl<T: 'static> Table<T> {
             sort_controlled: self.controlled_sort.is_some(),
             expand_controlled: self.expanded_keys.is_some(),
             current_controlled: self.current_row_key.is_some(),
+            show_overflow_tooltip: self
+                .show_overflow_tooltip
+                .or(theme.component_config.table.show_overflow_tooltip)
+                .unwrap_or(false),
+            tooltip_formatter: self.tooltip_formatter.as_ref(),
+            span_method: self.span_method.as_ref(),
+            header_tree: &header_tree,
+            max_header_depth,
+            col_flex_specs: &col_flex_specs,
+            resolved_widths: resolved_widths.as_deref(),
+            has_tree,
+            tree_indent: self.tree_props.indent,
+            check_strictly: self.tree_props.check_strictly,
+            first_data_col_idx,
+            sel_graph: &sel_graph,
+            load_fn: self.load_fn.as_ref(),
+            load_delay_ms: self.load_delay_ms,
+            loaded_cache_key: &loaded_cache_key,
             row_expandable: self.row_expandable.as_ref(),
             expand_render: self.expand_render.as_ref(),
             row_bg: self.row_bg.as_ref(),
@@ -1124,6 +1587,7 @@ impl<T: 'static> Table<T> {
         let inner = if has_fixed {
             self.build_fixed_layout(
                 &render_ctx,
+                &all_entries,
                 &left_indices,
                 &center_indices,
                 &right_indices,
@@ -1135,6 +1599,7 @@ impl<T: 'static> Table<T> {
         } else {
             self.build_standard_layout(
                 &render_ctx,
+                &all_entries,
                 &visible_indices,
                 &summary_values,
                 empty_text,
@@ -1159,7 +1624,41 @@ impl<T: 'static> Table<T> {
         if self.border {
             root = root.border(1.0, border_color).border_layout();
         }
+        if need_layout_measure {
+            let st_w = store.clone();
+            let sc_w = scope.clone();
+            let wk_w = layout_w_key;
+            let b_pad = if self.border { 2.0 } else { 0.0 };
+            root = root.on_layout_any(move |rect: [f32; 4], tx: &mut Tx| {
+                let inner_w = (rect[2] - b_pad).max(0.0);
+                let prev = st_w
+                    .get::<TableLayoutWidth>(&sc_w, &wk_w)
+                    .map_or(0.0, |v| v.0);
+                if inner_w.is_finite() && inner_w > 1.0 && (inner_w - prev).abs() > 0.5 {
+                    st_w.set(&sc_w, &wk_w, TableLayoutWidth(inner_w));
+                } else {
+                    tx.live_only();
+                }
+            });
+        }
         root = root.child(inner);
+
+        for (rk, remaining) in pending_timers {
+            let wk = table_wake_key(&scope, &base_key, &rk);
+            root = root.child(
+                el().key(format!("{base_key}/lazy-timer/{rk}"))
+                    .w(0.0)
+                    .h(0.0)
+                    .a11y_hidden()
+                    .on_mount_any(move |tx| {
+                        tx.wake_after_key(wk, remaining);
+                    })
+                    .on_unmount_any(move |tx| {
+                        tx.cancel_wake(wk);
+                        tx.live_only();
+                    }),
+            );
+        }
 
         self.parts.apply_part(TablePart::Root, root, theme)
     }
@@ -1167,12 +1666,14 @@ impl<T: 'static> Table<T> {
     fn build_standard_layout(
         &self,
         rcx: &TableRenderCtx<'_, T>,
+        all_entries: &[RowEntry<T>],
         visible_indices: &[usize],
         summary_values: &[String],
         empty_text: &str,
         has_v_scroll: bool,
     ) -> El {
         let all_col_indices: Vec<usize> = (0..self.columns.len()).collect();
+        let header_total_h = rcx.max_header_depth as f32 * rcx.metrics.header_h;
         let mut container = col().w_full().min_w(0.0);
         if self.height.is_some() {
             container = container.grow(1.0).min_h(0.0);
@@ -1181,10 +1682,11 @@ impl<T: 'static> Table<T> {
         }
 
         if self.show_header {
-            let hdr = self.build_header_row(
+            let hdr = self.build_header_tree(
                 rcx,
-                &all_col_indices,
+                rcx.header_tree,
                 self.columns.len(),
+                rcx.max_header_depth,
                 false,
                 "hdr",
             );
@@ -1197,27 +1699,36 @@ impl<T: 'static> Table<T> {
             .min_w(0.0);
         if visible_indices.is_empty() {
             body_rows = body_rows.child(build_empty_block(rcx, empty_text));
+        } else if let Some(span_fn) = rcx.span_method {
+            body_rows = body_rows.child(self.build_span_bands(
+                rcx,
+                all_entries,
+                visible_indices,
+                span_fn,
+                "row",
+            ));
         } else {
-            for (vis_idx, &data_idx) in visible_indices.iter().enumerate() {
+            for (vis_idx, &entry_idx) in visible_indices.iter().enumerate() {
+                let entry = &all_entries[entry_idx];
                 let row_el = self.build_data_row(
                     rcx,
                     &all_col_indices,
                     self.columns.len(),
-                    data_idx,
+                    entry,
                     vis_idx,
                     false,
                     "row",
                 );
                 body_rows = body_rows.child(row_el);
 
-                let row_key = &rcx.row_keys[data_idx];
+                let row_key = &entry.key;
                 if let Some(expand_fn) = rcx.expand_render
                     && rcx.active_expanded.contains(row_key)
                 {
                     let expand_cx = rcx
                         .cx
                         .with_scope(&format!("{}/expand/{row_key}", rcx.base_key));
-                    let panel_content = expand_fn(&self.data[data_idx], data_idx, &expand_cx);
+                    let panel_content = expand_fn(entry.row_ref.get(), entry.orig_idx, &expand_cx);
                     let mut panel = el()
                         .key(format!("{}/expand-panel/{row_key}", rcx.base_key))
                         .w_full()
@@ -1265,7 +1776,7 @@ impl<T: 'static> Table<T> {
                 vp = vp.grow(1.0);
             } else if let Some(mh) = self.max_height {
                 let overhead = if self.show_header {
-                    rcx.metrics.header_h
+                    header_total_h
                 } else {
                     0.0
                 } + if self.show_summary && !summary_values.is_empty() {
@@ -1323,6 +1834,7 @@ impl<T: 'static> Table<T> {
     fn build_fixed_layout(
         &self,
         rcx: &TableRenderCtx<'_, T>,
+        all_entries: &[RowEntry<T>],
         left_indices: &[usize],
         center_indices: &[usize],
         right_indices: &[usize],
@@ -1332,19 +1844,20 @@ impl<T: 'static> Table<T> {
         has_v_scroll: bool,
     ) -> El {
         let total_cols = self.columns.len();
-        let left_w: f32 = left_indices
-            .iter()
-            .map(|&i| self.columns[i].layout_width())
-            .sum();
-        let right_w: f32 = right_indices
-            .iter()
-            .map(|&i| self.columns[i].layout_width())
-            .sum();
-        let center_w: f32 = center_indices
-            .iter()
-            .map(|&i| self.columns[i].layout_width())
-            .sum();
+        let pane_col_w = |idx: usize| -> f32 {
+            rcx.col_flex_specs[idx]
+                .width
+                .unwrap_or_else(|| rcx.col_flex_specs[idx].grow.max(rcx.col_flex_specs[idx].min_w))
+        };
+        let left_w: f32 = left_indices.iter().map(|&i| pane_col_w(i)).sum();
+        let right_w: f32 = right_indices.iter().map(|&i| pane_col_w(i)).sum();
+        let center_w: f32 = center_indices.iter().map(|&i| pane_col_w(i)).sum();
         let has_summary = self.show_summary && !summary_values.is_empty();
+        let header_total_h = rcx.max_header_depth as f32 * rcx.metrics.header_h;
+
+        let left_hdr_nodes = filter_header_nodes(rcx.header_tree, Some(TableColumnFixed::Left));
+        let center_hdr_nodes = filter_header_nodes(rcx.header_tree, None);
+        let right_hdr_nodes = filter_header_nodes(rcx.header_tree, Some(TableColumnFixed::Right));
 
         let sb_key = format!("{}/sb", rcx.base_key);
         let h_vp_key = format!("{}/h-vp", rcx.base_key);
@@ -1360,7 +1873,7 @@ impl<T: 'static> Table<T> {
             .get_or_insert_with(rcx.scope, &shadow_key, TableShadowLives::default);
         let sb_style = OverlayScrollBarStyle::table(rcx.theme);
         let top_ins = if has_v_scroll && self.show_header {
-            rcx.metrics.header_h
+            header_total_h
         } else {
             0.0
         };
@@ -1410,7 +1923,6 @@ impl<T: 'static> Table<T> {
         });
 
         if !has_v_scroll {
-            // Single shared horizontal scroll viewport holds Center Header + Body + Summary in lockstep.
             let mut left_pane = col()
                 .key(format!("{}/pane-left", rcx.base_key))
                 .w(left_w)
@@ -1428,26 +1940,29 @@ impl<T: 'static> Table<T> {
 
             if self.show_header {
                 if !left_indices.is_empty() {
-                    left_pane = left_pane.child(self.build_header_row(
+                    left_pane = left_pane.child(self.build_header_tree(
                         rcx,
-                        left_indices,
+                        &left_hdr_nodes,
                         total_cols,
+                        rcx.max_header_depth,
                         true,
                         "hdr-l",
                     ));
                 }
-                center_inner = center_inner.child(self.build_header_row(
+                center_inner = center_inner.child(self.build_header_tree(
                     rcx,
-                    center_indices,
+                    &center_hdr_nodes,
                     total_cols,
+                    rcx.max_header_depth,
                     true,
                     "hdr-c",
                 ));
                 if !right_indices.is_empty() {
-                    right_pane = right_pane.child(self.build_header_row(
+                    right_pane = right_pane.child(self.build_header_tree(
                         rcx,
-                        right_indices,
+                        &right_hdr_nodes,
                         total_cols,
+                        rcx.max_header_depth,
                         true,
                         "hdr-r",
                     ));
@@ -1473,13 +1988,14 @@ impl<T: 'static> Table<T> {
                     );
                 }
             } else {
-                for (vis_idx, &data_idx) in visible_indices.iter().enumerate() {
+                for (vis_idx, &entry_idx) in visible_indices.iter().enumerate() {
+                    let entry = &all_entries[entry_idx];
                     if !left_indices.is_empty() {
                         left_pane = left_pane.child(self.build_data_row(
                             rcx,
                             left_indices,
                             total_cols,
-                            data_idx,
+                            entry,
                             vis_idx,
                             true,
                             "row-l",
@@ -1489,7 +2005,7 @@ impl<T: 'static> Table<T> {
                         rcx,
                         center_indices,
                         total_cols,
-                        data_idx,
+                        entry,
                         vis_idx,
                         true,
                         "row-c",
@@ -1499,7 +2015,7 @@ impl<T: 'static> Table<T> {
                             rcx,
                             right_indices,
                             total_cols,
-                            data_idx,
+                            entry,
                             vis_idx,
                             true,
                             "row-r",
@@ -1590,8 +2106,10 @@ impl<T: 'static> Table<T> {
                 sb_style,
             ))
         } else {
-            // Sticky header + vertically scrolling body + sticky summary with synchronized X scroll.
-            let mut root = col().key(format!("{}/fixed-v-wrap", rcx.base_key)).w_full().min_w(0.0);
+            let mut root = col()
+                .key(format!("{}/fixed-v-wrap", rcx.base_key))
+                .w_full()
+                .min_w(0.0);
             if self.height.is_some() {
                 root = root.grow(1.0).min_h(0.0);
             } else if let Some(mh) = self.max_height {
@@ -1608,7 +2126,14 @@ impl<T: 'static> Table<T> {
                     hdr_row = hdr_row.child(
                         el().w(left_w)
                             .shrink_by(0.0)
-                            .child(self.build_header_row(rcx, left_indices, total_cols, true, "hdr-l")),
+                            .child(self.build_header_tree(
+                                rcx,
+                                &left_hdr_nodes,
+                                total_cols,
+                                rcx.max_header_depth,
+                                true,
+                                "hdr-l",
+                            )),
                     );
                 }
                 let center_hdr = el()
@@ -1616,40 +2141,53 @@ impl<T: 'static> Table<T> {
                     .grow(1.0)
                     .min_w(0.0)
                     .scroll_x()
-                    .child(
-                        el().w(center_w).child(self.build_header_row(
-                            rcx,
-                            center_indices,
-                            total_cols,
-                            true,
-                            "hdr-c",
-                        )),
-                    );
+                    .child(el().w(center_w).child(self.build_header_tree(
+                        rcx,
+                        &center_hdr_nodes,
+                        total_cols,
+                        rcx.max_header_depth,
+                        true,
+                        "hdr-c",
+                    )));
                 hdr_row = hdr_row.child(center_hdr);
                 if !right_indices.is_empty() {
                     hdr_row = hdr_row.child(
                         el().w(right_w)
                             .shrink_by(0.0)
-                            .child(self.build_header_row(rcx, right_indices, total_cols, true, "hdr-r")),
+                            .child(self.build_header_tree(
+                                rcx,
+                                &right_hdr_nodes,
+                                total_cols,
+                                rcx.max_header_depth,
+                                true,
+                                "hdr-r",
+                            )),
                     );
                 }
                 root = root.child(hdr_row);
             }
 
-            let mut left_body = col().w(left_w).shrink_by(0.0).fill(rcx.theme.fill_color_blank);
+            let mut left_body = col()
+                .w(left_w)
+                .shrink_by(0.0)
+                .fill(rcx.theme.fill_color_blank);
             let mut center_body = col().w(center_w);
-            let mut right_body = col().w(right_w).shrink_by(0.0).fill(rcx.theme.fill_color_blank);
+            let mut right_body = col()
+                .w(right_w)
+                .shrink_by(0.0)
+                .fill(rcx.theme.fill_color_blank);
 
             if visible_indices.is_empty() {
                 center_body = center_body.child(build_empty_block(rcx, empty_text));
             } else {
-                for (vis_idx, &data_idx) in visible_indices.iter().enumerate() {
+                for (vis_idx, &entry_idx) in visible_indices.iter().enumerate() {
+                    let entry = &all_entries[entry_idx];
                     if !left_indices.is_empty() {
                         left_body = left_body.child(self.build_data_row(
                             rcx,
                             left_indices,
                             total_cols,
-                            data_idx,
+                            entry,
                             vis_idx,
                             true,
                             "row-l",
@@ -1659,7 +2197,7 @@ impl<T: 'static> Table<T> {
                         rcx,
                         center_indices,
                         total_cols,
-                        data_idx,
+                        entry,
                         vis_idx,
                         true,
                         "row-c",
@@ -1669,7 +2207,7 @@ impl<T: 'static> Table<T> {
                             rcx,
                             right_indices,
                             total_cols,
-                            data_idx,
+                            entry,
                             vis_idx,
                             true,
                             "row-r",
@@ -1816,19 +2354,23 @@ impl<T: 'static> Table<T> {
         }
     }
 
-    fn build_header_row(
+    #[allow(clippy::too_many_arguments)]
+    fn build_header_tree(
         &self,
         rcx: &TableRenderCtx<'_, T>,
-        col_indices: &[usize],
+        nodes: &[HeaderNode],
         total_cols: usize,
+        max_depth: usize,
         fixed_h: bool,
         tag: &str,
     ) -> El {
         let theme = rcx.theme;
-        let m = rcx.metrics;
-        let header_bg = theme.components.table_header_bg_color;
-        let header_fg = theme.text_color_secondary;
-        let border_c = theme.border_color_lighter;
+        let is_group = rcx.max_header_depth > 1;
+        let header_bg = if is_group {
+            theme.fill_color_light
+        } else {
+            theme.components.table_header_bg_color
+        };
 
         let mut hdr = row()
             .key(format!("{}/{tag}", rcx.base_key))
@@ -1837,201 +2379,312 @@ impl<T: 'static> Table<T> {
             .min_w(0.0)
             .shrink_by(0.0)
             .fill(header_bg);
-        if fixed_h {
-            hdr = hdr.h(m.header_h);
+        let total_h = max_depth as f32 * rcx.metrics.header_h;
+        if fixed_h || is_group {
+            hdr = hdr.h(total_h);
         } else {
-            hdr = hdr.min_h(m.header_h);
+            hdr = hdr.min_h(rcx.metrics.header_h);
         }
 
-        for &col_idx in col_indices {
-            let col_def = &self.columns[col_idx];
-            let is_last_col = col_idx + 1 == total_cols;
-            let show_r = rcx.border && !is_last_col;
-            let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
-
-            let mut cell = row()
-                .key(format!("{}/{tag}/{}", rcx.base_key, col_def.key))
-                .role("columnheader")
-                .center_y()
-                .px(m.cell_px)
-                .py(m.cell_py)
-                .fill(header_bg)
-                .border_sides(sides, border_c)
-                .border_layout();
-            if fixed_h {
-                cell = cell.h(m.header_h);
-            } else {
-                cell = cell.min_h(m.header_h);
-            }
-            cell = apply_col_sizing(cell, col_def, fixed_h);
-            cell = apply_align(cell, col_def.effective_header_align());
-
-            match col_def.kind {
-                TableColumnKind::Selection => {
-                    let cb_state =
-                        CheckIndicatorState::from_flags(rcx.all_selected, rcx.some_selected);
-                    let disabled = rcx.selectable_visible_keys.is_empty();
-                    let cb = CheckIndicator::new(cb_state)
-                        .compact(m.check_compact)
-                        .disabled(disabled)
-                        .hover(CheckIndicatorHover::Direct)
-                        .mark_key_prefix(format!("{}/select-all-mark", rcx.base_key))
-                        .build(rcx.cx);
-                    let mut trig = el()
-                        .key(format!("{}/select-all", rcx.base_key))
-                        .role("checkbox")
-                        .label(rcx.cx.locale().table.select_all_label.clone())
-                        .checked(rcx.all_selected)
-                        .w_fit()
-                        .center()
-                        .focusable(!disabled)
-                        .keyboard_focus_only()
-                        .focus_ring(2.0, 1.0, theme.primary.base)
-                        .child(cb);
-                    if disabled {
-                        trig = trig.aria_disabled(true).cursor(Cursor::NotAllowed);
-                    } else {
-                        let store = rcx.cx.store().clone();
-                        let scope = rcx.scope.to_owned();
-                        let base_key = rcx.base_key.to_owned();
-                        let visible_sel = rcx.selectable_visible_keys.to_vec();
-                        let cur_selected = rcx.active_selected.to_vec();
-                        let all_sel = rcx.all_selected;
-                        let controlled = rcx.selection_controlled;
-                        let cb_fn = rcx.on_selection_change.cloned();
-                        trig = trig
-                            .cursor(Cursor::Pointer)
-                            .on_press(TxHandler::from_erased(move |s, tx| {
-                                let mut next = cur_selected.clone();
-                                if all_sel {
-                                    next.retain(|k| !visible_sel.contains(k));
-                                } else {
-                                    for k in &visible_sel {
-                                        if !next.contains(k) {
-                                            next.push(k.clone());
-                                        }
-                                    }
-                                }
-                                if !controlled {
-                                    store.update(
-                                        &scope,
-                                        &base_key,
-                                        TableInternalState::default,
-                                        |st| st.selected_keys = next.clone(),
-                                    );
-                                }
-                                if let Some(f) = &cb_fn {
-                                    f(s, next, tx);
-                                }
-                            }));
-                    }
-                    cell = cell.child(trig);
-                }
-                TableColumnKind::Expand => {}
-                TableColumnKind::Index | TableColumnKind::Data => {
-                    let is_sorted = rcx.active_sort_col == Some(col_def.key.as_str())
-                        && rcx.active_sort_order != TableSortOrder::None;
-                    let label_color = if is_sorted {
-                        theme.primary.base
-                    } else {
-                        header_fg
-                    };
-
-                    let label_node = if let Some(h_render) = &col_def.header_render {
-                        let h_cx = rcx
-                            .cx
-                            .with_scope(&format!("{}/hdr-cell/{}", rcx.base_key, col_def.key));
-                        h_render(&col_def.label, &h_cx)
-                    } else {
-                        let label_style = TextStyle::new(m.font_size, 600.0).lh(m.line_height);
-                        text(col_def.label.clone())
-                            .font(label_style)
-                            .color(label_color)
-                            .truncate()
-                    };
-
-                    if col_def.sortable {
-                        let cur_order = if rcx.active_sort_col == Some(col_def.key.as_str()) {
-                            rcx.active_sort_order
-                        } else {
-                            TableSortOrder::None
-                        };
-                        let up_c = if cur_order == TableSortOrder::Ascending {
-                            theme.primary.base
-                        } else {
-                            theme.text_color_placeholder
-                        };
-                        let down_c = if cur_order == TableSortOrder::Descending {
-                            theme.primary.base
-                        } else {
-                            theme.text_color_placeholder
-                        };
-                        let carets = col()
-                            .w(14.0)
-                            .shrink_by(0.0)
-                            .center()
-                            .child(ElIcon::new(&CARET_TOP).size(9.0).color(up_c).build(rcx.cx))
-                            .child(ElIcon::new(&CARET_BOTTOM).size(9.0).color(down_c).build(rcx.cx));
-
-                        let store = rcx.cx.store().clone();
-                        let scope = rcx.scope.to_owned();
-                        let base_key = rcx.base_key.to_owned();
-                        let col_key = col_def.key.clone();
-                        let controlled = rcx.sort_controlled;
-                        let cb_fn = rcx.on_sort_change.cloned();
-
-                        let sort_btn = row()
-                            .key(format!("{}/sort/{}", rcx.base_key, col_def.key))
-                            .role("button")
-                            .label(rcx.cx.locale().table.format_sort_label(&col_def.label))
-                            .w_fit()
-                            .min_w(0.0)
-                            .gap(2.0)
-                            .center_y()
-                            .cursor(Cursor::Pointer)
-                            .focusable(true)
-                            .keyboard_focus_only()
-                            .focus_ring(2.0, -1.0, theme.primary.base)
-                            .on_press(TxHandler::from_erased(move |s, tx| {
-                                let next_order = cur_order.next();
-                                if !controlled {
-                                    store.update(
-                                        &scope,
-                                        &base_key,
-                                        TableInternalState::default,
-                                        |st| {
-                                            if next_order == TableSortOrder::None {
-                                                st.sort_col = None;
-                                                st.sort_order = TableSortOrder::None;
-                                            } else {
-                                                st.sort_col = Some(col_key.clone());
-                                                st.sort_order = next_order;
-                                            }
-                                        },
-                                    );
-                                }
-                                if let Some(f) = &cb_fn {
-                                    f(s, &col_key, next_order, tx);
-                                }
-                            }))
-                            .child(label_node)
-                            .child(carets);
-                        cell = cell.child(sort_btn);
-                    } else {
-                        cell = cell.child(label_node);
-                    }
-
-                    if !col_def.filters.is_empty() {
-                        cell = cell.child(self.build_filter_control(rcx, col_def));
-                    }
-                }
-            }
-
-            cell = rcx.parts.apply_part(TablePart::HeaderCell, cell, theme);
-            hdr = hdr.child(cell);
+        for node in nodes {
+            hdr = hdr.child(self.build_header_node(
+                rcx, node, total_cols, max_depth, fixed_h, tag, is_group,
+            ));
         }
 
         rcx.parts.apply_part(TablePart::Header, hdr, theme)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_header_node(
+        &self,
+        rcx: &TableRenderCtx<'_, T>,
+        node: &HeaderNode,
+        total_cols: usize,
+        rem_depth: usize,
+        fixed_h: bool,
+        tag: &str,
+        is_group: bool,
+    ) -> El {
+        if node.children.is_empty() {
+            let col_idx = node.leaf_indices[0];
+            return self.build_header_leaf_cell(
+                rcx, col_idx, total_cols, rem_depth, fixed_h, tag, is_group,
+            );
+        }
+
+        let theme = rcx.theme;
+        let m = rcx.metrics;
+        let header_bg = theme.fill_color_light;
+        let border_c = theme.border_color_lighter;
+        let is_last_col = node
+            .leaf_indices
+            .last()
+            .is_some_and(|&last| last + 1 == total_cols);
+        let show_r = rcx.border && !is_last_col;
+        let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
+
+        let label_node = if let Some(h_render) = &node.header_render {
+            let h_cx = rcx
+                .cx
+                .with_scope(&format!("{}/hdr-grp/{}", rcx.base_key, node.key));
+            h_render(&node.label, &h_cx)
+        } else {
+            text(node.label.clone())
+                .font(TextStyle::new(m.font_size, 600.0).lh(m.line_height))
+                .color(theme.text_color_secondary)
+                .truncate()
+        };
+
+        let mut grp_cell = row()
+            .key(format!("{}/{tag}/grp/{}", rcx.base_key, node.key))
+            .role("columnheader")
+            .w_full()
+            .h(m.header_h)
+            .shrink_by(0.0)
+            .center_y()
+            .px(m.cell_px)
+            .py(m.cell_py)
+            .fill(header_bg)
+            .border_sides(sides, border_c)
+            .border_layout();
+        grp_cell = apply_align(grp_cell, node.align);
+        grp_cell = grp_cell.child(label_node);
+        grp_cell = rcx.parts.apply_part(TablePart::HeaderCell, grp_cell, theme);
+
+        let next_depth = rem_depth.saturating_sub(1).max(1);
+        let mut child_row = row().w_full().min_w(0.0).shrink_by(0.0);
+        for child in &node.children {
+            child_row = child_row.child(self.build_header_node(
+                rcx, child, total_cols, next_depth, fixed_h, tag, is_group,
+            ));
+        }
+
+        let wrap = col()
+            .key(format!("{}/{tag}/sub/{}", rcx.base_key, node.key))
+            .h(rem_depth as f32 * m.header_h)
+            .shrink_by(0.0)
+            .child(grp_cell)
+            .child(child_row);
+        apply_cols_sizing(
+            wrap,
+            &node.leaf_indices,
+            rcx.col_flex_specs,
+            rcx.resolved_widths,
+            fixed_h,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_header_leaf_cell(
+        &self,
+        rcx: &TableRenderCtx<'_, T>,
+        col_idx: usize,
+        total_cols: usize,
+        rem_depth: usize,
+        fixed_h: bool,
+        tag: &str,
+        is_group: bool,
+    ) -> El {
+        let theme = rcx.theme;
+        let m = rcx.metrics;
+        let col_def = &self.columns[col_idx];
+        let header_bg = if is_group {
+            theme.fill_color_light
+        } else {
+            theme.components.table_header_bg_color
+        };
+        let header_fg = theme.text_color_secondary;
+        let border_c = theme.border_color_lighter;
+        let is_last_col = col_idx + 1 == total_cols;
+        let show_r = rcx.border && !is_last_col;
+        let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
+
+        let mut cell = row()
+            .key(format!("{}/{tag}/{}", rcx.base_key, col_def.key))
+            .role("columnheader")
+            .center_y()
+            .px(m.cell_px)
+            .py(m.cell_py)
+            .fill(header_bg)
+            .border_sides(sides, border_c)
+            .border_layout();
+        if fixed_h || is_group {
+            cell = cell.h(rem_depth as f32 * m.header_h);
+        } else {
+            cell = cell.min_h(m.header_h);
+        }
+        cell = apply_cols_sizing(
+            cell,
+            &[col_idx],
+            rcx.col_flex_specs,
+            rcx.resolved_widths,
+            fixed_h,
+        );
+        cell = apply_align(cell, col_def.effective_header_align());
+
+        match col_def.kind {
+            TableColumnKind::Selection => {
+                let cb_state =
+                    CheckIndicatorState::from_flags(rcx.all_selected, rcx.some_selected);
+                let disabled = rcx.selectable_visible_keys.is_empty();
+                let cb = CheckIndicator::new(cb_state)
+                    .compact(m.check_compact)
+                    .disabled(disabled)
+                    .hover(CheckIndicatorHover::Direct)
+                    .mark_key_prefix(format!("{}/select-all-mark", rcx.base_key))
+                    .build(rcx.cx);
+                let mut trig = el()
+                    .key(format!("{}/select-all", rcx.base_key))
+                    .role("checkbox")
+                    .label(rcx.cx.locale().table.select_all_label.clone())
+                    .checked(rcx.all_selected)
+                    .w_fit()
+                    .center()
+                    .focusable(!disabled)
+                    .keyboard_focus_only()
+                    .focus_ring(2.0, 1.0, theme.primary.base)
+                    .child(cb);
+                if disabled {
+                    trig = trig.aria_disabled(true).cursor(Cursor::NotAllowed);
+                } else {
+                    let store = rcx.cx.store().clone();
+                    let scope = rcx.scope.to_owned();
+                    let base_key = rcx.base_key.to_owned();
+                    let visible_sel = rcx.selectable_visible_keys.to_vec();
+                    let cur_selected = rcx.active_selected.to_vec();
+                    let all_sel = rcx.all_selected;
+                    let controlled = rcx.selection_controlled;
+                    let cb_fn = rcx.on_selection_change.cloned();
+                    trig = trig
+                        .cursor(Cursor::Pointer)
+                        .on_press(TxHandler::from_erased(move |s, tx| {
+                            let mut next = cur_selected.clone();
+                            if all_sel {
+                                next.retain(|k| !visible_sel.contains(k));
+                            } else {
+                                for k in &visible_sel {
+                                    if !next.contains(k) {
+                                        next.push(k.clone());
+                                    }
+                                }
+                            }
+                            if !controlled {
+                                store.update(
+                                    &scope,
+                                    &base_key,
+                                    TableInternalState::default,
+                                    |st| st.selected_keys = next.clone(),
+                                );
+                            }
+                            if let Some(f) = &cb_fn {
+                                f(s, next, tx);
+                            }
+                        }));
+                }
+                cell = cell.child(trig);
+            }
+            TableColumnKind::Expand => {}
+            TableColumnKind::Index | TableColumnKind::Data => {
+                let is_sorted = rcx.active_sort_col == Some(col_def.key.as_str())
+                    && rcx.active_sort_order != TableSortOrder::None;
+                let label_color = if is_sorted {
+                    theme.primary.base
+                } else {
+                    header_fg
+                };
+
+                let label_node = if let Some(h_render) = &col_def.header_render {
+                    let h_cx = rcx
+                        .cx
+                        .with_scope(&format!("{}/hdr-cell/{}", rcx.base_key, col_def.key));
+                    h_render(&col_def.label, &h_cx)
+                } else {
+                    let label_style = TextStyle::new(m.font_size, 600.0).lh(m.line_height);
+                    text(col_def.label.clone())
+                        .font(label_style)
+                        .color(label_color)
+                        .truncate()
+                };
+
+                if col_def.sortable {
+                    let cur_order = if rcx.active_sort_col == Some(col_def.key.as_str()) {
+                        rcx.active_sort_order
+                    } else {
+                        TableSortOrder::None
+                    };
+                    let up_c = if cur_order == TableSortOrder::Ascending {
+                        theme.primary.base
+                    } else {
+                        theme.text_color_placeholder
+                    };
+                    let down_c = if cur_order == TableSortOrder::Descending {
+                        theme.primary.base
+                    } else {
+                        theme.text_color_placeholder
+                    };
+                    let carets = col()
+                        .w(14.0)
+                        .shrink_by(0.0)
+                        .center()
+                        .child(ElIcon::new(&CARET_TOP).size(9.0).color(up_c).build(rcx.cx))
+                        .child(ElIcon::new(&CARET_BOTTOM).size(9.0).color(down_c).build(rcx.cx));
+
+                    let store = rcx.cx.store().clone();
+                    let scope = rcx.scope.to_owned();
+                    let base_key = rcx.base_key.to_owned();
+                    let col_key = col_def.key.clone();
+                    let controlled = rcx.sort_controlled;
+                    let cb_fn = rcx.on_sort_change.cloned();
+
+                    let sort_btn = row()
+                        .key(format!("{}/sort/{}", rcx.base_key, col_def.key))
+                        .role("button")
+                        .label(rcx.cx.locale().table.format_sort_label(&col_def.label))
+                        .w_fit()
+                        .min_w(0.0)
+                        .gap(2.0)
+                        .center_y()
+                        .cursor(Cursor::Pointer)
+                        .focusable(true)
+                        .keyboard_focus_only()
+                        .focus_ring(2.0, -1.0, theme.primary.base)
+                        .on_press(TxHandler::from_erased(move |s, tx| {
+                            let next_order = cur_order.next();
+                            if !controlled {
+                                store.update(
+                                    &scope,
+                                    &base_key,
+                                    TableInternalState::default,
+                                    |st| {
+                                        if next_order == TableSortOrder::None {
+                                            st.sort_col = None;
+                                            st.sort_order = TableSortOrder::None;
+                                        } else {
+                                            st.sort_col = Some(col_key.clone());
+                                            st.sort_order = next_order;
+                                        }
+                                    },
+                                );
+                            }
+                            if let Some(f) = &cb_fn {
+                                f(s, &col_key, next_order, tx);
+                            }
+                        }))
+                        .child(label_node)
+                        .child(carets);
+                    cell = cell.child(sort_btn);
+                } else {
+                    cell = cell.child(label_node);
+                }
+
+                if !col_def.filters.is_empty() {
+                    cell = cell.child(self.build_filter_control(rcx, col_def));
+                }
+            }
+        }
+
+        rcx.parts.apply_part(TablePart::HeaderCell, cell, theme)
     }
 
     fn build_filter_control(&self, rcx: &TableRenderCtx<'_, T>, col_def: &TableColumn<T>) -> El {
@@ -2313,29 +2966,17 @@ impl<T: 'static> Table<T> {
         rcx: &TableRenderCtx<'_, T>,
         col_indices: &[usize],
         total_cols: usize,
-        data_idx: usize,
+        entry: &RowEntry<T>,
         vis_idx: usize,
         fixed_h: bool,
         tag: &str,
     ) -> El {
         let theme = rcx.theme;
         let m = rcx.metrics;
-        let row_data = &self.data[data_idx];
-        let row_key = &rcx.row_keys[data_idx];
-        let is_current =
-            rcx.highlight_current_row && rcx.active_current == Some(row_key.as_str());
-        let custom_bg = rcx.row_bg.and_then(|f| f(row_data, data_idx));
-        let base_bg = if is_current {
-            theme.primary.light_9
-        } else if let Some(bg) = custom_bg {
-            bg
-        } else if rcx.stripe && vis_idx % 2 == 1 {
-            theme.fill_color_lighter
-        } else {
-            theme.fill_color_blank
-        };
+        let row_data = entry.row_ref.get();
+        let row_key = &entry.key;
+        let base_bg = row_base_bg(rcx, row_data, entry.orig_idx, row_key, vis_idx);
         let hover_bg = theme.components.table_row_hover_bg_color;
-        let border_c = theme.border_color_lighter;
 
         let mut row_el = row()
             .key(format!("{}/{tag}/{row_key}", rcx.base_key))
@@ -2350,229 +2991,682 @@ impl<T: 'static> Table<T> {
         } else {
             row_el = row_el.min_h(m.row_h);
         }
-
-        if rcx.highlight_current_row || rcx.on_row_click.is_some() {
-            let store = rcx.cx.store().clone();
-            let scope = rcx.scope.to_owned();
-            let base_key = rcx.base_key.to_owned();
-            let rk = row_key.clone();
-            let hl = rcx.highlight_current_row;
-            let cur_ctrl = rcx.current_controlled;
-            let cb_cur = rcx.on_current_change.cloned();
-            let cb_click = rcx.on_row_click.cloned();
-            row_el = row_el
-                .cursor(Cursor::Pointer)
-                .on_press(TxHandler::from_erased(move |mut s, tx| {
-                    if hl && !cur_ctrl {
-                        store.update(&scope, &base_key, TableInternalState::default, |st| {
-                            st.current_row_key = Some(rk.clone());
-                        });
-                    }
-                    if let Some(f) = &cb_cur {
-                        f(s.reborrow(), Some(rk.clone()), tx);
-                    }
-                    if let Some(f) = &cb_click {
-                        f(s, rk.clone(), data_idx, tx);
-                    }
-                }));
-        }
+        row_el = attach_row_click(rcx, row_el, row_key, entry.orig_idx);
 
         for &col_idx in col_indices {
-            let col_def = &self.columns[col_idx];
-            let is_last_col = col_idx + 1 == total_cols;
-            let show_r = rcx.border && !is_last_col;
-            let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
+            let cell = self.build_cell(
+                rcx,
+                entry,
+                vis_idx,
+                col_idx,
+                col_idx + 1,
+                total_cols,
+                1,
+                fixed_h,
+                false,
+                None,
+                tag,
+            );
+            row_el = row_el.child(cell);
+        }
 
-            let mut cell = row()
-                .key(format!("{}/{tag}/{row_key}/{}", rcx.base_key, col_def.key))
-                .role("cell")
-                .center_y()
-                .px(m.cell_px)
-                .py(m.cell_py)
-                .border_sides(sides, border_c)
-                .border_layout();
-            if fixed_h {
-                cell = cell.h(m.row_h);
-            } else {
-                cell = cell.min_h(m.row_h);
+        rcx.parts.apply_part(TablePart::Row, row_el, theme)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_span_bands(
+        &self,
+        rcx: &TableRenderCtx<'_, T>,
+        all_entries: &[RowEntry<T>],
+        visible_indices: &[usize],
+        span_fn: &TableSpanFn<T>,
+        tag: &str,
+    ) -> El {
+        let n_rows = visible_indices.len();
+        let n_cols = self.columns.len();
+        let mut grid = vec![vec![(1_usize, 1_usize); n_cols]; n_rows];
+        for r in 0..n_rows {
+            let entry = &all_entries[visible_indices[r]];
+            for c in 0..n_cols {
+                let (rs, cs) = span_fn(entry.row_ref.get(), &self.columns[c], r, c);
+                let rs = rs.min(n_rows - r);
+                let cs = cs.min(n_cols - c);
+                grid[r][c] = (rs, cs);
             }
-            cell = apply_col_sizing(cell, col_def, fixed_h);
-            cell = apply_align(cell, col_def.align);
+        }
 
-            match col_def.kind {
-                TableColumnKind::Selection => {
-                    let is_sel = rcx.active_selected.contains(row_key);
-                    let enabled = rcx.row_selectable_flags[data_idx];
-                    let cb = CheckIndicator::new(CheckIndicatorState::from_flags(is_sel, false))
-                        .compact(m.check_compact)
-                        .disabled(!enabled)
-                        .hover(CheckIndicatorHover::Direct)
-                        .mark_key_prefix(format!("{}/sel/{row_key}-mark", rcx.base_key))
-                        .build(rcx.cx);
-                    let mut trig = el()
-                        .key(format!("{}/sel/{row_key}", rcx.base_key))
-                        .role("checkbox")
-                        .label(rcx.cx.locale().table.select_row_label.clone())
-                        .checked(is_sel)
-                        .w_fit()
-                        .center()
-                        .focusable(enabled)
-                        .keyboard_focus_only()
-                        .focus_ring(2.0, 1.0, theme.primary.base)
-                        .child(cb);
-                    if !enabled {
-                        trig = trig.aria_disabled(true).cursor(Cursor::NotAllowed);
-                    } else {
-                        let store = rcx.cx.store().clone();
-                        let scope = rcx.scope.to_owned();
-                        let base_key = rcx.base_key.to_owned();
-                        let rk = row_key.clone();
-                        let cur_sel = rcx.active_selected.to_vec();
-                        let controlled = rcx.selection_controlled;
-                        let cb_fn = rcx.on_selection_change.cloned();
-                        trig = trig
-                            .cursor(Cursor::Pointer)
-                            .on_press(TxHandler::from_erased(move |s, tx| {
-                                let mut next = cur_sel.clone();
-                                if let Some(pos) = next.iter().position(|k| k == &rk) {
-                                    next.remove(pos);
-                                } else {
-                                    next.push(rk.clone());
-                                }
-                                if !controlled {
-                                    store.update(
-                                        &scope,
-                                        &base_key,
-                                        TableInternalState::default,
-                                        |st| st.selected_keys = next.clone(),
-                                    );
-                                }
-                                if let Some(f) = &cb_fn {
-                                    f(s, next, tx);
-                                }
-                            }));
+        let mut bands = col().w_full().min_w(0.0);
+        let mut r_start = 0;
+        while r_start < n_rows {
+            let mut r_end = r_start + 1;
+            let mut changed = true;
+            while changed {
+                changed = false;
+                for r in r_start..r_end {
+                    for c in 0..n_cols {
+                        let (rs, cs) = grid[r][c];
+                        if rs > 0 && cs > 0 && r + rs > r_end {
+                            r_end = r + rs;
+                            changed = true;
+                        }
                     }
-                    cell = cell.child(trig);
                 }
-                TableColumnKind::Expand => {
-                    let can_expand = rcx
-                        .row_expandable
-                        .is_none_or(|f| f(row_data, data_idx));
-                    let is_expanded = rcx.active_expanded.contains(row_key);
-                    let arrow_fg = if can_expand {
-                        theme.text_color_regular
-                    } else {
-                        theme.text_color_disabled
-                    };
-                    let lbl = if is_expanded {
-                        rcx.cx.locale().table.collapse_row_label.clone()
-                    } else {
-                        rcx.cx.locale().table.expand_row_label.clone()
-                    };
-                    let mut btn = el()
-                        .key(format!("{}/expand-btn/{row_key}", rcx.base_key))
-                        .role("button")
-                        .label(lbl)
-                        .expanded(is_expanded)
-                        .w(23.0)
-                        .h(23.0)
-                        .radius(theme.border_radius_small)
-                        .center()
-                        .focusable(can_expand)
-                        .keyboard_focus_only()
-                        .focus_ring(2.0, -1.0, theme.primary.base)
-                        .child(
-                            ElIcon::new(&ARROW_RIGHT)
-                                .size(12.0)
-                                .color(arrow_fg)
-                                .rotate(if is_expanded { 90.0 } else { 0.0 })
-                                .build(rcx.cx),
+            }
+            bands = bands.child(self.build_span_region(
+                rcx,
+                all_entries,
+                visible_indices,
+                &grid,
+                r_start,
+                r_end,
+                0,
+                n_cols,
+                n_cols,
+                tag,
+            ));
+            r_start = r_end;
+        }
+        bands
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_span_region(
+        &self,
+        rcx: &TableRenderCtx<'_, T>,
+        all_entries: &[RowEntry<T>],
+        visible_indices: &[usize],
+        grid: &[Vec<(usize, usize)>],
+        r0: usize,
+        r1: usize,
+        c0: usize,
+        c1: usize,
+        total_cols: usize,
+        tag: &str,
+    ) -> El {
+        let theme = rcx.theme;
+        let m = rcx.metrics;
+
+        // Single row base case: render standard horizontal row of visible cells in [c0..c1).
+        if r1 - r0 == 1 {
+            let entry = &all_entries[visible_indices[r0]];
+            let base_bg = row_base_bg(rcx, entry.row_ref.get(), entry.orig_idx, &entry.key, r0);
+            let mut r_el = row()
+                .key(format!("{}/{tag}/band-{r0}-{c0}-{c1}", rcx.base_key))
+                .role("row")
+                .w_full()
+                .h(m.row_h)
+                .shrink_by(0.0)
+                .fill(base_bg)
+                .hover_fill(theme.components.table_row_hover_bg_color);
+            r_el = attach_row_click(rcx, r_el, &entry.key, entry.orig_idx);
+            for c in c0..c1 {
+                let (rs, cs) = grid[r0][c];
+                if rs == 0 || cs == 0 {
+                    continue;
+                }
+                let c_end = (c + cs).min(c1);
+                r_el = r_el.child(self.build_cell(
+                    rcx, entry, r0, c, c_end, total_cols, 1, true, false, None, tag,
+                ));
+            }
+            return rcx.parts.apply_part(TablePart::Row, r_el, theme);
+        }
+
+        // Single spanned cell covering the entire region.
+        let (top_rs, top_cs) = grid[r0][c0];
+        if top_rs == r1 - r0 && top_cs == c1 - c0 {
+            let entry = &all_entries[visible_indices[r0]];
+            let base_bg = row_base_bg(rcx, entry.row_ref.get(), entry.orig_idx, &entry.key, r0);
+            let mut cell = self.build_cell(
+                rcx,
+                entry,
+                r0,
+                c0,
+                c1,
+                total_cols,
+                top_rs,
+                true,
+                true,
+                Some(base_bg),
+                tag,
+            );
+            cell = attach_row_click(rcx, cell, &entry.key, entry.orig_idx);
+            return cell;
+        }
+
+        // Try horizontal cut first.
+        for rm in (r0 + 1)..r1 {
+            let mut clean = true;
+            'hc: for r in r0..rm {
+                for c in c0..c1 {
+                    let (rs, cs) = grid[r][c];
+                    if rs > 0 && cs > 0 && r + rs > rm {
+                        clean = false;
+                        break 'hc;
+                    }
+                }
+            }
+            if clean {
+                let mut stack = col()
+                    .key(format!("{}/{tag}/hcut-{r0}-{r1}-{c0}-{c1}", rcx.base_key))
+                    .w_full()
+                    .h((r1 - r0) as f32 * m.row_h)
+                    .shrink_by(0.0);
+                stack = stack.child(self.build_span_region(
+                    rcx,
+                    all_entries,
+                    visible_indices,
+                    grid,
+                    r0,
+                    rm,
+                    c0,
+                    c1,
+                    total_cols,
+                    tag,
+                ));
+                stack = stack.child(self.build_span_region(
+                    rcx,
+                    all_entries,
+                    visible_indices,
+                    grid,
+                    rm,
+                    r1,
+                    c0,
+                    c1,
+                    total_cols,
+                    tag,
+                ));
+                return stack;
+            }
+        }
+
+        // Try vertical cut next.
+        for cm in (c0 + 1)..c1 {
+            let mut clean = true;
+            'vc: for r in r0..r1 {
+                for c in c0..cm {
+                    let (rs, cs) = grid[r][c];
+                    if rs > 0 && cs > 0 && c + cs > cm {
+                        clean = false;
+                        break 'vc;
+                    }
+                }
+            }
+            if clean {
+                let left_cols: Vec<usize> = (c0..cm).collect();
+                let right_cols: Vec<usize> = (cm..c1).collect();
+                let left_strip = apply_cols_sizing(
+                    self.build_span_region(
+                        rcx,
+                        all_entries,
+                        visible_indices,
+                        grid,
+                        r0,
+                        r1,
+                        c0,
+                        cm,
+                        total_cols,
+                        tag,
+                    ),
+                    &left_cols,
+                    rcx.col_flex_specs,
+                    rcx.resolved_widths,
+                    false,
+                );
+                let right_strip = apply_cols_sizing(
+                    self.build_span_region(
+                        rcx,
+                        all_entries,
+                        visible_indices,
+                        grid,
+                        r0,
+                        r1,
+                        cm,
+                        c1,
+                        total_cols,
+                        tag,
+                    ),
+                    &right_cols,
+                    rcx.col_flex_specs,
+                    rcx.resolved_widths,
+                    false,
+                );
+                return row()
+                    .key(format!("{}/{tag}/vcut-{r0}-{r1}-{c0}-{c1}", rcx.base_key))
+                    .w_full()
+                    .h((r1 - r0) as f32 * m.row_h)
+                    .shrink_by(0.0)
+                    .child(left_strip)
+                    .child(right_strip);
+            }
+        }
+
+        // Rare non-guillotineable overlapping span fallback using absolute coordinates.
+        let total_h = (r1 - r0) as f32 * m.row_h;
+        let mut wrap = el()
+            .key(format!("{}/{tag}/abs-{r0}-{r1}-{c0}-{c1}", rcx.base_key))
+            .w_full()
+            .h(total_h)
+            .shrink_by(0.0);
+        for r in r0..r1 {
+            let entry = &all_entries[visible_indices[r]];
+            let base_bg = row_base_bg(rcx, entry.row_ref.get(), entry.orig_idx, &entry.key, r);
+            for c in c0..c1 {
+                let (rs, cs) = grid[r][c];
+                if rs == 0 || cs == 0 {
+                    continue;
+                }
+                let c_end = (c + cs).min(c1);
+                let x_off = rcx
+                    .resolved_widths
+                    .map_or(0.0, |rw| rw[c0..c].iter().sum::<f32>());
+                let y_off = (r - r0) as f32 * m.row_h;
+                let mut cell = self.build_cell(
+                    rcx,
+                    entry,
+                    r,
+                    c,
+                    c_end,
+                    total_cols,
+                    rs,
+                    true,
+                    true,
+                    Some(base_bg),
+                    tag,
+                );
+                cell = attach_row_click(rcx, cell, &entry.key, entry.orig_idx);
+                wrap = wrap.child(cell.pin(Some(x_off), Some(y_off), None, None));
+            }
+        }
+        wrap
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build_cell(
+        &self,
+        rcx: &TableRenderCtx<'_, T>,
+        entry: &RowEntry<T>,
+        vis_idx: usize,
+        col_idx: usize,
+        col_end: usize,
+        total_cols: usize,
+        rowspan: usize,
+        fixed_h: bool,
+        standalone_span: bool,
+        span_bg: Option<Color>,
+        tag: &str,
+    ) -> El {
+        let theme = rcx.theme;
+        let m = rcx.metrics;
+        let col_def = &self.columns[col_idx];
+        let row_data = entry.row_ref.get();
+        let row_key = &entry.key;
+        let is_last_col = col_end == total_cols;
+        let show_r = rcx.border && !is_last_col;
+        let sides = [0.0, if show_r { 1.0 } else { 0.0 }, 1.0, 0.0];
+        let border_c = theme.border_color_lighter;
+
+        let cell_key = format!("{}/{tag}/{row_key}/{}", rcx.base_key, col_def.key);
+        let mut cell = row()
+            .key(cell_key.clone())
+            .role("cell")
+            .center_y()
+            .px(m.cell_px)
+            .py(m.cell_py)
+            .border_sides(sides, border_c)
+            .border_layout();
+        if let Some(bg) = span_bg {
+            cell = cell
+                .fill(bg)
+                .hover_fill(theme.components.table_row_hover_bg_color);
+        }
+        if fixed_h || standalone_span {
+            cell = cell.h(rowspan as f32 * m.row_h);
+        } else {
+            cell = cell.min_h(m.row_h);
+        }
+        let span_indices: Vec<usize> = (col_idx..col_end).collect();
+        cell = apply_cols_sizing(
+            cell,
+            &span_indices,
+            rcx.col_flex_specs,
+            rcx.resolved_widths,
+            fixed_h && !standalone_span,
+        );
+        cell = apply_align(cell, col_def.align);
+
+        let eff_overflow = col_def
+            .show_overflow_tooltip
+            .unwrap_or(rcx.show_overflow_tooltip);
+        if eff_overflow {
+            cell = cell.min_w(0.0).clip_x();
+        }
+        let mut plain_cell_text = String::new();
+
+        match col_def.kind {
+            TableColumnKind::Selection => {
+                let (is_sel, is_indet) = if rcx.has_tree && !rcx.check_strictly {
+                    compute_tree_check_state(row_key, rcx.active_selected, rcx.sel_graph)
+                } else {
+                    (rcx.active_selected.contains(row_key), false)
+                };
+                let enabled = entry.selectable;
+                let cb = CheckIndicator::new(CheckIndicatorState::from_flags(is_sel, is_indet))
+                    .compact(m.check_compact)
+                    .disabled(!enabled)
+                    .hover(CheckIndicatorHover::Direct)
+                    .mark_key_prefix(format!("{}/sel/{row_key}-mark", rcx.base_key))
+                    .build(rcx.cx);
+                let mut trig = el()
+                    .key(format!("{}/sel/{row_key}", rcx.base_key))
+                    .role("checkbox")
+                    .label(rcx.cx.locale().table.select_row_label.clone())
+                    .checked(is_sel)
+                    .w_fit()
+                    .center()
+                    .focusable(enabled)
+                    .keyboard_focus_only()
+                    .focus_ring(2.0, 1.0, theme.primary.base)
+                    .child(cb);
+                if !enabled {
+                    trig = trig.aria_disabled(true).cursor(Cursor::NotAllowed);
+                } else {
+                    let store = rcx.cx.store().clone();
+                    let scope = rcx.scope.to_owned();
+                    let base_key = rcx.base_key.to_owned();
+                    let rk = row_key.clone();
+                    let cur_sel = rcx.active_selected.to_vec();
+                    let controlled = rcx.selection_controlled;
+                    let cb_fn = rcx.on_selection_change.cloned();
+                    let graph = Rc::clone(rcx.sel_graph);
+                    let strict = rcx.check_strictly || !rcx.has_tree;
+                    trig = trig
+                        .cursor(Cursor::Pointer)
+                        .on_press(TxHandler::from_erased(move |s, tx| {
+                            let next =
+                                toggle_tree_selection(&rk, &cur_sel, is_sel, &graph, strict);
+                            if !controlled {
+                                store.update(
+                                    &scope,
+                                    &base_key,
+                                    TableInternalState::default,
+                                    |st| st.selected_keys = next.clone(),
+                                );
+                            }
+                            if let Some(f) = &cb_fn {
+                                f(s, next, tx);
+                            }
+                        }));
+                }
+                cell = cell.child(trig);
+            }
+            TableColumnKind::Expand => {
+                let can_expand = rcx
+                    .row_expandable
+                    .is_none_or(|f| f(row_data, entry.orig_idx));
+                let is_expanded = rcx.active_expanded.contains(row_key);
+                let arrow_fg = if can_expand {
+                    theme.text_color_regular
+                } else {
+                    theme.text_color_disabled
+                };
+                let lbl = if is_expanded {
+                    rcx.cx.locale().table.collapse_row_label.clone()
+                } else {
+                    rcx.cx.locale().table.expand_row_label.clone()
+                };
+                let mut btn = el()
+                    .key(format!("{}/expand-btn/{row_key}", rcx.base_key))
+                    .role("button")
+                    .label(lbl)
+                    .expanded(is_expanded)
+                    .w(23.0)
+                    .h(23.0)
+                    .radius(theme.border_radius_small)
+                    .center()
+                    .focusable(can_expand)
+                    .keyboard_focus_only()
+                    .focus_ring(2.0, -1.0, theme.primary.base)
+                    .child(
+                        ElIcon::new(&ARROW_RIGHT)
+                            .size(12.0)
+                            .color(arrow_fg)
+                            .rotate(if is_expanded { 90.0 } else { 0.0 })
+                            .build(rcx.cx),
+                    );
+                if !can_expand {
+                    btn = btn.aria_disabled(true).cursor(Cursor::NotAllowed);
+                } else {
+                    let store = rcx.cx.store().clone();
+                    let scope = rcx.scope.to_owned();
+                    let base_key = rcx.base_key.to_owned();
+                    let rk = row_key.clone();
+                    let controlled = rcx.expand_controlled;
+                    let cb_fn = rcx.on_expand_change.cloned();
+                    btn = btn
+                        .cursor(Cursor::Pointer)
+                        .hover_fill(theme.fill_color_light)
+                        .on_press(TxHandler::from_erased(move |s, tx| {
+                            let next_expanded = !is_expanded;
+                            if !controlled {
+                                store.update(
+                                    &scope,
+                                    &base_key,
+                                    TableInternalState::default,
+                                    |st| {
+                                        if next_expanded {
+                                            if !st.expanded_keys.contains(&rk) {
+                                                st.expanded_keys.push(rk.clone());
+                                            }
+                                        } else {
+                                            st.expanded_keys.retain(|k| k != &rk);
+                                        }
+                                    },
+                                );
+                            }
+                            if let Some(f) = &cb_fn {
+                                f(s, rk.clone(), next_expanded, tx);
+                            }
+                        }));
+                }
+                cell = cell.child(btn);
+            }
+            TableColumnKind::Index => {
+                let lbl = col_def
+                    .index_method
+                    .as_ref()
+                    .map_or_else(|| (vis_idx + 1).to_string(), |f| f(vis_idx));
+                cell = cell.child(
+                    text(lbl)
+                        .font(theme.font_tabular(m.font_size).lh(m.line_height))
+                        .color(theme.text_color_regular),
+                );
+            }
+            TableColumnKind::Data => {
+                // Inject tree indentation + expand/loading icon in the first data column.
+                if rcx.has_tree && rcx.first_data_col_idx == Some(col_idx) {
+                    let indent_w = entry.level as f32 * rcx.tree_indent;
+                    if indent_w > 0.0 {
+                        cell = cell.child(el().w(indent_w).shrink_by(0.0));
+                    }
+                    if entry.is_loading {
+                        cell = cell.child(
+                            el().key(format!("{}/tree-loading/{row_key}", rcx.base_key))
+                                .w(20.0)
+                                .h(20.0)
+                                .shrink_by(0.0)
+                                .center()
+                                .child(
+                                    ElIcon::new(&LOADING)
+                                        .size(12.0)
+                                        .color(theme.primary.base)
+                                        .build(rcx.cx),
+                                ),
                         );
-                    if !can_expand {
-                        btn = btn.aria_disabled(true).cursor(Cursor::NotAllowed);
-                    } else {
+                    } else if entry.has_children {
+                        let is_expanded = rcx.active_expanded.contains(row_key);
+                        let lbl = if is_expanded {
+                            rcx.cx.locale().table.collapse_row_label.clone()
+                        } else {
+                            rcx.cx.locale().table.expand_row_label.clone()
+                        };
                         let store = rcx.cx.store().clone();
                         let scope = rcx.scope.to_owned();
                         let base_key = rcx.base_key.to_owned();
                         let rk = row_key.clone();
                         let controlled = rcx.expand_controlled;
                         let cb_fn = rcx.on_expand_change.cloned();
-                        btn = btn
+                        let need_lazy_load = !entry.is_loaded && rcx.load_fn.is_some();
+                        let load_fn = rcx.load_fn.cloned();
+                        let load_delay_ms = rcx.load_delay_ms;
+                        let loaded_cache_key = rcx.loaded_cache_key.to_owned();
+                        let row_ref = entry.row_ref.clone();
+                        let level = entry.level;
+
+                        let tree_btn = el()
+                            .key(format!("{}/tree-expand/{row_key}", rcx.base_key))
+                            .role("button")
+                            .label(lbl)
+                            .expanded(is_expanded)
+                            .w(20.0)
+                            .h(20.0)
+                            .shrink_by(0.0)
+                            .radius(theme.border_radius_small)
+                            .center()
                             .cursor(Cursor::Pointer)
+                            .focusable(true)
+                            .keyboard_focus_only()
+                            .focus_ring(2.0, -1.0, theme.primary.base)
                             .hover_fill(theme.fill_color_light)
                             .on_press(TxHandler::from_erased(move |s, tx| {
-                                let next_expanded = !is_expanded;
-                                if !controlled {
-                                    store.update(
-                                        &scope,
-                                        &base_key,
-                                        TableInternalState::default,
-                                        |st| {
-                                            if next_expanded {
-                                                if !st.expanded_keys.contains(&rk) {
-                                                    st.expanded_keys.push(rk.clone());
-                                                }
-                                            } else {
-                                                st.expanded_keys.retain(|k| k != &rk);
+                                if !is_expanded && need_lazy_load {
+                                    if let Some(loader) = &load_fn {
+                                        if load_delay_ms == 0 {
+                                            let children =
+                                                Rc::new(loader(row_ref.get(), &rk, level));
+                                            store.update(
+                                                &scope,
+                                                &loaded_cache_key,
+                                                TreeLoadedCache::<T>::default,
+                                                |c| {
+                                                    c.children.insert(rk.clone(), children);
+                                                },
+                                            );
+                                            if !controlled {
+                                                store.update(
+                                                    &scope,
+                                                    &base_key,
+                                                    TableInternalState::default,
+                                                    |st| {
+                                                        if !st.expanded_keys.contains(&rk) {
+                                                            st.expanded_keys.push(rk.clone());
+                                                        }
+                                                    },
+                                                );
                                             }
-                                        },
-                                    );
-                                }
-                                if let Some(f) = &cb_fn {
-                                    f(s, rk.clone(), next_expanded, tx);
-                                }
-                            }));
-                    }
-                    cell = cell.child(btn);
-                }
-                TableColumnKind::Index => {
-                    let lbl = col_def
-                        .index_method
-                        .as_ref()
-                        .map_or_else(|| (vis_idx + 1).to_string(), |f| f(vis_idx));
-                    cell = cell.child(
-                        text(lbl)
-                            .font(theme.font_tabular(m.font_size).lh(m.line_height))
-                            .color(theme.text_color_regular),
-                    );
-                }
-                TableColumnKind::Data => {
-                    if let Some(render_fn) = &col_def.render {
-                        let cell_cx = rcx.cx.with_scope(&format!(
-                            "{}/cell/{row_key}/{}",
-                            rcx.base_key, col_def.key
-                        ));
-                        cell = cell.child(render_fn(row_data, data_idx, &cell_cx));
-                    } else {
-                        let txt = col_def.extract_text(row_data, data_idx);
-                        let style = if col_def.tabular || col_def.align == TableColumnAlign::Right {
-                            theme.font_tabular(m.font_size).lh(m.line_height)
-                        } else {
-                            theme
-                                .size_font(if m.check_compact {
-                                    ComponentSize::Small
+                                            if let Some(f) = &cb_fn {
+                                                f(s, rk.clone(), true, tx);
+                                            }
+                                        } else {
+                                            let dur = Duration::from_millis(load_delay_ms);
+                                            let deadline = Instant::now() + dur;
+                                            store.update(
+                                                &scope,
+                                                &base_key,
+                                                TableInternalState::default,
+                                                |st| {
+                                                    st.loading_deadlines
+                                                        .insert(rk.clone(), deadline);
+                                                },
+                                            );
+                                            tx.wake_after_key(
+                                                table_wake_key(&scope, &base_key, &rk),
+                                                dur,
+                                            );
+                                        }
+                                    }
                                 } else {
-                                    ComponentSize::Default
-                                })
-                                .lh(m.line_height)
-                        };
-                        let mut t = text(txt.clone()).font(style).color(theme.text_color_regular);
-                        if col_def.show_overflow_tooltip {
-                            t = t.truncate().shrink_by(0.0).clip_x();
-                            cell = cell.help(txt);
-                        } else {
-                            t = t.wrap();
-                        }
-                        cell = cell.child(t);
+                                    let next_expanded = !is_expanded;
+                                    if !controlled {
+                                        store.update(
+                                            &scope,
+                                            &base_key,
+                                            TableInternalState::default,
+                                            |st| {
+                                                if next_expanded {
+                                                    if !st.expanded_keys.contains(&rk) {
+                                                        st.expanded_keys.push(rk.clone());
+                                                    }
+                                                } else {
+                                                    st.expanded_keys.retain(|k| k != &rk);
+                                                }
+                                            },
+                                        );
+                                    }
+                                    if let Some(f) = &cb_fn {
+                                        f(s, rk.clone(), next_expanded, tx);
+                                    }
+                                }
+                            }))
+                            .child(
+                                ElIcon::new(&ARROW_RIGHT)
+                                    .size(12.0)
+                                    .color(theme.text_color_regular)
+                                    .rotate(if is_expanded { 90.0 } else { 0.0 })
+                                    .build(rcx.cx),
+                            );
+                        cell = cell.child(tree_btn);
+                    } else {
+                        // `.el-table__placeholder` (20px) keeps leaf text aligned with sibling parents.
+                        cell = cell.child(el().w(20.0).shrink_by(0.0));
                     }
+                }
+
+                plain_cell_text = col_def.extract_text(row_data, entry.orig_idx);
+                if let Some(render_fn) = &col_def.render {
+                    let cell_cx = rcx.cx.with_scope(&format!(
+                        "{}/cell/{row_key}/{}",
+                        rcx.base_key, col_def.key
+                    ));
+                    cell = cell.child(render_fn(row_data, entry.orig_idx, &cell_cx));
+                } else {
+                    let style = if col_def.tabular || col_def.align == TableColumnAlign::Right {
+                        theme.font_tabular(m.font_size).lh(m.line_height)
+                    } else {
+                        theme
+                            .size_font(if m.check_compact {
+                                ComponentSize::Small
+                            } else {
+                                ComponentSize::Default
+                            })
+                            .lh(m.line_height)
+                    };
+                    let mut t = text(plain_cell_text.clone())
+                        .font(style)
+                        .color(theme.text_color_regular);
+                    if eff_overflow {
+                        t = t.min_w(0.0).shrink_by(1.0).truncate().clip_x();
+                    } else {
+                        t = t.min_w(0.0).shrink_by(1.0).wrap();
+                    }
+                    cell = cell.child(t);
                 }
             }
-
-            cell = rcx.parts.apply_part(TablePart::Cell, cell, theme);
-            row_el = row_el.child(cell);
         }
 
-        rcx.parts.apply_part(TablePart::Row, row_el, theme)
+        if eff_overflow && col_def.kind == TableColumnKind::Data {
+            cell = attach_overflow_tooltip(
+                rcx,
+                cell,
+                &cell_key,
+                col_def,
+                row_data,
+                &plain_cell_text,
+                entry.orig_idx,
+            );
+        }
+
+        rcx.parts.apply_part(TablePart::Cell, cell, theme)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -2645,7 +3739,13 @@ impl<T: 'static> Table<T> {
             } else {
                 cell = cell.min_h(m.row_h);
             }
-            cell = apply_col_sizing(cell, col_def, fixed_h);
+            cell = apply_cols_sizing(
+                cell,
+                &[col_idx],
+                rcx.col_flex_specs,
+                rcx.resolved_widths,
+                fixed_h,
+            );
             cell = apply_align(cell, col_def.align);
             sum_row = sum_row.child(cell);
         }
@@ -2671,8 +3771,6 @@ struct TableRenderCtx<'a, T: 'static> {
     all_selected: bool,
     some_selected: bool,
     selectable_visible_keys: &'a [String],
-    row_keys: &'a [String],
-    row_selectable_flags: &'a [bool],
     filters: &'a BTreeMap<String, Vec<String>>,
     open_filter_col: Option<&'a str>,
     draft_filter_values: &'a [String],
@@ -2680,6 +3778,21 @@ struct TableRenderCtx<'a, T: 'static> {
     sort_controlled: bool,
     expand_controlled: bool,
     current_controlled: bool,
+    show_overflow_tooltip: bool,
+    tooltip_formatter: Option<&'a TableTooltipFormatterFn<T>>,
+    span_method: Option<&'a TableSpanFn<T>>,
+    header_tree: &'a [HeaderNode],
+    max_header_depth: usize,
+    col_flex_specs: &'a [ColFlexSpec],
+    resolved_widths: Option<&'a [f32]>,
+    has_tree: bool,
+    tree_indent: f32,
+    check_strictly: bool,
+    first_data_col_idx: Option<usize>,
+    sel_graph: &'a Rc<BTreeMap<String, TreeSelectionNode>>,
+    load_fn: Option<&'a TableLoadFn<T>>,
+    load_delay_ms: u64,
+    loaded_cache_key: &'a str,
     row_expandable: Option<&'a TableRowExpandableFn<T>>,
     expand_render: Option<&'a TableExpandRenderFn<T>>,
     row_bg: Option<&'a TableRowBgFn<T>>,
@@ -2692,14 +3805,639 @@ struct TableRenderCtx<'a, T: 'static> {
     parts: &'a PartModifiers<TablePart>,
 }
 
-fn apply_col_sizing<T: 'static>(cell: El, col_def: &TableColumn<T>, fixed_layout: bool) -> El {
-    if let Some(w) = col_def.width {
-        cell.w(w).shrink_by(0.0)
-    } else if fixed_layout {
-        cell.w(col_def.min_width).shrink_by(0.0)
-    } else {
-        cell.grow(1.0).min_w(col_def.min_width)
+fn has_col_kind<T: 'static>(cols: &[TableColumn<T>], kind: TableColumnKind) -> bool {
+    cols.iter()
+        .any(|c| c.kind == kind || has_col_kind(&c.children, kind))
+}
+
+fn flatten_columns<T: 'static>(
+    raw_cols: Vec<TableColumn<T>>,
+    inherited_fixed: Option<TableColumnFixed>,
+) -> (Vec<HeaderNode>, Vec<TableColumn<T>>, usize) {
+    let mut leaves = Vec::new();
+    let nodes = flatten_columns_into(raw_cols, inherited_fixed, &mut leaves);
+    let max_depth = nodes.iter().map(HeaderNode::depth).max().unwrap_or(1);
+    (nodes, leaves, max_depth)
+}
+
+fn flatten_columns_into<T: 'static>(
+    raw_cols: Vec<TableColumn<T>>,
+    inherited_fixed: Option<TableColumnFixed>,
+    leaves: &mut Vec<TableColumn<T>>,
+) -> Vec<HeaderNode> {
+    let mut out = Vec::with_capacity(raw_cols.len());
+    for mut col in raw_cols {
+        let eff_fixed = col.fixed.or(inherited_fixed);
+        if col.children.is_empty() {
+            let idx = leaves.len();
+            col.fixed = eff_fixed;
+            let align = col.effective_header_align();
+            let node = HeaderNode {
+                key: col.key.clone(),
+                label: col.label.clone(),
+                align,
+                header_render: col.header_render.clone(),
+                fixed: eff_fixed,
+                leaf_indices: vec![idx],
+                children: Vec::new(),
+            };
+            leaves.push(col);
+            out.push(node);
+        } else {
+            let raw_children = std::mem::take(&mut col.children);
+            let child_nodes = flatten_columns_into(raw_children, eff_fixed, leaves);
+            let leaf_indices: Vec<usize> = child_nodes
+                .iter()
+                .flat_map(|n| n.leaf_indices.iter().copied())
+                .collect();
+            let grp_align = col.header_align.unwrap_or(TableColumnAlign::Center);
+            out.push(HeaderNode {
+                key: if col.key.is_empty() {
+                    col.label.clone()
+                } else {
+                    col.key.clone()
+                },
+                label: col.label,
+                align: grp_align,
+                header_render: col.header_render,
+                fixed: eff_fixed,
+                leaf_indices,
+                children: child_nodes,
+            });
+        }
     }
+    out
+}
+
+fn filter_header_nodes(nodes: &[HeaderNode], side: Option<TableColumnFixed>) -> Vec<HeaderNode> {
+    let mut out = Vec::new();
+    for node in nodes {
+        if node.children.is_empty() {
+            if node.fixed == side {
+                out.push(node.clone());
+            }
+        } else {
+            let filtered_children = filter_header_nodes(&node.children, side);
+            if !filtered_children.is_empty() {
+                let leaf_indices: Vec<usize> = filtered_children
+                    .iter()
+                    .flat_map(|n| n.leaf_indices.iter().copied())
+                    .collect();
+                out.push(HeaderNode {
+                    key: node.key.clone(),
+                    label: node.label.clone(),
+                    align: node.align,
+                    header_render: node.header_render.clone(),
+                    fixed: side,
+                    leaf_indices,
+                    children: filtered_children,
+                });
+            }
+        }
+    }
+    out
+}
+
+fn compute_col_flex_specs<T: 'static>(
+    columns: &[TableColumn<T>],
+    rows: &[&T],
+    table_layout: TableLayout,
+    metrics: TableMetrics,
+) -> Vec<ColFlexSpec> {
+    columns
+        .iter()
+        .map(|col| {
+            if let Some(w) = col.width {
+                return ColFlexSpec {
+                    width: Some(w),
+                    grow: 0.0,
+                    min_w: col.min_width,
+                };
+            }
+            match table_layout {
+                TableLayout::Fixed => ColFlexSpec {
+                    width: None,
+                    grow: 1.0,
+                    min_w: col.min_width,
+                },
+                TableLayout::Auto => {
+                    let mut max_text_w = estimate_text_width(&col.label, metrics.font_size);
+                    for (ri, row) in rows.iter().enumerate() {
+                        let s = col.extract_text(row, ri);
+                        let w = estimate_text_width(&s, metrics.font_size);
+                        if w > max_text_w {
+                            max_text_w = w;
+                        }
+                    }
+                    let extra = metrics.cell_px * 2.0
+                        + if col.sortable { 18.0 } else { 0.0 }
+                        + if !col.filters.is_empty() { 18.0 } else { 0.0 };
+                    let est = (max_text_w + extra).max(col.min_width);
+                    ColFlexSpec {
+                        width: None,
+                        grow: est,
+                        min_w: col.min_width,
+                    }
+                }
+            }
+        })
+        .collect()
+}
+
+fn estimate_text_width(s: &str, font_size: f32) -> f32 {
+    s.chars()
+        .map(|ch| {
+            if ch.is_ascii() {
+                font_size * 0.58
+            } else {
+                font_size * 1.05
+            }
+        })
+        .sum()
+}
+
+fn resolve_col_widths(specs: &[ColFlexSpec], container_w: f32) -> Vec<f32> {
+    let mut widths = vec![0.0_f32; specs.len()];
+    let mut fixed_sum = 0.0_f32;
+    let mut flex_indices = Vec::new();
+    for (i, s) in specs.iter().enumerate() {
+        if let Some(w) = s.width {
+            widths[i] = w;
+            fixed_sum += w;
+        } else {
+            flex_indices.push(i);
+        }
+    }
+    let mut remaining = (container_w - fixed_sum).max(0.0);
+    let mut active = flex_indices;
+    while !active.is_empty() {
+        let total_grow: f32 = active.iter().map(|&i| specs[i].grow.max(0.001)).sum();
+        let mut clamped = Vec::new();
+        for &i in &active {
+            let share = remaining * (specs[i].grow.max(0.001) / total_grow);
+            if share < specs[i].min_w {
+                widths[i] = specs[i].min_w;
+                remaining = (remaining - specs[i].min_w).max(0.0);
+                clamped.push(i);
+            }
+        }
+        if clamped.is_empty() {
+            for &i in &active {
+                widths[i] = remaining * (specs[i].grow.max(0.001) / total_grow);
+            }
+            break;
+        }
+        active.retain(|i| !clamped.contains(i));
+    }
+    widths
+}
+
+fn apply_cols_sizing(
+    el: El,
+    col_indices: &[usize],
+    specs: &[ColFlexSpec],
+    resolved_widths: Option<&[f32]>,
+    fixed_layout: bool,
+) -> El {
+    if col_indices.is_empty() {
+        return el;
+    }
+    if let Some(rw) = resolved_widths {
+        let sum_w: f32 = col_indices.iter().map(|&i| rw[i]).sum();
+        return el.w(sum_w).shrink_by(0.0);
+    }
+    let all_fixed = col_indices.iter().all(|&i| specs[i].width.is_some());
+    if all_fixed {
+        let sum_w: f32 = col_indices
+            .iter()
+            .filter_map(|&i| specs[i].width)
+            .sum();
+        el.w(sum_w).shrink_by(0.0)
+    } else if fixed_layout {
+        let sum_w: f32 = col_indices
+            .iter()
+            .map(|&i| specs[i].width.unwrap_or_else(|| specs[i].grow.max(specs[i].min_w)))
+            .sum();
+        el.w(sum_w).shrink_by(0.0)
+    } else {
+        let sum_grow: f32 = col_indices
+            .iter()
+            .map(|&i| {
+                if specs[i].width.is_some() {
+                    0.0
+                } else {
+                    specs[i].grow.max(0.001)
+                }
+            })
+            .sum();
+        let sum_min: f32 = col_indices
+            .iter()
+            .map(|&i| specs[i].width.unwrap_or(specs[i].min_w))
+            .sum();
+        el.grow(sum_grow.max(0.001)).min_w(sum_min)
+    }
+}
+
+fn row_base_bg<T: 'static>(
+    rcx: &TableRenderCtx<'_, T>,
+    row_data: &T,
+    orig_idx: usize,
+    row_key: &str,
+    vis_idx: usize,
+) -> Color {
+    let is_current = rcx.highlight_current_row && rcx.active_current == Some(row_key);
+    let custom_bg = rcx.row_bg.and_then(|f| f(row_data, orig_idx));
+    if is_current {
+        rcx.theme.primary.light_9
+    } else if let Some(bg) = custom_bg {
+        bg
+    } else if rcx.stripe && vis_idx % 2 == 1 {
+        rcx.theme.fill_color_lighter
+    } else {
+        rcx.theme.fill_color_blank
+    }
+}
+
+fn attach_row_click<T: 'static>(
+    rcx: &TableRenderCtx<'_, T>,
+    row_el: El,
+    row_key: &str,
+    orig_idx: usize,
+) -> El {
+    if !(rcx.highlight_current_row || rcx.on_row_click.is_some()) {
+        return row_el;
+    }
+    let store = rcx.cx.store().clone();
+    let scope = rcx.scope.to_owned();
+    let base_key = rcx.base_key.to_owned();
+    let rk = row_key.to_owned();
+    let hl = rcx.highlight_current_row;
+    let cur_ctrl = rcx.current_controlled;
+    let cb_cur = rcx.on_current_change.cloned();
+    let cb_click = rcx.on_row_click.cloned();
+    row_el
+        .cursor(Cursor::Pointer)
+        .on_press(TxHandler::from_erased(move |mut s, tx| {
+            if hl && !cur_ctrl {
+                store.update(&scope, &base_key, TableInternalState::default, |st| {
+                    st.current_row_key = Some(rk.clone());
+                });
+            }
+            if let Some(f) = &cb_cur {
+                f(s.reborrow(), Some(rk.clone()), tx);
+            }
+            if let Some(f) = &cb_click {
+                f(s, rk.clone(), orig_idx, tx);
+            }
+        }))
+}
+
+fn attach_overflow_tooltip<T: 'static>(
+    rcx: &TableRenderCtx<'_, T>,
+    cell: El,
+    cell_key: &str,
+    col_def: &TableColumn<T>,
+    row_data: &T,
+    cell_text: &str,
+    orig_idx: usize,
+) -> El {
+    let eff_fmt = col_def.tooltip_formatter.as_ref().or(rcx.tooltip_formatter);
+    // Avoid attaching empty tooltips when no custom formatter exists.
+    if cell_text.is_empty() && eff_fmt.is_none() {
+        return cell;
+    }
+    let ctrl = PopupTriggerController::new(cell_key)
+        .mode(PopupTriggerMode::Hover)
+        .mouse_enter_delay(0.08)
+        .mouse_leave_delay(0.08);
+    let is_open = ctrl.is_open(rcx.cx, None);
+    let cell = ctrl.attach_trigger(rcx.cx, cell, is_open, false);
+
+    if is_open {
+        let theme = rcx.theme;
+        let (tip_bg, tip_border, tip_fg) = if theme.dark {
+            (
+                theme.bg_color_overlay,
+                theme.border_color_light,
+                theme.text_color_primary,
+            )
+        } else {
+            (
+                theme.text_color_primary,
+                theme.text_color_primary,
+                theme.fill_color_blank,
+            )
+        };
+        let tip_body = if let Some(fmt) = eff_fmt {
+            let tip_cx = rcx.cx.with_scope(&format!("{cell_key}/tip-cx"));
+            fmt(
+                TableTooltipData {
+                    row: row_data,
+                    column: col_def,
+                    cell_value: cell_text,
+                    row_index: orig_idx,
+                },
+                &tip_cx,
+            )
+        } else {
+            text(cell_text.to_owned())
+                .font(theme.font_sm())
+                .color(tip_fg)
+                .wrap()
+        };
+        let tip_wrap = el().max_w(360.0).color(tip_fg).child(tip_body);
+        let card = PopperFrame::new(format!("{cell_key}/tip-pop"), cell_key)
+            .role("tooltip")
+            .placement(Placement::Top)
+            .gap(6.0)
+            .padding(8.0)
+            .bg(tip_bg)
+            .border(1.0, tip_border)
+            .arrow(true)
+            .anchored(false)
+            .no_focus_return()
+            .child(tip_wrap)
+            .build(rcx.cx);
+        let (side, align) = Placement::Top.to_side_align();
+        let bridged = ctrl.wrap_popup_hover_bridge(
+            rcx.cx,
+            format!("{cell_key}/tip-bridge"),
+            cell_key,
+            side,
+            align,
+            6.0,
+            false,
+            card,
+        );
+        rcx.cx.push_popup(bridged);
+    }
+
+    cell
+}
+
+struct TreeBuildCtx<'a, T: 'static> {
+    row_key: Option<&'a TableRowKeyFn<T>>,
+    selectable: Option<&'a TableSelectableFn<T>>,
+    tree_children: Option<&'a TableTreeChildrenFn<T>>,
+    has_children_fn: Option<&'a TableHasChildrenFn<T>>,
+    lazy: bool,
+    load_fn: Option<&'a TableLoadFn<T>>,
+    loaded_cache: &'a mut TreeLoadedCache<T>,
+    cache_dirty: &'a mut bool,
+    loading_deadlines: &'a mut BTreeMap<String, Instant>,
+    expanded_keys: &'a mut Vec<String>,
+    st_dirty: &'a mut bool,
+    controlled_loading: &'a BTreeSet<String>,
+    now: Instant,
+    pending_timers: &'a mut Vec<(String, Duration)>,
+    default_expand_keys: &'a mut Vec<String>,
+}
+
+fn collect_tree_entries<T: 'static>(
+    buf: &Rc<Vec<T>>,
+    level: usize,
+    parent_key: Option<&str>,
+    ctx: &mut TreeBuildCtx<'_, T>,
+    out: &mut Vec<RowEntry<T>>,
+) -> Vec<String> {
+    let mut keys_at_level = Vec::with_capacity(buf.len());
+    for i in 0..buf.len() {
+        let row_ref = RowRef {
+            buf: Rc::clone(buf),
+            idx: i,
+        };
+        let row = &buf[i];
+        let rk = ctx.row_key.map_or_else(
+            || match parent_key {
+                Some(pk) => format!("{pk}-{i}"),
+                None => i.to_string(),
+            },
+            |f| f(row, i),
+        );
+        let sel = ctx.selectable.is_none_or(|f| f(row, i));
+
+        // Resolve expired simulated-async lazy deadline if present.
+        let mut is_loading = ctx.controlled_loading.contains(&rk);
+        if let Some(&deadline) = ctx.loading_deadlines.get(&rk) {
+            if ctx.now + Duration::from_millis(5) >= deadline {
+                ctx.loading_deadlines.remove(&rk);
+                *ctx.st_dirty = true;
+                if let Some(loader) = ctx.load_fn
+                    && !ctx.loaded_cache.children.contains_key(&rk)
+                {
+                    let loaded = Rc::new(loader(row, &rk, level));
+                    ctx.loaded_cache.children.insert(rk.clone(), loaded);
+                    *ctx.cache_dirty = true;
+                }
+                if !ctx.expanded_keys.contains(&rk) {
+                    ctx.expanded_keys.push(rk.clone());
+                    *ctx.st_dirty = true;
+                }
+            } else {
+                is_loading = true;
+                let rem = deadline
+                    .saturating_duration_since(ctx.now)
+                    .max(Duration::from_millis(16));
+                ctx.pending_timers.push((rk.clone(), rem));
+            }
+        }
+
+        let inline_children = ctx
+            .tree_children
+            .map(|f| f(row))
+            .filter(|v| !v.is_empty())
+            .map(Rc::new);
+        let loaded_children = ctx.loaded_cache.children.get(&rk).cloned();
+        let is_loaded = inline_children.is_some() || loaded_children.is_some() || !ctx.lazy;
+        let lazy_hint = ctx.lazy
+            && loaded_children.is_none()
+            && ctx.has_children_fn.is_some_and(|f| f(row));
+        let child_buf = inline_children.or(loaded_children);
+        let has_children = child_buf.is_some() || lazy_hint;
+
+        if has_children && is_loaded {
+            ctx.default_expand_keys.push(rk.clone());
+        }
+
+        let entry_pos = out.len();
+        out.push(RowEntry {
+            key: rk.clone(),
+            orig_idx: i,
+            row_ref,
+            level,
+            parent_key: parent_key.map(str::to_owned),
+            direct_child_keys: Vec::new(),
+            has_children,
+            is_loaded,
+            is_loading,
+            selectable: sel,
+            visible: true,
+        });
+
+        if let Some(cb) = child_buf {
+            let child_keys = collect_tree_entries(&cb, level + 1, Some(&rk), ctx, out);
+            out[entry_pos].direct_child_keys = child_keys;
+        }
+        keys_at_level.push(rk);
+    }
+    keys_at_level
+}
+
+fn emit_tree_visible<T: 'static>(
+    parent_key: Option<&str>,
+    all_entries: &[RowEntry<T>],
+    by_parent: &BTreeMap<Option<String>, Vec<usize>>,
+    active_expanded: &[String],
+    sort_col: Option<&TableColumn<T>>,
+    sort_order: TableSortOrder,
+    out: &mut Vec<usize>,
+) {
+    let Some(siblings) = by_parent.get(&parent_key.map(str::to_owned)) else {
+        return;
+    };
+    let mut order: Vec<usize> = siblings
+        .iter()
+        .copied()
+        .filter(|&i| all_entries[i].visible)
+        .collect();
+    if let Some(sc) = sort_col {
+        order.sort_by(|&a, &b| {
+            let ord = compare_rows(
+                sc,
+                all_entries[a].row_ref.get(),
+                all_entries[a].orig_idx,
+                all_entries[b].row_ref.get(),
+                all_entries[b].orig_idx,
+            );
+            if sort_order == TableSortOrder::Descending {
+                ord.reverse()
+            } else {
+                ord
+            }
+        });
+    }
+    for idx in order {
+        out.push(idx);
+        let entry = &all_entries[idx];
+        if entry.has_children && active_expanded.contains(&entry.key) {
+            emit_tree_visible(
+                Some(&entry.key),
+                all_entries,
+                by_parent,
+                active_expanded,
+                sort_col,
+                sort_order,
+                out,
+            );
+        }
+    }
+}
+
+fn collect_selectable_descendants(
+    key: &str,
+    graph: &BTreeMap<String, TreeSelectionNode>,
+    out: &mut Vec<String>,
+) {
+    let Some(node) = graph.get(key) else {
+        return;
+    };
+    for child in &node.children {
+        if let Some(cn) = graph.get(child)
+            && cn.selectable
+        {
+            out.push(child.clone());
+        }
+        collect_selectable_descendants(child, graph, out);
+    }
+}
+
+fn compute_tree_check_state(
+    key: &str,
+    selected: &[String],
+    graph: &BTreeMap<String, TreeSelectionNode>,
+) -> (bool, bool) {
+    let mut desc = Vec::new();
+    collect_selectable_descendants(key, graph, &mut desc);
+    if desc.is_empty() {
+        return (selected.iter().any(|k| k == key), false);
+    }
+    let sel_count = desc.iter().filter(|k| selected.contains(k)).count();
+    if sel_count == 0 {
+        (false, false)
+    } else if sel_count == desc.len() {
+        (true, false)
+    } else {
+        (false, true)
+    }
+}
+
+fn toggle_tree_selection(
+    key: &str,
+    cur_selected: &[String],
+    cur_checked: bool,
+    graph: &BTreeMap<String, TreeSelectionNode>,
+    strict: bool,
+) -> Vec<String> {
+    let mut next = cur_selected.to_vec();
+    if strict {
+        if let Some(pos) = next.iter().position(|k| k == key) {
+            next.remove(pos);
+        } else {
+            next.push(key.to_owned());
+        }
+        return next;
+    }
+
+    let target = !cur_checked;
+    let mut affected = Vec::new();
+    if graph.get(key).is_some_and(|n| n.selectable) {
+        affected.push(key.to_owned());
+    }
+    collect_selectable_descendants(key, graph, &mut affected);
+
+    if target {
+        for k in affected {
+            if !next.contains(&k) {
+                next.push(k);
+            }
+        }
+    } else {
+        next.retain(|k| !affected.contains(k));
+    }
+
+    // Reconcile ancestor checked state up to root.
+    let mut cur_parent = graph.get(key).and_then(|n| n.parent.clone());
+    while let Some(anc_key) = cur_parent {
+        let mut desc = Vec::new();
+        collect_selectable_descendants(&anc_key, graph, &mut desc);
+        let anc_sel = graph.get(&anc_key).is_some_and(|n| n.selectable);
+        if !desc.is_empty() && anc_sel {
+            let all_sel = desc.iter().all(|d| next.contains(d));
+            if all_sel {
+                if !next.contains(&anc_key) {
+                    next.push(anc_key.clone());
+                }
+            } else {
+                next.retain(|k| k != &anc_key);
+            }
+        }
+        cur_parent = graph.get(&anc_key).and_then(|n| n.parent.clone());
+    }
+
+    next
+}
+
+fn table_wake_key(scope: &str, base_key: &str, row_key: &str) -> WakeKey {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for part in ["ep-table-lazy", scope, base_key, row_key] {
+        for b in part.as_bytes() {
+            h ^= u64::from(*b);
+            h = h.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        h ^= 0xff;
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    WakeKey::new(h)
 }
 
 fn apply_align(cell: El, align: TableColumnAlign) -> El {
@@ -2774,7 +4512,7 @@ fn compare_rows<T: 'static>(
 
 fn compute_default_summaries<T: 'static>(
     columns: &[TableColumn<T>],
-    data: &[T],
+    entries: &[RowEntry<T>],
     visible_indices: &[usize],
     sum_label: &str,
 ) -> Vec<String> {
@@ -2790,8 +4528,9 @@ fn compute_default_summaries<T: 'static>(
             }
             let mut sum = 0.0_f64;
             let mut any_num = false;
-            for &row_idx in visible_indices {
-                if let Some(v) = col_def.extract_numeric(&data[row_idx], row_idx) {
+            for &entry_idx in visible_indices {
+                let entry = &entries[entry_idx];
+                if let Some(v) = col_def.extract_numeric(entry.row_ref.get(), entry.orig_idx) {
                     sum += v;
                     any_num = true;
                 }
@@ -3204,5 +4943,430 @@ mod tests {
                 .any(|e| e.key.as_deref() == Some("tbl-fixed/h-scrollbar"))
         );
         assert!(h.next_wake().is_none(), "fixed table must settle to 0-FPS idle");
+    }
+
+    #[derive(Clone)]
+    struct TreeSample {
+        id: &'static str,
+        name: &'static str,
+        children: Vec<TreeSample>,
+        has_children: bool,
+    }
+
+    fn tree_samples() -> Vec<TreeSample> {
+        vec![
+            TreeSample {
+                id: "1",
+                name: "Node 1",
+                children: Vec::new(),
+                has_children: false,
+            },
+            TreeSample {
+                id: "2",
+                name: "Node 2",
+                children: Vec::new(),
+                has_children: false,
+            },
+            TreeSample {
+                id: "3",
+                name: "Parent 3",
+                has_children: false,
+                children: vec![
+                    TreeSample {
+                        id: "31",
+                        name: "Child 31",
+                        children: Vec::new(),
+                        has_children: false,
+                    },
+                    TreeSample {
+                        id: "32",
+                        name: "Child 32",
+                        children: Vec::new(),
+                        has_children: false,
+                    },
+                    TreeSample {
+                        id: "33",
+                        name: "Child 33",
+                        children: Vec::new(),
+                        has_children: false,
+                    },
+                ],
+            },
+        ]
+    }
+
+    fn rect_of<S: 'static>(h: &RuneTestHarness<S>, key: &str) -> [f32; 4] {
+        h.elements()
+            .into_iter()
+            .find(|e| !e.exiting && e.key.as_deref() == Some(key))
+            .unwrap_or_else(|| panic!("expected element `{key}`"))
+            .rect
+    }
+
+    #[test]
+    fn table_span_method_colspan_and_rowspan() {
+        let mut h = RuneTestHarness::new(
+            (),
+            |_, cx| {
+                col()
+                    .w_full()
+                    .gap(12.0)
+                    .child(
+                        Table::new(sample_rows())
+                            .key("tbl-colspan")
+                            .row_key(|r, _| r.id.to_owned())
+                            .border(true)
+                            .span_method(|_, _, ri, ci| {
+                                if ri % 2 == 0 {
+                                    if ci == 0 {
+                                        (1, 2)
+                                    } else if ci == 1 {
+                                        (0, 0)
+                                    } else {
+                                        (1, 1)
+                                    }
+                                } else {
+                                    (1, 1)
+                                }
+                            })
+                            .column(TableColumn::new("id", "ID").width(100.0).value(|r: &SampleRow| r.id.to_owned()))
+                            .column(TableColumn::new("name", "Name").width(120.0).value(|r: &SampleRow| r.name.to_owned()))
+                            .column(TableColumn::new("tag", "Tag").value(|r: &SampleRow| r.tag.to_owned()))
+                            .build(cx),
+                    )
+                    .child(
+                        Table::new(sample_rows())
+                            .key("tbl-rowspan")
+                            .row_key(|r, _| r.id.to_owned())
+                            .border(true)
+                            .span_method(|_, _, ri, ci| {
+                                if ci == 0 {
+                                    if ri % 2 == 0 {
+                                        (2, 1)
+                                    } else {
+                                        (0, 0)
+                                    }
+                                } else {
+                                    (1, 1)
+                                }
+                            })
+                            .column(TableColumn::new("id", "ID").width(100.0).value(|r: &SampleRow| r.id.to_owned()))
+                            .column(TableColumn::new("name", "Name").width(120.0).value(|r: &SampleRow| r.name.to_owned()))
+                            .column(TableColumn::new("tag", "Tag").value(|r: &SampleRow| r.tag.to_owned()))
+                            .build(cx),
+                    )
+            },
+            (520.0, 420.0),
+        );
+        h.pump_frames(3, 1.0 / 60.0);
+        h.assert_no_duplicate_keys();
+
+        // Colspan: row 1 (`id=1`) column `id` spans `100 + 120 = 220`, column `name` is hidden.
+        let r_col = rect_of(&h, "tbl-colspan/row/1/id");
+        assert!((r_col[2] - 220.0).abs() < 2.0, "expected colspan width ~220, got {}", r_col[2]);
+        assert!(
+            !h.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some("tbl-colspan/row/1/name"))
+        );
+
+        // Rowspan: row 1 (`id=1`) column `id` spans 2 rows, row 2 (`id=2`) column `id` is hidden.
+        let r_row = rect_of(&h, "tbl-rowspan/row/1/id");
+        let r_next = rect_of(&h, "tbl-rowspan/row/2/name");
+        assert!(r_row[3] > r_next[3] * 1.5, "expected rowspan height > 1.5x single row");
+        assert!(
+            !h.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some("tbl-rowspan/row/2/id"))
+        );
+        assert!(h.next_wake().is_none(), "spanned tables must settle to 0-FPS idle");
+    }
+
+    #[test]
+    fn table_grouping_header_nested_columns_and_fixed_right() {
+        let mut h = RuneTestHarness::new(
+            (),
+            |_, cx| {
+                col()
+                    .w_full()
+                    .gap(12.0)
+                    .child(
+                        Table::new(sample_rows())
+                            .key("tbl-grp")
+                            .row_key(|r, _| r.id.to_owned())
+                            .column(TableColumn::new("id", "ID").width(80.0).value(|r: &SampleRow| r.id.to_owned()))
+                            .column(
+                                TableColumn::new("delivery", "Delivery Info")
+                                    .child(TableColumn::new("name", "Name").width(120.0).value(|r: &SampleRow| r.name.to_owned()))
+                                    .child(
+                                        TableColumn::new("addr-grp", "Address Info")
+                                            .child(TableColumn::new("tag", "Tag").width(100.0).value(|r: &SampleRow| r.tag.to_owned()))
+                                            .child(TableColumn::new("amount", "Amount").numeric(|r: &SampleRow| Some(r.amount))),
+                                    ),
+                            )
+                            .build(cx),
+                    )
+                    .child(
+                        Table::new(sample_rows())
+                            .key("tbl-grp-fix")
+                            .row_key(|r, _| r.id.to_owned())
+                            .height(160.0)
+                            .column(TableColumn::new("id", "ID").width(120.0).value(|r: &SampleRow| r.id.to_owned()))
+                            .column(
+                                TableColumn::new("info-grp", "Info Group")
+                                    .fixed_right()
+                                    .child(TableColumn::new("name", "Name").width(100.0).value(|r: &SampleRow| r.name.to_owned()))
+                                    .child(TableColumn::new("tag", "Tag").width(100.0).value(|r: &SampleRow| r.tag.to_owned())),
+                            )
+                            .build(cx),
+                    )
+            },
+            (520.0, 480.0),
+        );
+        h.pump_frames(3, 1.0 / 60.0);
+        h.assert_no_duplicate_keys();
+
+        assert!(text_index_of(&h, "Delivery Info").is_some());
+        assert!(text_index_of(&h, "Address Info").is_some());
+        let id_hdr = rect_of(&h, "tbl-grp/hdr/id");
+        let leaf_hdr = rect_of(&h, "tbl-grp/hdr/tag");
+        assert!(
+            id_hdr[3] > leaf_hdr[3] * 2.5,
+            "3-level grouped table should stretch leaf header ID across 3 rows"
+        );
+        assert!(
+            h.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some("tbl-grp-fix/hdr-r/grp/info-grp")),
+            "fixed_right on group header must propagate to right pane"
+        );
+        assert!(h.next_wake().is_none(), "grouped tables must settle to 0-FPS idle");
+    }
+
+    #[test]
+    fn table_tree_and_lazy_load_and_loading_indicator() {
+        let mut h = RuneTestHarness::new(
+            (),
+            |_, cx| {
+                let lazy_rows = vec![
+                    TreeSample {
+                        id: "1",
+                        name: "Leaf",
+                        children: Vec::new(),
+                        has_children: false,
+                    },
+                    TreeSample {
+                        id: "2",
+                        name: "Lazy Parent",
+                        children: Vec::new(),
+                        has_children: true,
+                    },
+                ];
+                col()
+                    .w_full()
+                    .gap(12.0)
+                    .child(
+                        Table::new(tree_samples())
+                            .key("tbl-tree")
+                            .row_key(|r, _| r.id.to_owned())
+                            .default_expand_all(true)
+                            .tree_children(|r: &TreeSample| r.children.clone())
+                            .column(TableColumn::new("name", "Name").value(|r: &TreeSample| r.name.to_owned()))
+                            .build(cx),
+                    )
+                    .child(
+                        Table::new(lazy_rows.clone())
+                            .key("tbl-lazy")
+                            .row_key(|r, _| r.id.to_owned())
+                            .lazy(true)
+                            .has_children(|r: &TreeSample| r.has_children)
+                            .load(|_, pk, _| {
+                                vec![TreeSample {
+                                    id: "21",
+                                    name: if pk == "2" { "Loaded Child" } else { "Other" },
+                                    children: Vec::new(),
+                                    has_children: false,
+                                }]
+                            })
+                            .column(TableColumn::new("name", "Name").value(|r: &TreeSample| r.name.to_owned()))
+                            .build(cx),
+                    )
+                    .child(
+                        Table::new(lazy_rows)
+                            .key("tbl-lazy-spin")
+                            .row_key(|r, _| r.id.to_owned())
+                            .lazy(true)
+                            .has_children(|r: &TreeSample| r.has_children)
+                            .lazy_loading_keys(vec!["2".to_owned()])
+                            .column(TableColumn::new("name", "Name").value(|r: &TreeSample| r.name.to_owned()))
+                            .build(cx),
+                    )
+            },
+            (480.0, 560.0),
+        );
+        h.pump_frames(2, 1.0 / 60.0);
+        h.assert_no_duplicate_keys();
+
+        // Inline tree expanded by default.
+        assert!(text_index_of(&h, "Child 31").is_some());
+        assert!(text_index_of(&h, "Loaded Child").is_none());
+
+        // Controlled lazy loading spinner mounts cleanly.
+        assert!(
+            h.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some("tbl-lazy-spin/tree-loading/2"))
+        );
+
+        // Expand lazy row 2 -> resolves synchronously and displays child row.
+        h.click_key("tbl-lazy/tree-expand/2");
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(text_index_of(&h, "Loaded Child").is_some());
+    }
+
+    #[test]
+    fn table_check_strictly_vs_cascading_selection() {
+        #[derive(Default)]
+        struct State {
+            strict: bool,
+            selected: Vec<String>,
+        }
+
+        let mut h = RuneTestHarness::new(
+            State::default(),
+            |s, cx| {
+                Table::new(tree_samples())
+                    .key("tbl-strict")
+                    .row_key(|r, _| r.id.to_owned())
+                    .default_expand_all(true)
+                    .check_strictly(s.strict)
+                    .tree_children(|r: &TreeSample| r.children.clone())
+                    .row_selectable(|r, _| !matches!(r.id, "1" | "31"))
+                    .on_selection_change(|st: &mut State, keys, _| st.selected = keys)
+                    .column(TableColumn::new("name", "Name").value(|r: &TreeSample| r.name.to_owned()))
+                    .build(cx)
+            },
+            (420.0, 360.0),
+        );
+        h.pump_frames(2, 1.0 / 60.0);
+
+        // Non-strict (cascading): clicking child 32 marks parent 3 indeterminate.
+        h.click_key("tbl-strict/sel/32");
+        h.pump_frames(2, 1.0 / 60.0);
+        assert_eq!(h.state().selected, vec!["32".to_owned()]);
+        assert!(
+            h.elements()
+                .iter()
+                .any(|e| !e.exiting && e.key.as_deref() == Some("tbl-strict/sel/3-mark-mixed"))
+        );
+
+        // Clicking child 33 completes selectable children (skipping disabled 31) -> checks parent 3.
+        h.click_key("tbl-strict/sel/33");
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(h.state().selected.contains(&"3".to_owned()));
+        assert!(!h.state().selected.contains(&"31".to_owned()));
+
+        // Strict mode: clicking parent 3 toggles ONLY 3 without touching 32/33.
+        h.state_mut().strict = true;
+        h.pump_frames(2, 1.0 / 60.0);
+        h.click_key("tbl-strict/sel/3");
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(!h.state().selected.contains(&"3".to_owned()));
+        assert!(h.state().selected.contains(&"32".to_owned()));
+        assert!(h.state().selected.contains(&"33".to_owned()));
+        h.assert_no_sticky_mouse_focus();
+    }
+
+    #[test]
+    fn table_show_overflow_tooltip_and_formatter() {
+        let mut h = RuneTestHarness::new(
+            (),
+            |_, cx| {
+                Table::new(sample_rows())
+                    .key("tbl-tip")
+                    .row_key(|r, _| r.id.to_owned())
+                    .show_overflow_tooltip(true)
+                    .tooltip_formatter(|data, _| {
+                        text(format!("FMT: {}", data.cell_value))
+                    })
+                    .column(
+                        TableColumn::new("name", "Name")
+                            .width(120.0)
+                            .value(|r: &SampleRow| r.name.to_owned()),
+                    )
+                    .column(
+                        TableColumn::new("tag", "Tag")
+                            .width(120.0)
+                            .show_overflow_tooltip(false)
+                            .value(|r: &SampleRow| r.tag.to_owned()),
+                    )
+                    .build(cx)
+            },
+            (360.0, 260.0),
+        );
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(h.next_wake().is_none(), "idle table tooltip must stay 0-FPS idle");
+
+        let r = rect_of(&h, "tbl-tip/row/1/name");
+        h.move_to(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5);
+        h.pump_frames(10, 1.0 / 60.0);
+        assert!(text_index_of(&h, "FMT: Bravo").is_some());
+
+        // Move away -> tooltip closes cleanly and returns to 0-FPS idle.
+        h.move_to(350.0, 250.0);
+        h.pump_frames(12, 1.0 / 60.0);
+        assert!(text_index_of(&h, "FMT: Bravo").is_none());
+        assert!(h.next_wake().is_none());
+    }
+
+    #[test]
+    fn table_custom_index_and_table_layout_auto_vs_fixed() {
+        #[derive(Default)]
+        struct State {
+            auto: bool,
+        }
+
+        let mut h = RuneTestHarness::new(
+            State::default(),
+            |s, cx| {
+                let rows = vec![SampleRow {
+                    id: "1",
+                    name: "Tom",
+                    amount: 10.0,
+                    tag: "A very long description that should expand this column in auto layout mode",
+                }, SampleRow {
+                    id: "2",
+                    name: "Bob",
+                    amount: 20.0,
+                    tag: "Short",
+                }];
+                Table::new(rows)
+                    .key("tbl-layout")
+                    .row_key(|r, _| r.id.to_owned())
+                    .table_layout(if s.auto {
+                        TableLayout::Auto
+                    } else {
+                        TableLayout::Fixed
+                    })
+                    .column(TableColumn::index("#").index_method(|i| (i * 2).to_string()))
+                    .column(TableColumn::new("name", "Name").value(|r: &SampleRow| r.name.to_owned()))
+                    .column(TableColumn::new("tag", "Description").value(|r: &SampleRow| r.tag.to_owned()))
+                    .build(cx)
+            },
+            (600.0, 240.0),
+        );
+        h.pump_frames(2, 1.0 / 60.0);
+        assert!(text_index_of(&h, "0").is_some());
+        assert!(text_index_of(&h, "2").is_some());
+
+        let fixed_tag_w = rect_of(&h, "tbl-layout/row/1/tag")[2];
+        h.state_mut().auto = true;
+        h.pump_frames(2, 1.0 / 60.0);
+        let auto_tag_w = rect_of(&h, "tbl-layout/row/1/tag")[2];
+        assert!(
+            auto_tag_w > fixed_tag_w + 40.0,
+            "auto layout should widen long column ({auto_tag_w} vs {fixed_tag_w})"
+        );
+        assert!(h.next_wake().is_none(), "layout switch settles to 0-FPS idle");
     }
 }

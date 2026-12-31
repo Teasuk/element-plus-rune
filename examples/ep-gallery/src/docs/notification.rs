@@ -1,19 +1,23 @@
 //! Interactive Element Plus `2.14.10` `Notification` documentation page.
 //!
-//! Mirrors `.ref/element-plus/docs/examples/notification/{basic,different-types,positioning,offsetting,no-close}.vue`.
+//! Mirrors `.ref/element-plus/docs/examples/notification/{basic,different-types,positioning,offsetting,no-close,progress-bar,raw-html,use-vnode}.vue`.
 
 use element_plus_rune::basic::{Button, ButtonType};
 use element_plus_rune::feedback::notification::{
-    NotificationController, NotificationOptions, NotificationPosition, NotificationType,
+    NotificationController, NotificationOptions, NotificationPosition, NotificationProgressStop,
+    NotificationType,
 };
+use element_plus_rune::form::switch::{Switch, SwitchValue};
 use element_plus_rune::prelude::*;
-use rune::{El, col, row, text};
+use rune::{El, Span, Tx, col, rich, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header, pill_badge};
 use crate::routes::RouteMeta;
 use crate::state::GalleryState;
 
 const CTRL_KEY: &str = "ep-gallery-notification-ctrl";
+const VNODE_SWITCH_SCOPE: &str = "ep-gallery-notification-vnode";
+const VNODE_SWITCH_KEY: &str = "dynamic-switch";
 
 pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
     let theme = cx.theme();
@@ -95,6 +99,27 @@ pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
             build_no_close(&ctrl, cx),
             cx,
         ))
+        .child(demo_card(
+            "notif-demo-progress-bar",
+            if is_zh { "进度条 (progress-bar)" } else { "Progress bar" },
+            "Display an auto-close countdown bar along the bottom edge with semantic colors, custom color stops, or `pause_on_hover(false)`.",
+            build_progress_bar(&ctrl, cx),
+            cx,
+        ))
+        .child(demo_card(
+            "notif-demo-raw-html",
+            if is_zh { "使用 HTML 片段 (raw-html)" } else { "Use HTML string" },
+            "Enable `dangerously_use_html_string(true)` to safely render a restricted HTML subset (`<strong>`, `<i>`, `<span style=\"color:...\">`, `<p>`, `<br>`).",
+            build_raw_html(&ctrl, cx),
+            cx,
+        ))
+        .child(demo_card(
+            "notif-demo-use-vnode",
+            if is_zh { "使用 VNode (use-vnode)" } else { "Use VNode" },
+            "Pass a custom `El` via `message_el` or a dynamic reactive builder closure via `message_builder`.",
+            build_use_vnode(&ctrl, cx),
+            cx,
+        ))
         .child(api_table(
             if is_zh { "Notification 属性" } else { "Notification Attributes" },
             NOTIFICATION_API_ROWS,
@@ -111,6 +136,9 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
         "positioning" | "positions" => build_positions(&ctrl, cx),
         "offsetting" | "offset" => build_offset(&ctrl, cx),
         "no-close" => build_no_close(&ctrl, cx),
+        "progress-bar" => build_progress_bar(&ctrl, cx),
+        "raw-html" => build_raw_html(&ctrl, cx),
+        "use-vnode" => build_use_vnode(&ctrl, cx),
         _ => return None,
     };
 
@@ -252,6 +280,179 @@ fn build_no_close(ctrl: &NotificationController, cx: &UiCtx) -> El {
     )
 }
 
+fn build_progress_bar(ctrl: &NotificationController, cx: &UiCtx) -> El {
+    let typed = [
+        (NotificationType::None, ButtonType::Default, "Default", "Default progress"),
+        (NotificationType::Success, ButtonType::Success, "Success", "Success progress"),
+        (NotificationType::Warning, ButtonType::Warning, "Warning", "Warning progress"),
+        (NotificationType::Error, ButtonType::Danger, "Error", "Error progress"),
+        (NotificationType::Info, ButtonType::Info, "Info", "Info progress"),
+    ];
+
+    let ctrl_custom = ctrl.clone();
+    let ctrl_no_pause = ctrl.clone();
+
+    row()
+        .flex_wrap()
+        .gap(10.0)
+        .children(typed.into_iter().map(|(nty, bty, label, title)| {
+            let ctrl = ctrl.clone();
+            let suffix = if nty == NotificationType::None {
+                "default"
+            } else {
+                nty.as_str()
+            };
+            Button::new(label)
+                .key(format!("notif-btn-progress-{suffix}"))
+                .button_type(bty)
+                .plain(true)
+                .on_press(move |_st: &mut GalleryState| {
+                    let _ = ctrl.open(
+                        NotificationOptions::new()
+                            .title(title)
+                            .message("Hover to pause the timer and progress bar")
+                            .notification_type(nty)
+                            .duration(6000)
+                            .show_progress(true),
+                    );
+                })
+                .build(cx)
+        }))
+        .child(
+            Button::new("Custom color")
+                .key("notif-btn-progress-custom-color")
+                .plain(true)
+                .on_press(move |_st: &mut GalleryState| {
+                    let _ = ctrl_custom.open(
+                        NotificationOptions::new()
+                            .title("Custom color")
+                            .message("Custom progress bar color overrides the default")
+                            .duration(6000)
+                            .show_progress(true)
+                            .progress_colors(vec![
+                                NotificationProgressStop::new(hex(0xF56C6C), 20.0),
+                                NotificationProgressStop::new(hex(0xE6A23C), 40.0),
+                                NotificationProgressStop::new(hex(0x5CB87A), 60.0),
+                                NotificationProgressStop::new(hex(0x1989FA), 80.0),
+                                NotificationProgressStop::new(hex(0x6F7AD3), 100.0),
+                            ]),
+                    );
+                })
+                .build(cx),
+        )
+        .child(
+            Button::new("No pause on hover")
+                .key("notif-btn-progress-no-pause")
+                .plain(true)
+                .on_press(move |_st: &mut GalleryState| {
+                    let _ = ctrl_no_pause.open(
+                        NotificationOptions::new()
+                            .title("No pause on hover")
+                            .message("Timer and progress bar keep running even when hovering")
+                            .duration(6000)
+                            .show_progress(true)
+                            .pause_on_hover(false),
+                    );
+                })
+                .build(cx),
+        )
+}
+
+fn build_raw_html(ctrl: &NotificationController, cx: &UiCtx) -> El {
+    let ctrl = ctrl.clone();
+    row().flex_wrap().gap(10.0).child(
+        Button::new("Use HTML String")
+            .key("notif-btn-raw-html")
+            .plain(true)
+            .on_press(move |_st: &mut GalleryState| {
+                let _ = ctrl.open(
+                    NotificationOptions::new()
+                        .title("HTML String")
+                        .dangerously_use_html_string(true)
+                        .message("<strong>This is <i>HTML</i> string</strong>"),
+                );
+            })
+            .build(cx),
+    )
+}
+
+fn build_use_vnode(ctrl: &NotificationController, cx: &UiCtx) -> El {
+    let ctrl_static = ctrl.clone();
+    let ctrl_dynamic = ctrl.clone();
+    let theme = cx.theme().clone();
+
+    row()
+        .flex_wrap()
+        .gap(10.0)
+        .child(
+            Button::new("Common VNode")
+                .key("notif-btn-vnode-static")
+                .plain(true)
+                .on_press(move |_st: &mut GalleryState| {
+                    let body = rich(
+                        "Message can be VNode",
+                        vec![Span::new(15, 20).italic().color(hex(0x008080))],
+                    )
+                    .w_full()
+                    .min_w(0.0)
+                    .wrap()
+                    .font(theme.font_base())
+                    .color(theme.text_color_regular);
+                    let _ = ctrl_static.open(
+                        NotificationOptions::new()
+                            .title("Use Vnode")
+                            .message_el(body),
+                    );
+                })
+                .build(cx),
+        )
+        .child(
+            Button::new("Dynamic props")
+                .key("notif-btn-vnode-dynamic")
+                .plain(true)
+                .on_press(move |_st: &mut GalleryState| {
+                    let _ = ctrl_dynamic.open(
+                        NotificationOptions::new()
+                            .title("Use Vnode")
+                            .message_builder(|inner_cx| {
+                                let store = inner_cx.store().clone();
+                                let checked = store.get_or_insert_with(
+                                    VNODE_SWITCH_SCOPE,
+                                    VNODE_SWITCH_KEY,
+                                    || false,
+                                );
+                                row()
+                                    .gap(8.0)
+                                    .center_y()
+                                    .child(
+                                        Switch::new()
+                                            .key("notif-vnode-switch")
+                                            .aria_label("Notification switch")
+                                            .checked(checked)
+                                            .on_change_handler({
+                                                let store = store.clone();
+                                                move |next: SwitchValue, _tx: &mut Tx| {
+                                                    store.set(
+                                                        VNODE_SWITCH_SCOPE,
+                                                        VNODE_SWITCH_KEY,
+                                                        next.as_bool().unwrap_or(false),
+                                                    );
+                                                }
+                                            })
+                                            .build(inner_cx),
+                                    )
+                                    .child(
+                                        text(if checked { "On" } else { "Off" })
+                                            .font(inner_cx.theme().font_base())
+                                            .color(inner_cx.theme().text_color_regular),
+                                    )
+                            }),
+                    );
+                })
+                .build(cx),
+        )
+}
+
 const NOTIFICATION_API_ROWS: &[ApiRow] = &[
     ApiRow {
         name: "title",
@@ -294,6 +495,36 @@ const NOTIFICATION_API_ROWS: &[ApiRow] = &[
         desc: "Whether to display the top-right close button",
         ty: "bool",
         default: "true",
+    },
+    ApiRow {
+        name: "show_progress",
+        desc: "Display bottom-edge auto-close countdown progress bar (when duration > 0)",
+        ty: "bool",
+        default: "false",
+    },
+    ApiRow {
+        name: "progress_color",
+        desc: "Solid color override for the countdown progress bar",
+        ty: "Option<Color>",
+        default: "None",
+    },
+    ApiRow {
+        name: "progress_colors",
+        desc: "Threshold color stops for the countdown progress bar",
+        ty: "Vec<NotificationProgressStop>",
+        default: "[]",
+    },
+    ApiRow {
+        name: "pause_on_hover",
+        desc: "Whether hovering over the notification pauses the countdown progress bar",
+        ty: "bool",
+        default: "true",
+    },
+    ApiRow {
+        name: "dangerously_use_html_string",
+        desc: "Safely parse a restricted HTML subset in plain-text message content",
+        ty: "bool",
+        default: "false",
     },
     ApiRow {
         name: "icon",

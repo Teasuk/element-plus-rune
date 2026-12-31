@@ -110,9 +110,9 @@
 "clearable" = "clearable"
 "custom-content" = "custom-content"
 "custom-header-footer" = "custom-header-footer"
-"custom-suggestion-item" = { missing = true }
-"custom-tag" = { missing = true }
-"dynamic-loading" = { missing = true }
+"custom-suggestion-item" = "custom-suggestion-item"
+"custom-tag" = "custom-tag"
+"dynamic-loading" = "dynamic-loading"
 "filterable" = "filterable"
 "fit-input-width" = "fit-input-width"
 "last-level" = "last-level"
@@ -120,7 +120,7 @@
 "option-disabling" = "option-disabling"
 "panel" = "panel"
 "show-checked-strategy" = "show-checked-strategy"
-"virtual-scroll" = { missing = true }
+"virtual-scroll" = "virtual-scroll"
 
 [checkbox]
 "basic" = "basic"
@@ -155,12 +155,12 @@
 
 [config-provider]
 "button" = "button-config"
-"card" = { missing = true }
-"dialog" = { missing = true }
-"empty-values" = { missing = true }
-"link" = { missing = true }
-"message" = { missing = true }
-"table" = { missing = true }
+"card" = "card"
+"dialog" = "dialog"
+"empty-values" = "empty-values"
+"link" = "link"
+"message" = "message"
+"table" = "table"
 "usage" = "usage"
 
 [container]
@@ -376,20 +376,20 @@
 "grouping" = "grouping"
 "placement" = "placement"
 "plain" = "plain"
-"raw-html" = { missing = true }
+"raw-html" = "raw-html"
 
 [message-box]
 "alert" = "alert"
 "centered-content" = "center"
 "confirm" = "confirm"
 "customization" = "customized"
-"customized-icon" = { missing = true }
-"distinguishable-close-cancel" = { missing = true }
+"customized-icon" = "customized-icon"
+"distinguishable-close-cancel" = "distinguishable-close-cancel"
 "draggable" = "draggable"
 "prompt" = "prompt"
-"use-html" = { missing = true }
-"use-vnode" = { missing = true }
-"use-vnode-with-action-handlers" = { missing = true }
+"use-html" = "use-html"
+"use-vnode" = "use-vnode"
+"use-vnode-with-action-handlers" = "use-vnode-with-action-handlers"
 
 [notification]
 "basic" = "basic"
@@ -397,9 +397,9 @@
 "no-close" = "no-close"
 "offsetting" = "offsetting"
 "positioning" = "positioning"
-"progress-bar" = { missing = true }
-"raw-html" = { missing = true }
-"use-vnode" = { missing = true }
+"progress-bar" = "progress-bar"
+"raw-html" = "raw-html"
+"use-vnode" = "use-vnode"
 
 [page-header]
 "additional-sections" = "additional-sections"
@@ -593,28 +593,28 @@
 
 [table]
 "basic" = "basic"
-"check-strictly" = { missing = true }
+"check-strictly" = "check-strictly"
 "custom-column" = "custom-column"
-"custom-header" = { missing = true }
-"custom-index" = { missing = true }
+"custom-header" = "custom-header"
+"custom-index" = "custom-index"
 "expandable-row" = "expandable-row"
 "filter" = "filter"
 "fixed-column" = "fixed-column"
-"fixed-column-and-group-header" = { missing = true }
-"fixed-column-and-header" = { missing = true }
+"fixed-column-and-group-header" = "fixed-column-and-group-header"
+"fixed-column-and-header" = "fixed-column-and-header"
 "fixed-header" = "fixed-header"
-"fixed-header-with-fluid-header" = { missing = true }
-"grouping-header" = { missing = true }
+"fixed-header-with-fluid-header" = "fixed-header-with-fluid-header"
+"grouping-header" = "grouping-header"
 "multi-select" = "multi-select"
-"rowspan-and-colspan" = { missing = true }
-"show-overflow-tooltip" = { missing = true }
+"rowspan-and-colspan" = "rowspan-and-colspan"
+"show-overflow-tooltip" = "show-overflow-tooltip"
 "single-select" = "single-select"
 "sort" = "sort"
 "striped" = "striped"
 "summary" = "summary"
-"table-layout" = { missing = true }
-"tooltip-formatter" = { missing = true }
-"tree-and-lazy" = { missing = true }
+"table-layout" = "table-layout"
+"tooltip-formatter" = "tooltip-formatter"
+"tree-and-lazy" = "tree-and-lazy"
 "with-border" = "with-border"
 "with-status" = "with-status"
 
@@ -716,6 +716,11 @@
 "prop-alias" = "prop-alias"
 "virtual-scroll" = "virtual-scroll"
 
+[transitions]
+"collapse" = "collapse"
+"fade" = "fade"
+"zoom" = "zoom"
+
 [tree]
 "accordion" = "accordion"
 "basic" = "basic"
@@ -770,5 +775,5 @@
 [watermark]
 "basic" = "basic"
 "custom" = "custom"
-"image" = { missing = true }
+"image" = "image"
 "multi-line" = "multi-line"

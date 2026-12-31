@@ -14,7 +14,7 @@
 //!   ([`Tx::wake_after_key`]) is armed on mount and cancelled on unmount via [`Tx::cancel_wake`].
 
 use std::rc::Rc;
-use std::time::{Duration, UNIX_EPOCH};
+use std::time::Duration;
 
 use ep_primitives::context::UiCtx;
 use ep_primitives::primitives::Slot;
@@ -204,7 +204,7 @@ pub fn countdown_step_ms(format: &str) -> u64 {
 /// Returns the current wall-clock time as milliseconds since `UNIX_EPOCH` (`0` if pre-epoch).
 pub fn current_unix_ms() -> i64 {
     rune::time::system_now()
-        .duration_since(UNIX_EPOCH)
+        .duration_since(rune::time::UNIX_EPOCH)
         .map(|d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
         .unwrap_or(0)
 }

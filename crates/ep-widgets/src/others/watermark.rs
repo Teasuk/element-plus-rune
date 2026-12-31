@@ -4,11 +4,14 @@
 //! Renders a non-interactive, accessibility-hidden, container-clipped staggered tile overlay
 //! with strictly `0 FPS` idle cost (static rotated nodes, zero timers or animated shaders).
 
+use std::fmt;
+use std::rc::Rc;
+
 use rune::tok::Family;
-use rune::{Align, Color, El, TextStyle, col, el, row, text};
+use rune::{Align, Color, El, Icon, OwnedIcon, Pixels, SurfaceFit, TextStyle, col, el, row, text};
 
 use ep_primitives::context::UiCtx;
-use ep_primitives::primitives::PartModifiers;
+use ep_primitives::primitives::{IconSource, PartModifiers};
 use ep_tokens::theme::ElTheme;
 use ep_tokens::types::rgba;
 
@@ -32,6 +35,9 @@ pub const DEFAULT_WATERMARK_FONT_SIZE: f32 = 16.0;
 
 /// Default watermark text font weight matching Element Plus `watermark.vue` (`normal` / `400`).
 pub const DEFAULT_WATERMARK_FONT_WEIGHT: f32 = 400.0;
+
+/// Default watermark overlay opacity (`1.0`, matching Element Plus `watermark.vue`).
+pub const DEFAULT_WATERMARK_OPACITY: f32 = 1.0;
 
 /// Default vertical gap between multi-line watermark text lines (`fontGap: 3px`).
 pub const DEFAULT_WATERMARK_FONT_GAP: f32 = 3.0;
@@ -277,6 +283,244 @@ fn compute_tile_grid(
     }
 }
 
+type CustomWatermarkTileFn = Rc<dyn Fn(&UiCtx, f32, f32) -> El>;
+
+/// Offline-safe image source accepted by [`Watermark::image`].
+///
+/// Zero network fetches are ever performed: remote URLs (`http://`, `https://`, `//`) or
+/// undecodable bytes gracefully fall back to [`Watermark::content`] text, matching Element Plus
+/// `watermark.vue`'s `img.onerror = () => drawCanvas(content)`.
+#[derive(Clone)]
+pub enum WatermarkImage {
+    /// Static, runtime-owned, or custom [`IconSource`].
+    Icon(IconSource),
+    /// Offline SVG markup string (validated via Rune's restricted SVG sanitizer).
+    Svg(String),
+    /// Raw encoded image bytes (UTF-8 SVG or host-decodable raster bytes via `cx.host()`).
+    Bytes(Vec<u8>),
+    /// In-memory RGBA [`Pixels`] buffer ready for zero-copy GPU rendering.
+    Pixels(Pixels),
+    /// Custom per-tile element renderer receiving `(&UiCtx, width, height) -> El`.
+    Custom(CustomWatermarkTileFn),
+}
+
+impl fmt::Debug for WatermarkImage {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Icon(ic) => f.debug_tuple("WatermarkImage::Icon").field(ic).finish(),
+            Self::Svg(s) => f.debug_tuple("WatermarkImage::Svg").field(&s.len()).finish(),
+            Self::Bytes(b) => f.debug_tuple("WatermarkImage::Bytes").field(&b.len()).finish(),
+            Self::Pixels(px) => f
+                .debug_tuple("WatermarkImage::Pixels")
+                .field(&px.size())
+                .finish(),
+            Self::Custom(_) => f.write_str("WatermarkImage::Custom(<fn>)"),
+        }
+    }
+}
+
+impl PartialEq for WatermarkImage {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Icon(a), Self::Icon(b)) => a == b,
+            (Self::Svg(a), Self::Svg(b)) => a == b,
+            (Self::Bytes(a), Self::Bytes(b)) => a == b,
+            (Self::Pixels(a), Self::Pixels(b)) => a.signature() == b.signature(),
+            (Self::Custom(a), Self::Custom(b)) => std::ptr::addr_eq(Rc::as_ptr(a), Rc::as_ptr(b)),
+            _ => false,
+        }
+    }
+}
+
+impl WatermarkImage {
+    /// Constructs a [`WatermarkImage::Icon`] from any [`IconSource`]-compatible input.
+    pub fn icon(icon: impl Into<IconSource>) -> Self {
+        Self::Icon(icon.into())
+    }
+
+    /// Constructs a [`WatermarkImage::Svg`] from offline SVG markup.
+    pub fn svg(markup: impl Into<String>) -> Self {
+        Self::Svg(markup.into())
+    }
+
+    /// Constructs a [`WatermarkImage::Bytes`] from raw SVG or encoded raster bytes.
+    pub fn bytes(bytes: impl Into<Vec<u8>>) -> Self {
+        Self::Bytes(bytes.into())
+    }
+
+    /// Constructs a [`WatermarkImage::Pixels`] from an in-memory GPU [`Pixels`] buffer.
+    pub fn pixels(pixels: Pixels) -> Self {
+        Self::Pixels(pixels)
+    }
+
+    /// Constructs a [`WatermarkImage::Custom`] from a tile renderer closure
+    /// `(&UiCtx, width, height) -> El`.
+    pub fn custom(render: impl Fn(&UiCtx, f32, f32) -> El + 'static) -> Self {
+        Self::Custom(Rc::new(render))
+    }
+}
+
+impl From<IconSource> for WatermarkImage {
+    #[inline]
+    fn from(icon: IconSource) -> Self {
+        Self::Icon(icon)
+    }
+}
+
+impl From<&'static Icon> for WatermarkImage {
+    #[inline]
+    fn from(icon: &'static Icon) -> Self {
+        Self::Icon(IconSource::from(icon))
+    }
+}
+
+impl From<OwnedIcon> for WatermarkImage {
+    #[inline]
+    fn from(icon: OwnedIcon) -> Self {
+        Self::Icon(IconSource::from(icon))
+    }
+}
+
+impl From<Pixels> for WatermarkImage {
+    #[inline]
+    fn from(pixels: Pixels) -> Self {
+        Self::Pixels(pixels)
+    }
+}
+
+impl From<&str> for WatermarkImage {
+    #[inline]
+    fn from(s: &str) -> Self {
+        Self::Svg(s.to_owned())
+    }
+}
+
+impl From<String> for WatermarkImage {
+    #[inline]
+    fn from(s: String) -> Self {
+        Self::Svg(s)
+    }
+}
+
+impl From<Vec<u8>> for WatermarkImage {
+    #[inline]
+    fn from(bytes: Vec<u8>) -> Self {
+        Self::Bytes(bytes)
+    }
+}
+
+enum ResolvedWatermarkImage {
+    Icon {
+        source: IconSource,
+        draw_size: f32,
+    },
+    Pixels(Pixels),
+    Custom(CustomWatermarkTileFn),
+}
+
+fn is_remote_url(s: &str) -> bool {
+    let trimmed = s.trim_start().trim_start_matches('\u{feff}');
+    let lower = trimmed.to_ascii_lowercase();
+    lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("//")
+}
+
+fn looks_like_svg(s: &str) -> bool {
+    let trimmed = s.trim_start().trim_start_matches('\u{feff}');
+    !is_remote_url(trimmed)
+        && trimmed.starts_with('<')
+        && trimmed.to_ascii_lowercase().contains("<svg")
+}
+
+/// Extracts `(width, height)` from the opening `<svg ... viewBox="x y w h">` attribute.
+fn parse_svg_viewbox_size(raw: &str) -> Option<(f32, f32)> {
+    let lower = raw.to_ascii_lowercase();
+    let svg_start = lower.find("<svg")?;
+    let rest = &raw[svg_start..];
+    let tag_end = rest.find('>')?;
+    let tag_lower = &lower[svg_start..svg_start + tag_end];
+    let vb_idx = tag_lower.find("viewbox")?;
+    let after_key = rest[vb_idx + "viewbox".len()..tag_end].trim_start();
+    let after_eq = after_key.strip_prefix('=')?.trim_start();
+    let quote = after_eq.as_bytes().first().copied()?;
+    if quote != b'"' && quote != b'\'' {
+        return None;
+    }
+    let val = &after_eq[1..];
+    let end_q = val.find(quote as char)?;
+    let mut parts = val[..end_q]
+        .split(|c: char| c.is_ascii_whitespace() || c == ',')
+        .filter(|s| !s.is_empty());
+    let _min_x = parts.next()?.parse::<f32>().ok()?;
+    let _min_y = parts.next()?.parse::<f32>().ok()?;
+    let w = parts.next()?.parse::<f32>().ok()?;
+    let h = parts.next()?.parse::<f32>().ok()?;
+    if w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0 {
+        Some((w, h))
+    } else {
+        None
+    }
+}
+
+/// Computes the square `rune::icon` side length so a non-square SVG normalized to
+/// `xMidYMid meet` fits completely inside `(width, height)` without clipping.
+fn fit_icon_size(width: f32, height: f32, view_box: Option<(f32, f32)>) -> f32 {
+    match view_box {
+        Some((vb_w, vb_h))
+            if vb_w.is_finite() && vb_h.is_finite() && vb_w > 0.0 && vb_h > 0.0 =>
+        {
+            let max_vb = vb_w.max(vb_h);
+            (width * max_vb / vb_w)
+                .min(height * max_vb / vb_h)
+                .max(1.0)
+        }
+        _ => width.min(height).max(1.0),
+    }
+}
+
+fn resolve_svg_tile(
+    name: &str,
+    markup: &str,
+    width: f32,
+    height: f32,
+) -> Option<ResolvedWatermarkImage> {
+    if !looks_like_svg(markup) {
+        return None;
+    }
+    let vb = parse_svg_viewbox_size(markup);
+    let source = IconSource::from_restricted_svg(name, markup).ok()?;
+    Some(ResolvedWatermarkImage::Icon {
+        source,
+        draw_size: fit_icon_size(width, height, vb),
+    })
+}
+
+fn resolve_watermark_image(
+    image: &WatermarkImage,
+    cx: &UiCtx,
+    width: f32,
+    height: f32,
+) -> Option<ResolvedWatermarkImage> {
+    match image {
+        WatermarkImage::Icon(source) => Some(ResolvedWatermarkImage::Icon {
+            source: source.clone(),
+            draw_size: width.min(height).max(1.0),
+        }),
+        WatermarkImage::Svg(markup) => resolve_svg_tile("watermark-image", markup, width, height),
+        WatermarkImage::Bytes(bytes) => {
+            if let Ok(s) = std::str::from_utf8(bytes)
+                && looks_like_svg(s)
+            {
+                return resolve_svg_tile("watermark-image-bytes", s, width, height);
+            }
+            cx.host()
+                .load_image_bytes(bytes)
+                .map(ResolvedWatermarkImage::Pixels)
+        }
+        WatermarkImage::Pixels(px) => Some(ResolvedWatermarkImage::Pixels(px.clone())),
+        WatermarkImage::Custom(render) => Some(ResolvedWatermarkImage::Custom(Rc::clone(render))),
+    }
+}
+
 /// Element Plus `Watermark` builder (`<el-watermark>`).
 ///
 /// Wraps arbitrary content with a pointer-pass-through (`.inert()`), screen-reader-hidden
@@ -284,12 +528,14 @@ fn compute_tile_grid(
 pub struct Watermark {
     key: Option<String>,
     lines: Vec<String>,
+    image: Option<WatermarkImage>,
     width: f32,
     height: f32,
     rotate: f32,
     z_index: i32,
     gap: (f32, f32),
     offset: Option<(f32, f32)>,
+    opacity: f32,
     font: WatermarkFont,
     child: Option<El>,
     parts: PartModifiers<WatermarkPart>,
@@ -304,17 +550,19 @@ impl Default for Watermark {
 impl Watermark {
     /// Creates a [`Watermark`] with Element Plus `2.14.10` defaults
     /// (`content = "Element Plus"`, `width = 120`, `height = 64`, `rotate = -22`,
-    /// `z_index = 9`, `gap = (100, 100)`).
+    /// `z_index = 9`, `gap = (100, 100)`, `opacity = 1.0`).
     pub fn new() -> Self {
         Self {
             key: None,
             lines: vec!["Element Plus".to_owned()],
+            image: None,
             width: DEFAULT_WATERMARK_WIDTH,
             height: DEFAULT_WATERMARK_HEIGHT,
             rotate: DEFAULT_WATERMARK_ROTATE,
             z_index: DEFAULT_WATERMARK_Z_INDEX,
             gap: DEFAULT_WATERMARK_GAP,
             offset: None,
+            opacity: DEFAULT_WATERMARK_OPACITY,
             font: WatermarkFont::default(),
             child: None,
             parts: PartModifiers::new(),
@@ -330,6 +578,34 @@ impl Watermark {
     /// Sets multi-line watermark text content.
     pub fn lines(mut self, lines: Vec<String>) -> Self {
         self.lines = lines;
+        self
+    }
+
+    /// Sets an offline-safe watermark image source (high priority over [`Self::content`] /
+    /// [`Self::lines`], matching Element Plus `watermarkProps.image`).
+    ///
+    /// Accepts [`WatermarkImage`], [`IconSource`], `&'static rune::Icon`, `rune::OwnedIcon`,
+    /// `rune::Pixels`, offline SVG markup (`&str` / `String`), or raw bytes (`Vec<u8>`).
+    /// Remote URLs are never fetched at runtime and fall back to text content.
+    pub fn image(mut self, image: impl Into<WatermarkImage>) -> Self {
+        self.image = Some(image.into());
+        self
+    }
+
+    /// Sets a custom per-tile renderer callback `(&UiCtx, width, height) -> El` as the
+    /// watermark image source.
+    pub fn image_renderer(mut self, render: impl Fn(&UiCtx, f32, f32) -> El + 'static) -> Self {
+        self.image = Some(WatermarkImage::custom(render));
+        self
+    }
+
+    /// Sets the overlay opacity (`0.0..=1.0`, `1.0` by default).
+    pub fn opacity(mut self, opacity: f32) -> Self {
+        self.opacity = if opacity.is_finite() {
+            opacity.clamp(0.0, 1.0)
+        } else {
+            DEFAULT_WATERMARK_OPACITY
+        };
         self
     }
 
@@ -446,10 +722,60 @@ impl Watermark {
         self.parts.apply_part(WatermarkPart::Stamp, stamp, theme)
     }
 
-    fn build_overlay(&self, theme: &ElTheme, key_prefix: Option<&str>) -> El {
+    fn build_image_stamp(
+        &self,
+        cx: &UiCtx,
+        image: &ResolvedWatermarkImage,
+        fg: Color,
+        tilt: f32,
+    ) -> El {
+        let theme = cx.theme();
+        let mut stamp = el()
+            .w(self.width)
+            .h(self.height)
+            .shrink_by(0.0)
+            .rotate(tilt)
+            .transition(rune::Transition::none());
+
+        stamp = match image {
+            ResolvedWatermarkImage::Icon { source, draw_size } => {
+                // Pin the square icon box centered on the stamp so non-square viewBoxes fit
+                // inside `(width, height)` without inflating flex layout dimensions.
+                let left = (self.width - *draw_size) * 0.5;
+                let top = (self.height - *draw_size) * 0.5;
+                stamp.child(
+                    source
+                        .render(cx, *draw_size, fg)
+                        .pin(Some(left), Some(top), None, None)
+                        .transition(rune::Transition::none()),
+                )
+            }
+            ResolvedWatermarkImage::Pixels(px) => stamp.child(
+                el().size(self.width, self.height)
+                    .pixels_fit(px, SurfaceFit::Fit)
+                    .transition(rune::Transition::none()),
+            ),
+            ResolvedWatermarkImage::Custom(render) => stamp.child(
+                el().size(self.width, self.height)
+                    .center()
+                    .clip_soft(0.0)
+                    .child(render(cx, self.width, self.height))
+                    .transition(rune::Transition::none()),
+            ),
+        };
+
+        self.parts.apply_part(WatermarkPart::Stamp, stamp, theme)
+    }
+
+    fn build_overlay(&self, cx: &UiCtx, key_prefix: Option<&str>) -> El {
+        let theme = cx.theme();
         let fg = resolve_watermark_color(theme, self.font.color);
         let text_style = self.font.resolve_text_style();
         let tilt = self.rotate.to_radians();
+        let resolved_image = self
+            .image
+            .as_ref()
+            .and_then(|img| resolve_watermark_image(img, cx, self.width, self.height));
         let has_visible_text = self.lines.iter().any(|l| !l.is_empty());
 
         let layout = compute_tile_grid(
@@ -471,7 +797,7 @@ impl Watermark {
             )
             .gap(self.gap.1);
 
-        if has_visible_text {
+        if resolved_image.is_some() || has_visible_text {
             for r in 0..layout.rows {
                 let mut row_el = row().gap(self.gap.0);
                 // Alternate rows stagger by half a horizontal stride matching `useClips.ts`.
@@ -479,7 +805,12 @@ impl Watermark {
                     row_el = row_el.pl(layout.stagger_x);
                 }
                 for _ in 0..layout.cols {
-                    row_el = row_el.child(self.build_stamp(theme, fg, text_style, tilt));
+                    let stamp = if let Some(ref img) = resolved_image {
+                        self.build_image_stamp(cx, img, fg, tilt)
+                    } else {
+                        self.build_stamp(theme, fg, text_style, tilt)
+                    };
+                    row_el = row_el.child(stamp);
                 }
                 grid = grid.child(row_el);
             }
@@ -498,6 +829,10 @@ impl Watermark {
             .transition(rune::Transition::none())
             .child(grid);
 
+        if (self.opacity - 1.0).abs() > f32::EPSILON {
+            overlay = overlay.opacity(self.opacity);
+        }
+
         if let Some(k) = key_prefix {
             overlay = overlay.key(format!("{k}/overlay"));
         }
@@ -509,7 +844,7 @@ impl Watermark {
     pub fn build(self, cx: &UiCtx) -> El {
         let theme = cx.theme();
         let key_prefix = self.key.clone();
-        let overlay = self.build_overlay(theme, key_prefix.as_deref());
+        let overlay = self.build_overlay(cx, key_prefix.as_deref());
 
         let mut content_el = self.child.unwrap_or_else(|| el().w_full());
         if let Some(ref k) = key_prefix {
@@ -551,6 +886,8 @@ mod tests {
         assert_eq!(wm.z_index, 9);
         assert_eq!(wm.gap, (100.0, 100.0));
         assert_eq!(wm.offset, None);
+        assert_eq!(wm.opacity, 1.0);
+        assert!(wm.image.is_none());
 
         let font = WatermarkFont::default();
         assert_eq!(font.color, None);
@@ -720,5 +1057,179 @@ mod tests {
         assert_no_duplicate_keys(&rt);
         assert!(!rt.animating());
         assert!(rt.next_wake().is_none());
+    }
+
+    #[test]
+    fn watermark_image_svg_viewbox_fitting_and_remote_url_fallback() {
+        let logo_svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153.71 38"><path fill="#409eff" d="M0 0h153.71v38H0z"/></svg>"##;
+        assert_eq!(parse_svg_viewbox_size(logo_svg), Some((153.71, 38.0)));
+        assert!((fit_icon_size(130.0, 30.0, Some((153.71, 38.0))) - 121.35).abs() < 0.05);
+        assert_eq!(fit_icon_size(130.0, 30.0, Some((24.0, 24.0))), 30.0);
+        assert_eq!(fit_icon_size(130.0, 30.0, None), 30.0);
+
+        let resolved_svg = resolve_watermark_image(
+            &WatermarkImage::from(logo_svg),
+            &UiCtx::standalone(&ElTheme::light()),
+            130.0,
+            30.0,
+        );
+        assert!(matches!(
+            resolved_svg,
+            Some(ResolvedWatermarkImage::Icon { .. })
+        ));
+
+        let resolved_bytes = resolve_watermark_image(
+            &WatermarkImage::from(logo_svg.as_bytes().to_vec()),
+            &UiCtx::standalone(&ElTheme::dark()),
+            130.0,
+            30.0,
+        );
+        assert!(matches!(
+            resolved_bytes,
+            Some(ResolvedWatermarkImage::Icon { .. })
+        ));
+
+        // Remote URLs must never be fetched and fall back cleanly (`None` -> text content).
+        let remote = resolve_watermark_image(
+            &WatermarkImage::from("https://element-plus.org/images/element-plus-logo.svg"),
+            &UiCtx::standalone(&ElTheme::light()),
+            130.0,
+            30.0,
+        );
+        assert!(remote.is_none());
+        assert!(is_remote_url("  https://example.com/logo.svg"));
+        assert!(is_remote_url("http://example.com/logo.svg"));
+        assert!(is_remote_url("//example.com/logo.svg"));
+        assert!(!is_remote_url(logo_svg));
+    }
+
+    #[test]
+    fn watermark_image_props_geometry_dark_mode_and_zero_fps_idle() {
+        use rune::text::OwnedIconCoverage;
+
+        const TEST_LOGO: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153.71 38"><path fill="#409eff" fill-rule="evenodd" d="M2 2h149.71v34H2z"/></svg>"##;
+
+        struct State {
+            dark: bool,
+            clicks: usize,
+        }
+
+        fn view(state: &State, _cx: &mut Cx<State>) -> El {
+            let theme = if state.dark {
+                ElTheme::dark()
+            } else {
+                ElTheme::light()
+            };
+            let ui = UiCtx::standalone(&theme);
+            let inner = el()
+                .key("img-inner-btn")
+                .w(160.0)
+                .h(40.0)
+                .on_press(|s: &mut State| s.clicks += 1)
+                .child(text("Pass through"));
+            col()
+                .w_full()
+                .gap(8.0)
+                .child(
+                    Watermark::new()
+                        .key("wm-img")
+                        .image(TEST_LOGO)
+                        .width(130.0)
+                        .height(30.0)
+                        .rotate(-22.0)
+                        .gap(100.0, 100.0)
+                        .offset(60.0, 40.0)
+                        .opacity(0.28)
+                        .z_index(9)
+                        .child(el().w_full().h(500.0).center().child(inner))
+                        .build(&ui),
+                )
+                .child(
+                    Watermark::new()
+                        .key("wm-img-icon")
+                        .image(&ep_primitives::core_icons::ELEMENT_PLUS)
+                        .width(48.0)
+                        .height(48.0)
+                        .opacity(0.2)
+                        .child(el().w_full().h(120.0))
+                        .build(&ui),
+                )
+                .child(
+                    Watermark::new()
+                        .key("wm-img-custom")
+                        .width(80.0)
+                        .height(24.0)
+                        .image_renderer(|cx, w, h| {
+                            el().size(w, h).fill(cx.theme().primary.base.alpha(0.2))
+                        })
+                        .child(el().w_full().h(120.0))
+                        .build(&ui),
+                )
+                .child(
+                    Watermark::new()
+                        .key("wm-img-pixels")
+                        .width(40.0)
+                        .height(20.0)
+                        .image(Pixels::from_rgba(2, 2, vec![64, 158, 255, 80].repeat(4)))
+                        .child(el().w_full().h(100.0))
+                        .build(&ui),
+                )
+                .child(
+                    Watermark::new()
+                        .key("wm-img-fallback")
+                        .content("Offline Fallback")
+                        .image("https://element-plus.org/images/element-plus-logo.svg")
+                        .child(el().w_full().h(80.0))
+                        .build(&ui),
+                )
+        }
+
+        // Verify restricted SVG sanitizer admits our non-square logo and produces coverage.
+        let sanitized = IconSource::from_restricted_svg("test-logo", TEST_LOGO)
+            .expect("restricted SVG logo must sanitize cleanly");
+        assert!(
+            sanitized
+                .as_dynamic()
+                .expect("dynamic owned icon")
+                .coverage(32)
+                .iter()
+                .any(|&px| px > 0)
+        );
+
+        let mut rt = Runtime::new(
+            State {
+                dark: false,
+                clicks: 0,
+            },
+            view,
+            (960.0, 720.0),
+            Env::new(true, 1.0),
+        );
+        let _ = rt.frame(0.0);
+        assert_no_duplicate_keys(&rt);
+        assert!(!rt.animating());
+        assert!(rt.next_wake().is_none());
+
+        // Pointer hits pass through the image watermark overlay.
+        click_key(&mut rt, "img-inner-btn");
+        assert_eq!(rt.state.clicks, 1);
+
+        // Dark mode switches cleanly and stays strictly 0 FPS idle.
+        rt.state.dark = true;
+        rt.invalidate();
+        let _ = rt.frame(1.0 / 60.0);
+        let mut steps = 0usize;
+        while rt.animating() && steps < 60 {
+            let _ = rt.frame(1.0 / 60.0);
+            steps += 1;
+        }
+        assert_no_duplicate_keys(&rt);
+        assert!(!rt.animating(), "image watermark still animating after {steps} frames");
+        assert!(rt.next_wake().is_none());
+
+        // Opacity clamps cleanly to 0.0..=1.0.
+        assert_eq!(Watermark::new().opacity(-0.5).opacity, 0.0);
+        assert_eq!(Watermark::new().opacity(2.5).opacity, 1.0);
+        assert_eq!(Watermark::new().opacity(f32::NAN).opacity, 1.0);
     }
 }

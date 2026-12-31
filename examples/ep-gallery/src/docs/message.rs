@@ -1,6 +1,6 @@
 //! Interactive Element Plus `2.14.10` `Message` documentation page.
 //!
-//! Mirrors `.ref/element-plus/docs/examples/message/{basic,different-types,closable,plain,grouping,placement}.vue`.
+//! Mirrors `.ref/element-plus/docs/examples/message/{basic,different-types,closable,plain,grouping,raw-html,placement}.vue`.
 
 use element_plus_rune::basic::Button;
 use element_plus_rune::feedback::message::{
@@ -107,6 +107,13 @@ pub fn render(route: &RouteMeta, _s: &GalleryState, cx: &UiCtx) -> El {
             cx,
         ))
         .child(demo_card(
+            "msg-demo-raw-html",
+            if is_zh { "使用 HTML 片段 (raw-html)" } else { "Use HTML string" },
+            "Enable `dangerously_use_html_string(true)` to render a safe structured HTML subset (`strong`, `i`, `em`, `span[style=color]`, `p`, `br`, `a[href]`).",
+            build_raw_html(&ctrl, cx),
+            cx,
+        ))
+        .child(demo_card(
             "msg-demo-centered",
             if is_zh { "文字居中 (centered)" } else { "Centered" },
             "Center toast content horizontally with `center(true)`.",
@@ -136,6 +143,7 @@ pub fn render_demo(demo_id: &str, _s: &GalleryState, cx: &UiCtx) -> Option<El> {
         "closable" => build_closable(&ctrl, cx),
         "plain" => build_plain(&ctrl, cx),
         "grouping" => build_grouping(&ctrl, cx),
+        "raw-html" => build_raw_html(&ctrl, cx),
         "centered" => build_centered(&ctrl, cx),
         "placement" => build_placement(&ctrl, cx),
         _ => return None,
@@ -384,6 +392,32 @@ fn build_grouping(ctrl: &MessageController, cx: &UiCtx) -> El {
         )
 }
 
+fn build_raw_html(ctrl: &MessageController, cx: &UiCtx) -> El {
+    let html_sample = "<strong>This is <i>HTML</i> string</strong>";
+    col()
+        .w_full()
+        .gap(12.0)
+        .child(
+            row().flex_wrap().gap(10.0).child(
+                Button::new("Use HTML string")
+                    .key("msg-btn-raw-html-open")
+                    .plain(true)
+                    .on_press_handler(ctrl.build_handler(move || {
+                        MessageItem::info(html_sample).dangerously_use_html_string(true)
+                    }))
+                    .build(cx),
+            ),
+        )
+        .child(
+            row().flex_wrap().gap(10.0).child(
+                Message::info(html_sample)
+                    .key("msg-preview-raw-html")
+                    .dangerously_use_html_string(true)
+                    .build(cx),
+            ),
+        )
+}
+
 fn build_centered(ctrl: &MessageController, cx: &UiCtx) -> El {
     col()
         .w_full()
@@ -465,6 +499,7 @@ const MESSAGE_API_ROWS: &[ApiRow] = &[
     ApiRow { name: "placement", desc: "Viewport anchor corner or edge", ty: "MessagePlacement", default: "Top" },
     ApiRow { name: "grouping", desc: "Merge identical plain-text messages into a badge count", ty: "bool", default: "false" },
     ApiRow { name: "repeat_num", desc: "Initial badge count shown when > 1", ty: "usize", default: "1" },
+    ApiRow { name: "dangerously_use_html_string", desc: "Parse safe HTML subset into styled spans", ty: "bool", default: "false" },
     ApiRow { name: "icon", desc: "Custom icon overriding type default", ty: "Option<IconSource>", default: "None" },
     ApiRow { name: "on_close", desc: "Dismiss callback (composed with queue removal)", ty: "Option<TxHandler>", default: "None" },
     ApiRow { name: "MessageController", desc: "WidgetStore-backed queue with push/dismiss/close_all/emit_all", ty: "struct", default: "-" },

@@ -101,9 +101,11 @@ pub use statistic::{
 };
 pub use table::{
     Table, TableCellRenderFn, TableCellTextFn, TableColumn, TableColumnAlign, TableColumnFixed,
-    TableExpandRenderFn, TableFilterMatchFn, TableFilterOption, TableHeaderRenderFn,
-    TableIndexFn, TableNumericFn, TablePart, TableRowBgFn, TableRowExpandableFn, TableRowKeyFn,
-    TableSelectableFn, TableSortCmpFn, TableSortOrder, TableSummaryFn,
+    TableExpandRenderFn, TableFilterMatchFn, TableFilterOption, TableHasChildrenFn,
+    TableHeaderRenderFn, TableIndexFn, TableLayout, TableLoadFn, TableNumericFn, TablePart,
+    TableRowBgFn, TableRowExpandableFn, TableRowKeyFn, TableSelectableFn, TableSortCmpFn,
+    TableSortOrder, TableSpan, TableSpanFn, TableSummaryFn, TableTooltipData,
+    TableTooltipFormatterFn, TableTreeChildrenFn, TableTreeProps,
 };
 // `table_v2::{compute_virtual_window_fixed, compute_prefix_sums, compute_virtual_window_prefix}`
 // stay module-scoped under `data::table_v2`.

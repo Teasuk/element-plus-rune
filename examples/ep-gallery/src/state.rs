@@ -176,6 +176,7 @@ pub struct GalleryState {
     pub active_route: String,
     pub mobile_nav_open: bool,
     pub isolate_demo: Option<String>,
+    pub isolate_slug: Option<String>,
     pub pending_sider_scroll: Option<String>,
     pub last_window_pointer: Option<(f32, f32)>,
 
@@ -352,6 +353,7 @@ pub fn base_state() -> GalleryState {
         active_route: "overview".into(),
         mobile_nav_open: false,
         isolate_demo: None,
+        isolate_slug: None,
         pending_sider_scroll: None,
         last_window_pointer: None,
 
@@ -517,10 +519,12 @@ pub fn init_state() -> GalleryState {
     }
     if let Some(raw) = demo_arg {
         if let Some((slug, id)) = raw.split_once('/') {
+            s.isolate_slug = Some(slug.to_owned());
             s.open_route(slug);
             s.isolate_demo = Some(id.to_owned());
         } else {
             if let Some(slug) = crate::docs::find_demo_slug(&raw) {
+                s.isolate_slug = Some(slug.clone());
                 s.open_route(&slug);
             }
             s.isolate_demo = Some(raw);

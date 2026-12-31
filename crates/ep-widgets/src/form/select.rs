@@ -895,10 +895,15 @@ impl Select {
             .clone()
             .unwrap_or_else(|| state.multi_values.clone());
 
+        let empty_cfg = &theme.component_config.empty_values;
         let has_value = if self.multiple {
             !current_multi.is_empty()
         } else if self.allow_empty_value {
             current_single.is_some()
+        } else if let Some(ref list) = empty_cfg.empty_values {
+            current_single
+                .as_deref()
+                .is_some_and(|v| !list.iter().any(|item| item == v))
         } else {
             current_single.as_deref().is_some_and(|v| !v.is_empty())
         };
@@ -968,6 +973,7 @@ impl Select {
             multi_controlled: self.values.is_some(),
             open_controlled,
             reserve_keyword: self.reserve_keyword,
+            value_on_clear: empty_cfg.value_on_clear.clone().flatten(),
             on_change: self.on_change.clone(),
             on_multi_change: self.on_multi_change.clone(),
             on_create: self.on_create.clone(),
@@ -1314,6 +1320,7 @@ struct SelectionConfig {
     multi_controlled: bool,
     open_controlled: bool,
     reserve_keyword: bool,
+    value_on_clear: Option<String>,
     on_change: Option<SelectChangeFn>,
     on_multi_change: Option<SelectMultiChangeFn>,
     on_create: Option<SelectCreateFn>,
@@ -2147,7 +2154,7 @@ fn clear_selection(cfg: &SelectionConfig, s: &mut StateAccess<'_>, tx: &mut Tx) 
                     st.multi_values.clear();
                 }
             } else if !cfg.single_controlled {
-                st.single_value = None;
+                st.single_value = cfg.value_on_clear.clone();
             }
             if !st.filter_query.is_empty() {
                 st.filter_query.clear();
@@ -2159,7 +2166,7 @@ fn clear_selection(cfg: &SelectionConfig, s: &mut StateAccess<'_>, tx: &mut Tx) 
             cb(s.reborrow(), &[], tx);
         }
     } else if let Some(cb) = &cfg.on_change {
-        cb(s.reborrow(), "", tx);
+        cb(s.reborrow(), cfg.value_on_clear.as_deref().unwrap_or(""), tx);
     }
     if cleared_filter && let Some(cb) = &cfg.on_filter {
         cb(s.reborrow(), "", tx);
@@ -2836,5 +2843,61 @@ mod tests {
         rt.frame(0.016);
         assert!(rt.find("ld/loading-arc").is_some(), "CircularArc spinner must render");
         assert!(!rt.frame(0.016), "motion=false loading select stays 0 FPS idle");
+    }
+
+    #[test]
+    fn allow_empty_value_overrides_config_provider_empty_values() {
+        struct State {
+            store: WidgetStore,
+        }
+
+        fn view(s: &State, cx: &mut Cx<State>) -> El {
+            let mut theme = ConfigProvider::new()
+                .empty_values(["", "N/A"])
+                .resolve();
+            theme.motion = false;
+            configure_cx(cx, &theme);
+            let ui_cx = UiCtx::new(
+                theme,
+                ElLocale::en_us(),
+                s.store.clone(),
+                Rc::new(HeadlessHost::new()),
+            );
+            let explicit = Select::new("sel-allow-empty")
+                .width(200.0)
+                .clearable(true)
+                .allow_empty_value(true)
+                .value("")
+                .option(SelectOption::new("", "Empty"))
+                .option(SelectOption::new("a", "Alpha"))
+                .build(&ui_cx);
+            let inherited = Select::new("sel-inherit-empty")
+                .width(200.0)
+                .clearable(true)
+                .value("N/A")
+                .option(SelectOption::new("N/A", "Not Available"))
+                .option(SelectOption::new("a", "Alpha"))
+                .build(&ui_cx);
+            ElApp::new(col().padding(16.0).gap(8.0).child(explicit).child(inherited))
+                .build(&ui_cx)
+        }
+
+        let mut rt = Runtime::new(
+            State {
+                store: WidgetStore::new(),
+            },
+            view,
+            (400.0, 200.0),
+            Env::new(true, 1.0),
+        );
+        rt.frame(0.016);
+        assert!(
+            rt.find("sel-allow-empty/clear").is_some(),
+            "explicit allow_empty_value(true) must beat ConfigProvider empty_values"
+        );
+        assert!(
+            rt.find("sel-inherit-empty/clear").is_none(),
+            "inherited empty_values should treat 'N/A' as empty"
+        );
     }
 }

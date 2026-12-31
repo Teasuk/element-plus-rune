@@ -9,7 +9,9 @@ use rune::{Color, El, el};
 use ep_primitives::context::UiCtx;
 use ep_tokens::locale::ElLocale;
 use ep_tokens::theme::{
-    ConfigProvider as ThemeConfigProvider, CustomToken, DensityProfile, ElTheme,
+    ButtonConfig, CardConfig, ComponentConfig, ConfigProvider as ThemeConfigProvider, CustomToken,
+    DensityProfile, DialogConfig, ElTheme, EmptyValuesConfig, LinkConfig, MessageConfig,
+    TableConfig,
 };
 use ep_tokens::types::ComponentSize;
 
@@ -31,6 +33,7 @@ pub struct ConfigProvider {
     motion: Option<bool>,
     border_radius: Option<f32>,
     font_size: Option<f32>,
+    component_config: ComponentConfig,
     token_registrars: Vec<TokenRegistrar>,
     child: Option<ChildBuilder>,
 }
@@ -58,6 +61,7 @@ impl ConfigProvider {
             motion: None,
             border_radius: None,
             font_size: None,
+            component_config: ComponentConfig::new(),
             token_registrars: Vec::new(),
             child: None,
         }
@@ -141,6 +145,67 @@ impl ConfigProvider {
         self
     }
 
+    /// Merges global `<el-button>` defaults (`auto_insert_space`, `plain`, `text`, `round`).
+    pub fn button(mut self, config: ButtonConfig) -> Self {
+        self.component_config.button.merge_from(&config);
+        self
+    }
+
+    /// Merges global `<el-card>` defaults (`shadow`).
+    pub fn card(mut self, config: CardConfig) -> Self {
+        self.component_config.card.merge_from(&config);
+        self
+    }
+
+    /// Merges global `<el-dialog>` defaults (`draggable`, `overflow`, `transition`, `align_center`).
+    pub fn dialog(mut self, config: DialogConfig) -> Self {
+        self.component_config.dialog.merge_from(&config);
+        self
+    }
+
+    /// Merges global `<el-link>` defaults (`type_name`, `underline`).
+    pub fn link(mut self, config: LinkConfig) -> Self {
+        self.component_config.link.merge_from(&config);
+        self
+    }
+
+    /// Merges global `Message` defaults (`max`, `grouping`, `duration_ms`, `offset`, `show_close`, `plain`).
+    pub fn message(mut self, config: MessageConfig) -> Self {
+        self.component_config.message.merge_from(&config);
+        self
+    }
+
+    /// Merges global `<el-table>` defaults (`show_overflow_tooltip`).
+    pub fn table(mut self, config: TableConfig) -> Self {
+        self.component_config.table.merge_from(&config);
+        self
+    }
+
+    /// Merges global empty-value semantics (`empty_values` & `value_on_clear`).
+    pub fn empty_values_config(mut self, config: EmptyValuesConfig) -> Self {
+        self.component_config.empty_values.merge_from(&config);
+        self
+    }
+
+    /// Overrides the global list of values treated as empty (`emptyValues`).
+    pub fn empty_values(mut self, values: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.component_config.empty_values.empty_values =
+            Some(values.into_iter().map(Into::into).collect());
+        self
+    }
+
+    /// Overrides the global value emitted when clearing a form field (`valueOnClear`).
+    pub fn value_on_clear(mut self, value: Option<impl Into<String>>) -> Self {
+        self.component_config.empty_values.value_on_clear = Some(value.map(Into::into));
+        self
+    }
+
+    /// Merges a full [`ComponentConfig`] bundle into this provider.
+    pub fn component_config(mut self, config: ComponentConfig) -> Self {
+        self.component_config.merge_from(&config);
+        self
+    }
+
     /// Registers a [`CustomToken`] extension to be pre-derived on the scoped theme.
     pub fn register_token<T: CustomToken + 'static>(mut self) -> Self {
         fn register_one<T: CustomToken + 'static>(
@@ -171,6 +236,7 @@ impl ConfigProvider {
             || self.motion.is_some()
             || self.border_radius.is_some()
             || self.font_size.is_some()
+            || !self.component_config.is_empty()
             || !self.token_registrars.is_empty()
     }
 
@@ -211,6 +277,9 @@ impl ConfigProvider {
             }
             if let Some(fs) = self.font_size {
                 provider = provider.font_size(fs);
+            }
+            if !self.component_config.is_empty() {
+                provider = provider.component_config(self.component_config.clone());
             }
             for reg in &self.token_registrars {
                 provider = reg(provider);
@@ -259,6 +328,64 @@ mod tests {
         fn derive(theme: &ElTheme) -> Self {
             Self(theme.primary.light_5)
         }
+    }
+
+    #[test]
+    fn config_provider_merges_component_config_without_wiping_siblings() {
+        use ep_tokens::theme::{CardShadowConfig, LinkTypeConfig, LinkUnderlineConfig};
+
+        let root_cx = UiCtx::standalone_with(&ElTheme::light(), &ElLocale::en_us());
+        let outer = ConfigProvider::new()
+            .button(ButtonConfig::new().auto_insert_space(true).plain(true))
+            .card(CardConfig::new().shadow(CardShadowConfig::Hover))
+            .dialog(
+                DialogConfig::new()
+                    .draggable(true)
+                    .align_center(true)
+                    .transition("dialog-bounce"),
+            )
+            .link(
+                LinkConfig::new()
+                    .link_type(LinkTypeConfig::Success)
+                    .underline(LinkUnderlineConfig::Always),
+            )
+            .message(MessageConfig::new().max(3).plain(true).duration_ms(4500))
+            .table(TableConfig::new().show_overflow_tooltip(true))
+            .empty_values(["", "N/A"])
+            .value_on_clear(Some("cleared"))
+            .apply_to_ctx(&root_cx);
+
+        let inner = ConfigProvider::new()
+            .button(ButtonConfig::new().round(true))
+            .card(CardConfig::new().shadow(CardShadowConfig::Never))
+            .dialog(DialogConfig::new().overflow(true))
+            .link(LinkConfig::new().underline(LinkUnderlineConfig::Never))
+            .message(MessageConfig::new().grouping(true))
+            .value_on_clear(None::<&str>)
+            .apply_to_ctx(&outer);
+
+        assert!(root_cx.theme().component_config.is_empty());
+        let cfg = &inner.theme().component_config;
+        assert_eq!(cfg.button.auto_insert_space, Some(true));
+        assert_eq!(cfg.button.plain, Some(true));
+        assert_eq!(cfg.button.round, Some(true));
+        assert_eq!(cfg.card.shadow, Some(CardShadowConfig::Never));
+        assert_eq!(cfg.dialog.draggable, Some(true));
+        assert_eq!(cfg.dialog.align_center, Some(true));
+        assert_eq!(cfg.dialog.overflow, Some(true));
+        assert_eq!(cfg.dialog.transition.as_deref(), Some("dialog-bounce"));
+        assert_eq!(cfg.link.type_name, Some(LinkTypeConfig::Success));
+        assert_eq!(cfg.link.underline, Some(LinkUnderlineConfig::Never));
+        assert_eq!(cfg.message.max, Some(3));
+        assert_eq!(cfg.message.plain, Some(true));
+        assert_eq!(cfg.message.grouping, Some(true));
+        assert_eq!(cfg.message.duration_ms, Some(4500));
+        assert_eq!(cfg.table.show_overflow_tooltip, Some(true));
+        assert_eq!(
+            cfg.empty_values.empty_values,
+            Some(vec![String::from(""), String::from("N/A")])
+        );
+        assert_eq!(cfg.empty_values.value_on_clear, Some(None));
     }
 
     #[test]

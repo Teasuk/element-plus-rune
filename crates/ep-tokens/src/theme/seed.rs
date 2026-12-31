@@ -2,6 +2,7 @@
 
 use rune::Color;
 
+use super::component_config::ComponentConfig;
 use super::density::DensityProfile;
 use super::ext::{CustomToken, ThemeExtensionRegistry};
 use crate::types::{ComponentSize, hex};
@@ -95,6 +96,7 @@ pub struct ThemeConfig {
     pub components: ComponentTokenOverrides,
     pub component_size: ComponentSize,
     pub density: Option<DensityProfile>,
+    pub component_config: ComponentConfig,
     pub extensions: ThemeExtensionRegistry,
 }
 
@@ -107,6 +109,7 @@ impl Default for ThemeConfig {
             components: ComponentTokenOverrides::default(),
             component_size: ComponentSize::Default,
             density: None,
+            component_config: ComponentConfig::default(),
             extensions: ThemeExtensionRegistry::default(),
         }
     }
