@@ -196,7 +196,7 @@ def make_social_preview() -> None:
 
     f_badge = load_font(16, bold=True)
     draw.rounded_rectangle((132, 120, 278, 152), radius=16, fill=(64, 158, 255, 38), outline=(64, 158, 255, 120), width=1)
-    draw.text((148, 125), "v0.1.0 · Safe Rust", font=f_badge, fill=(140, 200, 255, 255))
+    draw.text((148, 125), "v0.1.1 · Safe Rust", font=f_badge, fill=(140, 200, 255, 255))
 
     f_title = load_font(54, bold=True)
     draw.text((60, 186), "Element Plus", font=f_title, fill=(245, 248, 255, 255))

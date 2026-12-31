@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Native GPU-rendered Element Plus <code>2.14.10</code> in 100% Safe Rust — 83 gallery routes, 605/605 official demos, 293 synced icons &amp; 81 frozen 1:1 parity baselines</strong><br />
-  <sub><code>v0.1.0</code> · ~203K LOC <code>#![forbid(unsafe_code)]</code> · Zero Electron / Zero DOM / Zero WebView · Strict <code>0 FPS</code> Idle · DX12 / Metal / Vulkan / WebGPU (WASM)</sub>
+  <sub><code>v0.1.1</code> · ~203K LOC <code>#![forbid(unsafe_code)]</code> · Zero Electron / Zero DOM / Zero WebView · Strict <code>0 FPS</code> Idle · DX12 / Metal / Vulkan / WebGPU (WASM)</sub>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://github.com/Teasuk/element-plus-rune/stargazers"><img src="https://img.shields.io/github/stars/Teasuk/element-plus-rune?style=flat-square&color=409EFF&logo=github" alt="GitHub Stars" /></a>
   <a href="https://teasuk.github.io/element-plus-rune/?locale=en-US"><img src="https://img.shields.io/badge/Live%20Demo-WebGPU%20%2F%20WASM-409EFF?style=flat-square&logo=webassembly&logoColor=white" alt="Live Web Demo" /></a>
-  <a href="https://github.com/Teasuk/element-plus-rune/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.0-67C23A?style=flat-square" alt="Release v0.1.0" /></a>
+  <a href="https://github.com/Teasuk/element-plus-rune/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.1-67C23A?style=flat-square" alt="Release v0.1.1" /></a>
   <a href="#-cross-platform-compilation--native-gpu-backends"><img src="https://img.shields.io/badge/GPU-DX12%20%7C%20Metal%20%7C%20Vulkan%20%7C%20WebGPU-409EFF?style=flat-square" alt="Native GPU Backends" /></a>
   <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-2024%20Edition-DEA584?style=flat-square&logo=rust&logoColor=white" alt="Rust 2024" /></a>
   <a href="Cargo.toml"><img src="https://img.shields.io/badge/Safety-100%25%20Safe%20Rust-67C23A?style=flat-square" alt="100% Safe Rust" /></a>
@@ -38,7 +38,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-> Crate version (`0.1.0`) comes strictly from `env!("CARGO_PKG_VERSION")`. Official **Element Plus `2.14.10`** and **`@element-plus/icons-vue` `v2.3.2`** are the design, token, and behavior parity targets.
+> Crate version (`0.1.1`) comes strictly from `env!("CARGO_PKG_VERSION")`. Official **Element Plus `2.14.10`** and **`@element-plus/icons-vue` `v2.3.2`** are the design, token, and behavior parity targets.
 
 ---
 
@@ -64,7 +64,7 @@ Experience the exact same 100% Safe Rust GPU codebase running in your browser vi
 
 Measured on the same Windows 11 workstation (`AMD Ryzen 9 9950X3D`, `AMD Radeon RX 9070 XT`, `rustc 1.100.0`). Full methodology, Playwright baseline, and honest root-cause notes live in **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**.
 
-| Dimension | Official Element Plus `2.14.10` (`vue@3.5.13`) | Element Plus Rune `v0.1.0` (Rust + Rune) |
+| Dimension | Official Element Plus `2.14.10` (`vue@3.5.13`) | Element Plus Rune `v0.1.1` (Rust + Rune) |
 | --- | --- | --- |
 | **Rendering Stack** | Browser DOM + CSS + V8 GC (or Electron / WebView for desktop) | Native GPU (`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM), zero DOM, zero Electron, zero GC pauses |
 | **Memory Safety** | JS / TS runtime | 100% Safe Rust (`#![forbid(unsafe_code)]`, `unused_must_use = "deny"`) |
@@ -96,7 +96,7 @@ Measured on the same Windows 11 workstation (`AMD Ryzen 9 9950X3D`, `AMD Radeon 
 
 ---
 
-## 📦 Complete Component Matrix (`v0.1.0`)
+## 📦 Complete Component Matrix (`v0.1.1`)
 
 **83 gallery routes** (`Overview` + **79** interactive components + **3** design token pages: `Border`, `Color`, `Typography`), **605/605 (`100.0%`)** official Element Plus `2.14.10` demos mapped (`622` total Rune demos, `missing = 0`, `skipped = 0`), and **293** synced official SVG icons (`98` core icons built into `ep-primitives`):
 
@@ -982,10 +982,10 @@ ep-tokens ──► ep-primitives ──► ep-widgets ──► element-plus-ru
 
 ```toml
 # Cargo.toml — install via Git while upstream `rune` is git-pinned
-element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0" }
+element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.1" }
 
 # Or opt into a lightweight subset (e.g. Form + Data without full-icons)
-element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0", default-features = false, features = ["form", "data"] }
+element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.1", default-features = false, features = ["form", "data"] }
 ```
 
 > **Verification status**: `0` compiler warnings across `cargo check --workspace --all-targets`, all `12/12` Cargo feature matrix combinations, and `wasm32-unknown-unknown`; **582/582** Rust tests pass (incl. zero-copy `TableV2` / `SelectV2` / `TreeV2` tests), plus **43/43** `tools/parity` `pytest` tests and `parity check` (`81 baselined component(s)`).

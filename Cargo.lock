@@ -22,7 +22,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "element-plus-rune"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "element-plus-rune",
  "ep-primitives",
@@ -36,7 +36,7 @@ dependencies = [
 
 [[package]]
 name = "ep-gallery"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "element-plus-rune",
  "rune",
@@ -47,7 +47,7 @@ dependencies = [
 
 [[package]]
 name = "ep-primitives"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ep-tokens",
  "rune",
@@ -57,14 +57,14 @@ dependencies = [
 
 [[package]]
 name = "ep-tokens"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rune",
 ]
 
 [[package]]
 name = "ep-widgets"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ep-primitives",
  "ep-tokens",

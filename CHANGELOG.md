@@ -2,7 +2,20 @@
 
 All notable changes to **Element Plus Rune** (`element-plus-rune`) are documented in this file.
 
-The crate version (`0.1.0`) is independent of the upstream **Element Plus `2.14.10`** design and behavior parity target.
+The crate version (`0.1.1`) is independent of the upstream **Element Plus `2.14.10`** design and behavior parity target.
+
+## [0.1.1] - 2026-12-31
+
+### Performance, Release Slimming & Repository Cleanup
+- **Zero-copy `Rc` V2 data sources & `Weak`-guarded caches**:
+  - `TableV2`: added `TableV2Data<T>` (`Owned(Vec<T>)`, `Shared(Rc<[T]>)`, `SharedVec(Rc<Vec<T>>)`) and zero-alloc `DisplayOrder::Identity`; tree mode borrows root items directly without cloning. `100,000 × 6` row mount dropped from `41.751 ms` to **`1.774 ms`** (**23.5× faster**) and 60-frame scroll dropped from `38.828 / 41.266 ms` to **`1.242 / 1.527 ms` P50/P95** (**31.3× / 27.0× faster**).
+  - `SelectV2`: added `options_shared(Rc<Vec<SelectV2Option>>)` and `Weak`-guarded `SelectV2FlatCache`; closed controls skip eager flattening. `10,000`-option open mount dropped from `10.792 ms` to **`1.534 ms`** and scroll dropped from `4.994 / 5.608 ms` to **`0.698 / 0.935 ms` P50/P95**.
+  - `TreeV2`: switched to `Rc<Vec<TreeV2Node>>` with `Weak`-guarded `TreeV2FlatMetaCache`. `11,100`-node mount dropped from `2.301 ms` to **`1.394 ms`** and scroll dropped from `1.492 / 1.812 ms` to **`0.823 / 1.106 ms` P50/P95**.
+- **Gallery caching & `TextEditPool` GC**: cached `table-v2`, `select-v2`, and `tree-v2` demo datasets in `WidgetStore`, and triggered `text_edits.gc_stale(&self.store)` on `GalleryState::open_route` with zero polling (`0 FPS` idle).
+- **Release binary slimming**: added `[profile.release]` (`opt-level = "s"`, `lto = "thin"`, `strip = "symbols"`), shrinking standalone `ep-gallery.exe` from `69.16 MiB` to **`56.43 MiB` (`-18.4%`)**.
+- **Same-scale benchmarks & docs**: updated `docs/PERFORMANCE.md`, `README.md`, and `README.zh-CN.md` to compare full OS process-tree memory (`29.18 MiB WS / 10.53 MiB Private` clean Rune baseline vs `227.43–308.06 MiB WS / 98.81–171.53 MiB Private` Chromium 4-process tree).
+- **Public repo cleanup**: untracked `/openspec/` and `/.agents/` from Git (preserved locally via `.gitignore`) and removed dead links from published docs.
+- **Verification**: `0` warnings across workspace / `--no-default-features` / `--all-features` / `wasm32-unknown-unknown`, **582/582** Rust tests passing, **6/6** isolated `perf_bench` passing, **43/43** `pytest`, `parity check` passing (81 baselines).
 
 ## [0.1.0] - 2026-12-31
 
@@ -25,9 +38,7 @@ The crate version (`0.1.0`) is independent of the upstream **Element Plus `2.14.
 #### 1:1 Style Parity & Verification
 - Completed full Playwright (Element Plus `2.14.10`) vs Rune DX12 comparison across all **81** official directories and froze **81 baseline files** in `tools/parity/baselines/`.
 - Eliminated all `97` Rune layout overflow warnings (`97 -> 0`), kept `0` `interaction-broken` regressions, raised clean zero-finding demos from `2/605` to `53/605`, and improved `avg_pct_delta_e_gt_8` from `2.207%` to `1.943%`.
-- Zero-copy `Rc` data sources for `TableV2` (`TableV2Data<T>` + `DisplayOrder::Identity`), `SelectV2` (`options_shared` + `Weak`-guarded `SelectV2FlatCache`), and `TreeV2` (`Rc<Vec<TreeV2Node>>` + `Weak`-guarded `TreeV2FlatMetaCache`), cutting `TableV2` 100k-row scroll from `38.8 ms` to **`1.24 ms` P50** (**31.3× faster**).
-- Slimmed `[profile.release]` (`opt-level = "s"`, `lto = "thin"`, `strip = "symbols"`), shrinking standalone `ep-gallery.exe` from `69.16 MiB` to **`56.43 MiB` (`-18.4%`)**.
-- Verified **582/582** Rust tests and **43/43** `tools/parity` `pytest` tests passing.
+- Verified **579/579** Rust tests and **43/43** `tools/parity` `pytest` tests passing.
 
 #### Open-Source Release Tooling
 - Added `LICENSE` (MIT), `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/PERFORMANCE.md`, and reproducible `examples/ep-gallery/tests/perf_bench.rs` benchmarks.

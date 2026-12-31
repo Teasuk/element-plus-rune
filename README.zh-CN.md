@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>100% Safe Rust 原生 GPU 渲染 Element Plus <code>2.14.10</code> — 83 个画廊路由、605/605 官方示例全覆盖、293 枚同步图标与 81 份 1:1 冻结基线</strong><br />
-  <sub><code>v0.1.0</code> · ~20.3 万行 <code>#![forbid(unsafe_code)]</code> · 零 Electron / 零 DOM / 零 WebView · 严格 <code>0 FPS</code> 静止 · DX12 / Metal / Vulkan / WebGPU (WASM)</sub>
+  <sub><code>v0.1.1</code> · ~20.3 万行 <code>#![forbid(unsafe_code)]</code> · 零 Electron / 零 DOM / 零 WebView · 严格 <code>0 FPS</code> 静止 · DX12 / Metal / Vulkan / WebGPU (WASM)</sub>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://github.com/Teasuk/element-plus-rune/stargazers"><img src="https://img.shields.io/github/stars/Teasuk/element-plus-rune?style=flat-square&color=409EFF&logo=github" alt="GitHub Stars" /></a>
   <a href="https://teasuk.github.io/element-plus-rune/?locale=zh-CN"><img src="https://img.shields.io/badge/在线体验-WebGPU%20%2F%20WASM-409EFF?style=flat-square&logo=webassembly&logoColor=white" alt="在线 Web Demo" /></a>
-  <a href="https://github.com/Teasuk/element-plus-rune/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.0-67C23A?style=flat-square" alt="Release v0.1.0" /></a>
+  <a href="https://github.com/Teasuk/element-plus-rune/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.1-67C23A?style=flat-square" alt="Release v0.1.1" /></a>
   <a href="#-一套代码跨平台交叉编译与原生-gpu-渲染"><img src="https://img.shields.io/badge/GPU-DX12%20%7C%20Metal%20%7C%20Vulkan%20%7C%20WebGPU-409EFF?style=flat-square" alt="原生 GPU 后端" /></a>
   <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-2024%20Edition-DEA584?style=flat-square&logo=rust&logoColor=white" alt="Rust 2024" /></a>
   <a href="Cargo.toml"><img src="https://img.shields.io/badge/Safety-100%25%20Safe%20Rust-67C23A?style=flat-square" alt="100% Safe Rust" /></a>
@@ -38,7 +38,7 @@
   <a href="CHANGELOG.md">更新日志</a>
 </p>
 
-> 库与应用界面展示的版本号统一来自 `env!("CARGO_PKG_VERSION")`（`0.1.0`）；上游 **Element Plus `2.14.10`** 与 **`@element-plus/icons-vue` `v2.3.2`** 仅作为设计与行为对标基准。
+> 库与应用界面展示的版本号统一来自 `env!("CARGO_PKG_VERSION")`（`0.1.1`）；上游 **Element Plus `2.14.10`** 与 **`@element-plus/icons-vue` `v2.3.2`** 仅作为设计与行为对标基准。
 
 ---
 
@@ -64,7 +64,7 @@
 
 以下数据均在同一台 Windows 11 机器实测（`AMD Ryzen 9 9950X3D`、`AMD Radeon RX 9070 XT`、`rustc 1.100.0`）。完整测试方法、Playwright 基线与根因分析详见 **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**。
 
-| 对比维度 | 官方 Element Plus `2.14.10`（`vue@3.5.13`） | Element Plus Rune `v0.1.0`（Rust + Rune） |
+| 对比维度 | 官方 Element Plus `2.14.10`（`vue@3.5.13`） | Element Plus Rune `v0.1.1`（Rust + Rune） |
 | --- | --- | --- |
 | **渲染架构** | 浏览器 DOM + CSS + V8 GC（桌面端通常依赖 Electron / WebView） | 原生 GPU（`DX12` / `Metal` / `Vulkan` / `WebGPU` WASM），零 DOM、零 Electron、零 GC 停顿 |
 | **内存安全** | JS / TS 运行时 | 100% Safe Rust（`#![forbid(unsafe_code)]`、`unused_must_use = "deny"`） |
@@ -96,7 +96,7 @@
 
 ---
 
-## 📦 完整组件矩阵（`v0.1.0`）
+## 📦 完整组件矩阵（`v0.1.1`）
 
 共 **83 个画廊路由**（`Overview` + **79** 个交互组件 + **3** 个设计令牌页：`Border`、`Color`、`Typography`）、**605/605（`100.0%`）** 官方 Element Plus `2.14.10` 可见示例完整映射（Rune 示例共 `622` 个，`missing = 0`、`skipped = 0`），以及 **293** 枚同步的官方 SVG 图标（`ep-primitives` 内置 `98` 个核心图标）：
 
@@ -982,10 +982,10 @@ ep-tokens ──► ep-primitives ──► ep-widgets ──► element-plus-ru
 
 ```toml
 # Cargo.toml — 上游 `rune` 固定 Git 提交期间通过 Git 引入
-element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0" }
+element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.1" }
 
 # 按需裁剪（如仅启用 Form + Data，不带 full-icons）
-element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.0", default-features = false, features = ["form", "data"] }
+element-plus-rune = { git = "https://github.com/Teasuk/element-plus-rune", tag = "v0.1.1", default-features = false, features = ["form", "data"] }
 ```
 
 > **终版验证状态**：`cargo check --workspace --all-targets`、全部 `12/12` Cargo feature 矩阵与 `wasm32-unknown-unknown` 均为 **`0` 警告**；**582/582** Rust 测试通过（含零拷贝 `TableV2` / `SelectV2` / `TreeV2` 回归测试），另有 **43/43** `tools/parity` `pytest` 测试与 `parity check`（`81 baselined component(s)`）全部通过。

@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 //! Quantitative performance, memory RSS, `WidgetStore` GC, and `0-FPS` idle benchmark suite
-//! for **Element Plus Rune (`v0.1.0`)**.
+//! for **Element Plus Rune (`v0.1.1`)**.
 //!
 //! Run explicitly (all benchmarks are `#[ignore]` in default test sweeps):
 //! `cargo test --profile test-quick -p ep-gallery --test perf_bench -- --ignored --nocapture --test-threads=1`

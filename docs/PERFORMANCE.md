@@ -1,6 +1,6 @@
-# Element Plus Rune `v0.1.0` — Performance, Memory & Parity Benchmark Report
+# Element Plus Rune `v0.1.1` — Performance, Memory & Parity Benchmark Report
 
-This document records reproducible quantitative benchmarks for **Element Plus Rune (`v0.1.0`)** after the zero-copy `Rc` V2 data-source refactor and `[profile.release]` slimming, alongside **same-scale OS-process-tree measurements** for official **Element Plus `2.14.10`** (`vue@3.5.13` + Playwright Chromium).
+This document records reproducible quantitative benchmarks for **Element Plus Rune (`v0.1.1`)** after the zero-copy `Rc` V2 data-source refactor and `[profile.release]` slimming, alongside **same-scale OS-process-tree measurements** for official **Element Plus `2.14.10`** (`vue@3.5.13` + Playwright Chromium).
 
 All numbers below were measured directly on the hardware listed below — no synthetic estimates or extrapolations are presented as measured results.
 
@@ -42,8 +42,8 @@ Measured on the same Windows 11 workstation. **Both sides report full OS process
 | Official Element Plus `2.14.10` · `select-v2/basic-usage` | 4 | **237.66 MiB** | **108.54 MiB** | Single official demo page |
 | Official Element Plus `2.14.10` · `table-v2/basic` (1,000 rows) | 4 | **252.36 MiB** | **117.62 MiB** | `1,117` CDP nodes, double-rAF scroll `33.4 ms` |
 | Official Element Plus `2.14.10` · `tree-v2/basic` | 4 | **308.06 MiB** | **171.53 MiB** | JS heap alone `29.23 / 42.85 MiB` |
-| **Element Plus Rune `v0.1.0` · `overview` (clean isolated)** | **1** | **29.18 MiB (`7.8×–10.6×` lower)** | **10.53 MiB (`9.4×–16.3×` lower)** | Full 83-route gallery ready |
-| **Element Plus Rune `v0.1.0` · after `83×3` mounts + 20 toggles** | **1** | **88.42 MiB (`2.6×–3.5×` lower)** | **53.28 MiB (`1.9×–3.2×` lower)** | Includes font/CJK/293-SVG atlases & cached demos |
+| **Element Plus Rune `v0.1.1` · `overview` (clean isolated)** | **1** | **29.18 MiB (`7.8×–10.6×` lower)** | **10.53 MiB (`9.4×–16.3×` lower)** | Full 83-route gallery ready |
+| **Element Plus Rune `v0.1.1` · after `83×3` mounts + 20 toggles** | **1** | **88.42 MiB (`2.6×–3.5×` lower)** | **53.28 MiB (`1.9×–3.2×` lower)** | Includes font/CJK/293-SVG atlases & cached demos |
 
 > Note: Single-tab V8 `JSHeapUsedSize` (`5.47–29.23 MiB`) excludes Chromium's multi-process browser/GPU/Blink/Skia overhead, which is why the earlier comparison underestimated the native gap. Measuring full OS process-tree memory compares apples to apples.
 
