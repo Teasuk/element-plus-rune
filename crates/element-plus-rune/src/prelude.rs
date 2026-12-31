@@ -7,7 +7,6 @@ pub use crate::basic::*;
 pub use crate::configuration::*;
 pub use crate::context::{FieldScope, UiCtx, WindowChromeState};
 #[cfg(feature = "data")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use crate::data::*;
 pub use crate::dnd::*;
 pub use crate::drawer::DrawerPlacement;

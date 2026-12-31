@@ -39,7 +39,7 @@ VERSION_SUFFIX_RE = re.compile(r"\s*\^\([^)]+\)\s*")
 
 SKIP_SUFFIXES = ("_semantic", "style-class")
 
-# Curated Wave 0 + Wave 1 + Wave 2 + Wave 3 mappings (`official_demo -> ep-gallery demo id`) matching
+# Curated Wave 0 + Wave 1 + Wave 2 + Wave 3 + Wave 4 mappings (`official_demo -> ep-gallery demo id`) matching
 # real `.ref/element-plus/docs/examples/<slug>/*.vue` files verbatim.
 CURATED_MAPPINGS: dict[str, dict[str, str]] = {
     "affix": {
@@ -71,10 +71,24 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "custom-loading": "custom-loading",
         "remote-search": "remote-search",
     },
+    "avatar": {
+        "basic": "basic",
+        "fallback": "fallback",
+        "fit": "fit",
+        "group": "group",
+        "types": "types",
+    },
     "backtop": {
         "basic": "basic",
         "custom": "custom",
         "target-element": "target-element",
+    },
+    "badge": {
+        "basic": "basic",
+        "customize": "customize",
+        "dot": "dot",
+        "max": "max",
+        "offset": "offset",
     },
     "border": {
         "border": "border",
@@ -96,6 +110,21 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "size": "size",
         "tag": "tag",
         "text": "text",
+    },
+    "card": {
+        "basic": "basic",
+        "shadow": "shadow",
+        "simple": "simple",
+        "with-images": "with-images",
+    },
+    "carousel": {
+        "arrows": "arrows",
+        "auto-height": "auto-height",
+        "basic": "basic",
+        "card": "card",
+        "indicator": "indicator",
+        "motion-blur": "motion-blur",
+        "vertical": "vertical",
     },
     "cascader": {
         "any-level": "any-level",
@@ -123,6 +152,14 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "options": "options",
         "with-border": "with-border",
     },
+    "collapse": {
+        "accordion": "accordion",
+        "basic": "basic",
+        "custom-icon": "custom-icon",
+        "custom-icon-position": "custom-icon-position",
+        "customization": "customization",
+        "prevent-collapsing": "prevent-collapsing",
+    },
     "config-provider": {
         "usage": "usage",
         "button": "button-config",
@@ -136,6 +173,13 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "layout-hamf": "layout-hamf",
         "layout-hm": "layout-hm",
         "layout-hmf": "layout-hmf",
+    },
+    "descriptions": {
+        "basic-usage": "basic-usage",
+        "customized-style": "customized-style",
+        "rowspan": "rowspan",
+        "sizes": "sizes",
+        "vertical-list": "vertical-list",
     },
     "dialog": {
         "align-center": "align-center",
@@ -177,6 +221,12 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "triggering-element": "triggering-element",
         "virtual-trigger": "virtual-trigger",
     },
+    "empty": {
+        "basic-usage": "basic-usage",
+        "bottom-content": "bottom-content",
+        "custom-image": "custom-image",
+        "image-size": "image-size",
+    },
     "form": {
         "accessibility": "accessibility",
         "alignment": "alignment",
@@ -187,6 +237,21 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "number-validate": "number-validate",
         "size-control": "size-control",
         "validation": "validation",
+    },
+    "image": {
+        "basic-usage": "basic-usage",
+        "custom-progress": "custom-progress",
+        "custom-toolbar": "custom-toolbar",
+        "image-preview": "image-preview",
+        "lazy-load": "lazy-load",
+        "load-failed": "load-failed",
+        "manually-preview": "manually-preview",
+        "placeholder": "placeholder",
+        "viewer-placeholder": "viewer-placeholder",
+    },
+    "infinite-scroll": {
+        "basic": "basic",
+        "disable-loading": "disable-loading",
     },
     "input": {
         "auto-sizing-textarea": "auto-sizing-textarea",
@@ -307,6 +372,14 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "main-content": "main-content",
         "no-icon": "no-icon",
     },
+    "pagination": {
+        "auto-hide-pagination": "auto-hide-pagination",
+        "background-color": "background-color",
+        "basic-usage": "basic-usage",
+        "more-elements": "more-elements",
+        "number-of-pagers": "number-of-pagers",
+        "small-pagination": "small-pagination",
+    },
     "popconfirm": {
         "basic-usage": "basic-usage",
         "customize": "customize",
@@ -320,6 +393,16 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "nested-operation": "nested-operation",
         "placement": "placement",
         "virtual-triggering": "virtual-triggering",
+    },
+    "progress": {
+        "circular-progress-bar": "circular-progress-bar",
+        "custom-color": "custom-color",
+        "customized-content": "customized-content",
+        "dashboard-progress-bar": "dashboard-progress-bar",
+        "indeterminate-progress": "indeterminate-progress",
+        "internal-percentage": "internal-percentage",
+        "linear-progress-bar": "linear-progress-bar",
+        "striped-progress": "striped-progress",
     },
     "radio": {
         "basic-usage": "basic-usage",
@@ -338,6 +421,10 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "sizes": "sizes",
         "text": "text",
     },
+    "result": {
+        "basic-usage": "basic-usage",
+        "customized-content": "customized-content",
+    },
     "scrollbar": {
         "basic-usage": "basic-usage",
         "horizontal-scroll": "horizontal-scroll",
@@ -345,6 +432,15 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "manual-scroll": "manual-scroll",
         "max-height": "max-height",
         "scroll-mask": "scroll-mask",
+    },
+    "segmented": {
+        "basic": "basic",
+        "block": "block",
+        "custom-content": "custom-content",
+        "custom-direction": "custom-direction",
+        "custom-style": "custom-style",
+        "disabled": "disabled",
+        "props": "props",
     },
     "select": {
         "allow-create": "allow-create",
@@ -366,6 +462,17 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "remote-search": "remote-search",
         "size": "size",
         "value-key": "value-key",
+    },
+    "skeleton": {
+        "animation": "animation",
+        "avoiding-rendering-bouncing": "avoiding-rendering-bouncing",
+        "basic-usage": "basic-usage",
+        "configurable-rows": "configurable-rows",
+        "customized-template": "customized-template",
+        "initial-rendering-loading": "initial-rendering-loading",
+        "leading-trailing-without-bouncing": "leading-trailing-without-bouncing",
+        "loading-state": "loading-state",
+        "rendering-with-data": "rendering-with-data",
     },
     "slider": {
         "basic-usage": "basic-usage",
@@ -398,6 +505,11 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "size": "size",
         "vertical": "vertical",
     },
+    "statistic": {
+        "basic": "basic",
+        "card": "card",
+        "countdown": "countdown",
+    },
     "steps": {
         "basic": "basic",
         "centered": "centered",
@@ -419,6 +531,21 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "sizes": "sizes",
         "text-description": "text-description",
     },
+    "table": {
+        "basic": "basic",
+        "custom-column": "custom-column",
+        "expandable-row": "expandable-row",
+        "filter": "filter",
+        "fixed-column": "fixed-column",
+        "fixed-header": "fixed-header",
+        "multi-select": "multi-select",
+        "single-select": "single-select",
+        "sort": "sort",
+        "striped": "striped",
+        "summary": "summary",
+        "with-border": "with-border",
+        "with-status": "with-status",
+    },
     "tabs": {
         "basic": "basic",
         "border-card": "border-card",
@@ -430,12 +557,29 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "dynamic-tabs": "dynamic-tabs",
         "tab-position": "tab-position",
     },
+    "tag": {
+        "basic": "basic",
+        "checkable": "checkable",
+        "editable": "editable",
+        "removable": "removable",
+        "rounded": "rounded",
+        "sizes": "sizes",
+        "theme": "theme",
+    },
     "text": {
         "basic": "basic",
         "mixed": "mixed",
         "override": "override",
         "sizes": "sizes",
         "truncated": "truncated",
+    },
+    "timeline": {
+        "basic": "basic",
+        "center": "center",
+        "custom-node": "custom-node",
+        "custom-timestamp": "custom-timestamp",
+        "mode": "mode",
+        "reverse": "reverse",
     },
     "tooltip": {
         "advanced-usage": "advanced-usage",
@@ -449,6 +593,14 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "theme": "theme",
         "virtual-trigger": "virtual-trigger",
     },
+    "tour": {
+        "basic": "basic",
+        "indicator": "indicator",
+        "mask": "mask",
+        "non-modal": "non-modal",
+        "placement": "placement",
+        "target": "target",
+    },
     "transfer": {
         "basic": "basic",
         "customizable": "customizable",
@@ -456,6 +608,20 @@ CURATED_MAPPINGS: dict[str, dict[str, str]] = {
         "filterable": "filterable",
         "prop-alias": "prop-alias",
         "virtual-scroll": "virtual-scroll",
+    },
+    "tree": {
+        "accordion": "accordion",
+        "basic": "basic",
+        "checking-tree": "checking-tree",
+        "custom-leaf": "custom-leaf",
+        "custom-node-class": "custom-node-class",
+        "customized-node": "customized-node",
+        "default-state": "default-state",
+        "disabled": "disabled",
+        "draggable": "draggable",
+        "filtering": "filtering",
+        "multiple-times-load": "multiple-times-load",
+        "selectable": "selectable",
     },
     "typography": {
         "convention": "convention",

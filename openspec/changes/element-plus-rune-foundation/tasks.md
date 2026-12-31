@@ -39,10 +39,10 @@
 
 ## Wave 4 — Data Core (20 Docs Pages)
 
-- [ ] 4.1 Implement `Avatar` (`AvatarGroup`), `Badge`, `Card`, `Descriptions` (`DescriptionsItem`), `Empty`, `Result`, `Skeleton` (`SkeletonItem`), `Statistic` (`Countdown`, `font_tabular`), `Tag` (`CheckTag`), and `Timeline` (`TimelineItem`).
-- [ ] 4.2 Implement `Carousel` (`CarouselItem`, indicator/arrow motion), `Collapse` (`CollapseItem`/`CollapseTransition`, fixed-topology disclosure), `Progress` (line/circle/dashboard using WGSL `CircularArc`), `Segmented` (non-overshooting sliding thumb), and `Tour` (`TourStep`).
-- [ ] 4.3 Implement `Image` (`ImageViewer` overlay zoom/rotate/keyboard), `InfiniteScroll`, `Pagination` (jumper/sizes/lazy locale), `Tree` (`aria_disabled` rows with clickable expand chevrons, checkboxes, filter/drag), and `Table` (`TableColumn`, sort/filter/selection/fixed cols/expandable rows/nested overlay cells).
-- [ ] 4.4 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests (nested cell popovers, memo replay, tree keyboard/mouse exclusivity), DX12 captures, and `tools/parity` baselines for Wave 4.
+- [x] 4.1 Implement `Avatar` (`AvatarGroup`), `Badge`, `Card`, `Descriptions` (`DescriptionsItem`), `Empty`, `Result`, `Skeleton` (`SkeletonItem`), `Statistic` (`Countdown`, `font_tabular`), `Tag` (`CheckTag`), and `Timeline` (`TimelineItem`).
+- [x] 4.2 Implement `Carousel` (`CarouselItem`, indicator/arrow motion), `Collapse` (`CollapseItem`/`CollapseTransition`, fixed-topology disclosure), `Progress` (line/circle/dashboard using WGSL `CircularArc`), `Segmented` (non-overshooting sliding thumb), and `Tour` (`TourStep`).
+- [x] 4.3 Implement `Image` (`ImageViewer` overlay zoom/rotate/keyboard), `InfiniteScroll`, `Pagination` (jumper/sizes/lazy locale), `Tree` (`aria_disabled` rows with clickable expand chevrons, checkboxes, filter/drag), and `Table` (`TableColumn`, sort/filter/selection/fixed cols/expandable rows/nested overlay cells).
+- [x] 4.4 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests (nested cell popovers, memo replay, tree keyboard/mouse exclusivity), DX12 captures, and `tools/parity` baselines for Wave 4.
 
 ## Wave 5 — Advanced Pickers, Virtualized V2 & Release Gate (12 Docs Pages)
 

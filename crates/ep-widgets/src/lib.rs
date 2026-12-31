@@ -49,7 +49,6 @@ pub use basic::*;
 pub use configuration::*;
 pub use context::{FieldScope, UiCtx, WindowChromeState};
 #[cfg(feature = "data")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use data::*;
 #[cfg(feature = "feedback")]
 pub use feedback::*;
@@ -99,7 +98,6 @@ pub mod prelude {
     pub use crate::configuration::*;
     pub use crate::context::{FieldScope, UiCtx, WindowChromeState};
     #[cfg(feature = "data")]
-    #[allow(unused_imports)] // Empty until Waves 1–5
     pub use crate::data::*;
     #[cfg(feature = "feedback")]
     pub use crate::feedback::*;

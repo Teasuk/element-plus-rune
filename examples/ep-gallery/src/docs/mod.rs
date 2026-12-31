@@ -4,21 +4,30 @@ pub mod affix;
 pub mod alert;
 pub mod anchor;
 pub mod autocomplete;
+pub mod avatar;
 pub mod backtop;
+pub mod badge;
 pub mod border;
 pub mod breadcrumb;
 pub mod button;
+pub mod card;
+pub mod carousel;
 pub mod cascader;
 pub mod checkbox;
+pub mod collapse;
 pub mod color;
 pub mod config_provider;
 pub mod container;
+pub mod descriptions;
 pub mod dialog;
 pub mod divider;
 pub mod drawer;
 pub mod dropdown;
+pub mod empty;
 pub mod form;
 pub mod icon;
+pub mod image;
+pub mod infinite_scroll;
 pub mod input;
 pub mod input_number;
 pub mod input_otp;
@@ -33,21 +42,32 @@ pub mod message_box;
 pub mod notification;
 pub mod overview;
 pub mod page_header;
+pub mod pagination;
 pub mod popconfirm;
 pub mod popover;
+pub mod progress;
 pub mod radio;
 pub mod rate;
+pub mod result;
 pub mod scrollbar;
+pub mod segmented;
 pub mod select;
+pub mod skeleton;
 pub mod slider;
 pub mod space;
 pub mod splitter;
+pub mod statistic;
 pub mod steps;
 pub mod switch;
+pub mod table;
 pub mod tabs;
+pub mod tag;
 pub mod text;
+pub mod timeline;
 pub mod tooltip;
+pub mod tour;
 pub mod transfer;
+pub mod tree;
 pub mod typography;
 pub mod upload;
 pub mod watermark;
@@ -482,6 +502,157 @@ pub const WAVE3_DEMOS: &[(&str, &str, &str)] = &[
     ("upload", "directory", "Directory upload"),
 ];
 
+/// Static list of Wave 4 interactive demos `(slug, demo_id, title)` for `--list-demos` & `--demo`.
+pub const WAVE4_DEMOS: &[(&str, &str, &str)] = &[
+    // Avatar (5 official Element Plus 2.14.10 examples)
+    ("avatar", "basic", "Basic usage"),
+    ("avatar", "types", "Types"),
+    ("avatar", "fit", "How the image fit its container"),
+    ("avatar", "fallback", "Fallback"),
+    ("avatar", "group", "Avatar Group"),
+    // Badge (5 official Element Plus 2.14.10 examples)
+    ("badge", "basic", "Basic usage"),
+    ("badge", "max", "Max value"),
+    ("badge", "customize", "Customizations"),
+    ("badge", "dot", "Little red dot"),
+    ("badge", "offset", "Offset"),
+    // Card (4 official Element Plus 2.14.10 examples)
+    ("card", "basic", "Basic usage"),
+    ("card", "simple", "Simple card"),
+    ("card", "with-images", "With images"),
+    ("card", "shadow", "Shadow"),
+    // Carousel (7 official Element Plus 2.14.10 examples)
+    ("carousel", "basic", "Basic usage"),
+    ("carousel", "arrows", "Arrows"),
+    ("carousel", "indicator", "Indicator"),
+    ("carousel", "card", "Card mode"),
+    ("carousel", "vertical", "Vertical layout"),
+    ("carousel", "motion-blur", "Motion blur"),
+    ("carousel", "auto-height", "Auto height"),
+    // Collapse (6 official Element Plus 2.14.10 examples)
+    ("collapse", "basic", "Basic usage"),
+    ("collapse", "accordion", "Accordion"),
+    ("collapse", "custom-icon-position", "Custom icon position"),
+    ("collapse", "custom-icon", "Custom icon"),
+    ("collapse", "customization", "Custom title"),
+    ("collapse", "prevent-collapsing", "Prevent collapsing"),
+    // Descriptions (5 official Element Plus 2.14.10 examples)
+    ("descriptions", "basic-usage", "Basic usage"),
+    ("descriptions", "sizes", "Sizes"),
+    ("descriptions", "vertical-list", "Vertical list"),
+    ("descriptions", "rowspan", "Rowspan"),
+    ("descriptions", "customized-style", "Customized style"),
+    // Empty (4 official Element Plus 2.14.10 examples)
+    ("empty", "basic-usage", "Basic usage"),
+    ("empty", "custom-image", "Custom image"),
+    ("empty", "image-size", "Image size"),
+    ("empty", "bottom-content", "Bottom content"),
+    // Image (9 official Element Plus 2.14.10 examples)
+    ("image", "basic-usage", "Basic usage"),
+    ("image", "placeholder", "Placeholder"),
+    ("image", "load-failed", "Load failed"),
+    ("image", "lazy-load", "Lazy load"),
+    ("image", "image-preview", "Image preview"),
+    ("image", "manually-preview", "Manually preview"),
+    ("image", "custom-progress", "Custom progress"),
+    ("image", "custom-toolbar", "Custom toolbar"),
+    ("image", "viewer-placeholder", "Viewer placeholder"),
+    // InfiniteScroll (2 official Element Plus 2.14.10 examples)
+    ("infinite-scroll", "basic", "Basic usage"),
+    ("infinite-scroll", "disable-loading", "Disable loading"),
+    // Pagination (6 official Element Plus 2.14.10 examples)
+    ("pagination", "basic-usage", "Basic usage"),
+    ("pagination", "number-of-pagers", "Number of pagers"),
+    ("pagination", "background-color", "Buttons with background color"),
+    ("pagination", "small-pagination", "Small pagination"),
+    ("pagination", "auto-hide-pagination", "Hide pagination when there is only one page"),
+    ("pagination", "more-elements", "More elements"),
+    // Progress (8 official Element Plus 2.14.10 examples)
+    ("progress", "linear-progress-bar", "Linear progress bar"),
+    ("progress", "internal-percentage", "Internal percentage"),
+    ("progress", "custom-color", "Custom color"),
+    ("progress", "circular-progress-bar", "Circular progress bar"),
+    ("progress", "dashboard-progress-bar", "Dashboard progress bar"),
+    ("progress", "customized-content", "Customized content"),
+    ("progress", "indeterminate-progress", "Indeterminate progress"),
+    ("progress", "striped-progress", "Striped progress"),
+    // Result (2 official Element Plus 2.14.10 examples)
+    ("result", "basic-usage", "Basic usage"),
+    ("result", "customized-content", "Customized content"),
+    // Segmented (7 official Element Plus 2.14.10 examples)
+    ("segmented", "basic", "Basic usage"),
+    ("segmented", "disabled", "Disabled"),
+    ("segmented", "block", "Block segmented"),
+    ("segmented", "custom-content", "Custom content"),
+    ("segmented", "custom-direction", "Custom direction"),
+    ("segmented", "custom-style", "Custom style"),
+    ("segmented", "props", "Props"),
+    // Skeleton (9 official Element Plus 2.14.10 examples)
+    ("skeleton", "basic-usage", "Basic usage"),
+    ("skeleton", "configurable-rows", "Configurable rows"),
+    ("skeleton", "animation", "Animation"),
+    ("skeleton", "customized-template", "Customized template"),
+    ("skeleton", "loading-state", "Loading state"),
+    ("skeleton", "rendering-with-data", "Rendering with data"),
+    ("skeleton", "avoiding-rendering-bouncing", "Avoiding rendering bouncing"),
+    ("skeleton", "initial-rendering-loading", "Initial rendering loading"),
+    ("skeleton", "leading-trailing-without-bouncing", "Leading & trailing without bouncing"),
+    // Statistic (3 official + 1 extended demo)
+    ("statistic", "basic", "Basic usage"),
+    ("statistic", "countdown", "Countdown"),
+    ("statistic", "card", "Statistic card"),
+    ("statistic", "formatting", "Formatting"),
+    // Table (13 official Element Plus 2.14.10 examples; 12 missing)
+    ("table", "basic", "Basic table"),
+    ("table", "striped", "Table with striped rows"),
+    ("table", "with-border", "Table with border"),
+    ("table", "with-status", "Table with status"),
+    ("table", "fixed-header", "Table with fixed header"),
+    ("table", "fixed-column", "Table with fixed column"),
+    ("table", "single-select", "Single select"),
+    ("table", "multi-select", "Multiple select"),
+    ("table", "sort", "Sorting"),
+    ("table", "filter", "Filter"),
+    ("table", "custom-column", "Custom column template"),
+    ("table", "expandable-row", "Expandable row"),
+    ("table", "summary", "Summary row"),
+    // Tag (7 official Element Plus 2.14.10 examples)
+    ("tag", "basic", "Basic usage"),
+    ("tag", "removable", "Removable tag"),
+    ("tag", "editable", "Edit dynamically"),
+    ("tag", "theme", "Theme"),
+    ("tag", "sizes", "Sizes"),
+    ("tag", "rounded", "Rounded"),
+    ("tag", "checkable", "Checkable tag"),
+    // Timeline (6 official Element Plus 2.14.10 examples)
+    ("timeline", "basic", "Basic usage"),
+    ("timeline", "custom-node", "Custom node"),
+    ("timeline", "custom-timestamp", "Custom timestamp"),
+    ("timeline", "center", "Centered"),
+    ("timeline", "mode", "Mode"),
+    ("timeline", "reverse", "Reverse"),
+    // Tour (6 official Element Plus 2.14.10 examples)
+    ("tour", "basic", "Basic usage"),
+    ("tour", "non-modal", "Non-modal"),
+    ("tour", "placement", "Placement"),
+    ("tour", "mask", "Mask"),
+    ("tour", "indicator", "Indicator"),
+    ("tour", "target", "Target"),
+    // Tree (12 official Element Plus 2.14.10 examples)
+    ("tree", "basic", "Basic usage"),
+    ("tree", "selectable", "Selectable"),
+    ("tree", "custom-leaf", "Custom leaf"),
+    ("tree", "multiple-times-load", "Multiple times load"),
+    ("tree", "disabled", "Disabled"),
+    ("tree", "default-state", "Default expanded and default checked"),
+    ("tree", "checking-tree", "Checking tree"),
+    ("tree", "customized-node", "Customized node content"),
+    ("tree", "custom-node-class", "Custom node class"),
+    ("tree", "filtering", "Filtering"),
+    ("tree", "accordion", "Accordion"),
+    ("tree", "draggable", "Draggable"),
+];
+
 /// Returns all `(slug, id, title)` demo descriptors.
 pub fn collect_all_demos() -> Vec<(String, String, String)> {
     WAVE0_DEMOS
@@ -489,6 +660,7 @@ pub fn collect_all_demos() -> Vec<(String, String, String)> {
         .chain(WAVE1_DEMOS.iter())
         .chain(WAVE2_DEMOS.iter())
         .chain(WAVE3_DEMOS.iter())
+        .chain(WAVE4_DEMOS.iter())
         .map(|&(slug, id, title)| (slug.to_owned(), id.to_owned(), title.to_owned()))
         .collect()
 }
@@ -503,11 +675,12 @@ pub fn find_demo_slug(target_id: &str) -> Option<String> {
         .chain(WAVE1_DEMOS.iter())
         .chain(WAVE2_DEMOS.iter())
         .chain(WAVE3_DEMOS.iter())
+        .chain(WAVE4_DEMOS.iter())
         .find(|&&(_, id, _)| id.eq_ignore_ascii_case(target_id))
         .map(|&(slug, _, _)| slug.to_owned())
 }
 
-/// Dispatches the active route to its interactive Wave 0–3 page or scheduled roadmap status card.
+/// Dispatches the active route to its interactive Wave 0–4 page or scheduled roadmap status card.
 pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
     let route = find_route(&s.active_route).unwrap_or(&crate::routes::ALL_ROUTES[0]);
     if let Some(target_id) = s.isolate_demo.as_deref() {
@@ -565,6 +738,26 @@ pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
         "switch" => switch::render(route, s, cx),
         "transfer" => transfer::render(route, s, cx),
         "upload" => upload::render(route, s, cx),
+        "avatar" => avatar::render(route, s, cx),
+        "badge" => badge::render(route, s, cx),
+        "card" => card::render(route, s, cx),
+        "carousel" => carousel::render(route, s, cx),
+        "collapse" => collapse::render(route, s, cx),
+        "descriptions" => descriptions::render(route, s, cx),
+        "empty" => empty::render(route, s, cx),
+        "image" => image::render(route, s, cx),
+        "infinite-scroll" => infinite_scroll::render(route, s, cx),
+        "pagination" => pagination::render(route, s, cx),
+        "progress" => progress::render(route, s, cx),
+        "result" => result::render(route, s, cx),
+        "segmented" => segmented::render(route, s, cx),
+        "skeleton" => skeleton::render(route, s, cx),
+        "statistic" => statistic::render(route, s, cx),
+        "table" => table::render(route, s, cx),
+        "tag" => tag::render(route, s, cx),
+        "timeline" => timeline::render(route, s, cx),
+        "tour" => tour::render(route, s, cx),
+        "tree" => tree::render(route, s, cx),
         _ => render_planned_page(route, cx),
     }
 }
@@ -622,6 +815,26 @@ fn render_isolated_demo(route: &RouteMeta, demo_id: &str, s: &GalleryState, cx: 
         "switch" => switch::render_demo(demo_id, s, cx),
         "transfer" => transfer::render_demo(demo_id, s, cx),
         "upload" => upload::render_demo(demo_id, s, cx),
+        "avatar" => avatar::render_demo(demo_id, s, cx),
+        "badge" => badge::render_demo(demo_id, s, cx),
+        "card" => card::render_demo(demo_id, s, cx),
+        "carousel" => carousel::render_demo(demo_id, s, cx),
+        "collapse" => collapse::render_demo(demo_id, s, cx),
+        "descriptions" => descriptions::render_demo(demo_id, s, cx),
+        "empty" => empty::render_demo(demo_id, s, cx),
+        "image" => image::render_demo(demo_id, s, cx),
+        "infinite-scroll" => infinite_scroll::render_demo(demo_id, s, cx),
+        "pagination" => pagination::render_demo(demo_id, s, cx),
+        "progress" => progress::render_demo(demo_id, s, cx),
+        "result" => result::render_demo(demo_id, s, cx),
+        "segmented" => segmented::render_demo(demo_id, s, cx),
+        "skeleton" => skeleton::render_demo(demo_id, s, cx),
+        "statistic" => statistic::render_demo(demo_id, s, cx),
+        "table" => table::render_demo(demo_id, s, cx),
+        "tag" => tag::render_demo(demo_id, s, cx),
+        "timeline" => timeline::render_demo(demo_id, s, cx),
+        "tour" => tour::render_demo(demo_id, s, cx),
+        "tree" => tree::render_demo(demo_id, s, cx),
         _ => None,
     }
     .unwrap_or_else(|| render_planned_page(route, cx));

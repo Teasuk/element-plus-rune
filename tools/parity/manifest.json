@@ -27,7 +27,7 @@
   "official_total": 605,
   "official_visible": 605,
   "official_doc_referenced": 602,
-  "rune_total": 357,
+  "rune_total": 484,
   "official": [
     {
       "component": "affix",
@@ -7865,6 +7865,641 @@
       "slug": "upload",
       "id": "directory",
       "title": "Directory upload"
+    },
+    {
+      "slug": "avatar",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "avatar",
+      "id": "types",
+      "title": "Types"
+    },
+    {
+      "slug": "avatar",
+      "id": "fit",
+      "title": "How the image fit its container"
+    },
+    {
+      "slug": "avatar",
+      "id": "fallback",
+      "title": "Fallback"
+    },
+    {
+      "slug": "avatar",
+      "id": "group",
+      "title": "Avatar Group"
+    },
+    {
+      "slug": "badge",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "badge",
+      "id": "max",
+      "title": "Max value"
+    },
+    {
+      "slug": "badge",
+      "id": "customize",
+      "title": "Customizations"
+    },
+    {
+      "slug": "badge",
+      "id": "dot",
+      "title": "Little red dot"
+    },
+    {
+      "slug": "badge",
+      "id": "offset",
+      "title": "Offset"
+    },
+    {
+      "slug": "card",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "card",
+      "id": "simple",
+      "title": "Simple card"
+    },
+    {
+      "slug": "card",
+      "id": "with-images",
+      "title": "With images"
+    },
+    {
+      "slug": "card",
+      "id": "shadow",
+      "title": "Shadow"
+    },
+    {
+      "slug": "carousel",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "carousel",
+      "id": "arrows",
+      "title": "Arrows"
+    },
+    {
+      "slug": "carousel",
+      "id": "indicator",
+      "title": "Indicator"
+    },
+    {
+      "slug": "carousel",
+      "id": "card",
+      "title": "Card mode"
+    },
+    {
+      "slug": "carousel",
+      "id": "vertical",
+      "title": "Vertical layout"
+    },
+    {
+      "slug": "carousel",
+      "id": "motion-blur",
+      "title": "Motion blur"
+    },
+    {
+      "slug": "carousel",
+      "id": "auto-height",
+      "title": "Auto height"
+    },
+    {
+      "slug": "collapse",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "collapse",
+      "id": "accordion",
+      "title": "Accordion"
+    },
+    {
+      "slug": "collapse",
+      "id": "custom-icon-position",
+      "title": "Custom icon position"
+    },
+    {
+      "slug": "collapse",
+      "id": "custom-icon",
+      "title": "Custom icon"
+    },
+    {
+      "slug": "collapse",
+      "id": "customization",
+      "title": "Custom title"
+    },
+    {
+      "slug": "collapse",
+      "id": "prevent-collapsing",
+      "title": "Prevent collapsing"
+    },
+    {
+      "slug": "descriptions",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "descriptions",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "descriptions",
+      "id": "vertical-list",
+      "title": "Vertical list"
+    },
+    {
+      "slug": "descriptions",
+      "id": "rowspan",
+      "title": "Rowspan"
+    },
+    {
+      "slug": "descriptions",
+      "id": "customized-style",
+      "title": "Customized style"
+    },
+    {
+      "slug": "empty",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "empty",
+      "id": "custom-image",
+      "title": "Custom image"
+    },
+    {
+      "slug": "empty",
+      "id": "image-size",
+      "title": "Image size"
+    },
+    {
+      "slug": "empty",
+      "id": "bottom-content",
+      "title": "Bottom content"
+    },
+    {
+      "slug": "image",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "image",
+      "id": "placeholder",
+      "title": "Placeholder"
+    },
+    {
+      "slug": "image",
+      "id": "load-failed",
+      "title": "Load failed"
+    },
+    {
+      "slug": "image",
+      "id": "lazy-load",
+      "title": "Lazy load"
+    },
+    {
+      "slug": "image",
+      "id": "image-preview",
+      "title": "Image preview"
+    },
+    {
+      "slug": "image",
+      "id": "manually-preview",
+      "title": "Manually preview"
+    },
+    {
+      "slug": "image",
+      "id": "custom-progress",
+      "title": "Custom progress"
+    },
+    {
+      "slug": "image",
+      "id": "custom-toolbar",
+      "title": "Custom toolbar"
+    },
+    {
+      "slug": "image",
+      "id": "viewer-placeholder",
+      "title": "Viewer placeholder"
+    },
+    {
+      "slug": "infinite-scroll",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "infinite-scroll",
+      "id": "disable-loading",
+      "title": "Disable loading"
+    },
+    {
+      "slug": "pagination",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "pagination",
+      "id": "number-of-pagers",
+      "title": "Number of pagers"
+    },
+    {
+      "slug": "pagination",
+      "id": "background-color",
+      "title": "Buttons with background color"
+    },
+    {
+      "slug": "pagination",
+      "id": "small-pagination",
+      "title": "Small pagination"
+    },
+    {
+      "slug": "pagination",
+      "id": "auto-hide-pagination",
+      "title": "Hide pagination when there is only one page"
+    },
+    {
+      "slug": "pagination",
+      "id": "more-elements",
+      "title": "More elements"
+    },
+    {
+      "slug": "progress",
+      "id": "linear-progress-bar",
+      "title": "Linear progress bar"
+    },
+    {
+      "slug": "progress",
+      "id": "internal-percentage",
+      "title": "Internal percentage"
+    },
+    {
+      "slug": "progress",
+      "id": "custom-color",
+      "title": "Custom color"
+    },
+    {
+      "slug": "progress",
+      "id": "circular-progress-bar",
+      "title": "Circular progress bar"
+    },
+    {
+      "slug": "progress",
+      "id": "dashboard-progress-bar",
+      "title": "Dashboard progress bar"
+    },
+    {
+      "slug": "progress",
+      "id": "customized-content",
+      "title": "Customized content"
+    },
+    {
+      "slug": "progress",
+      "id": "indeterminate-progress",
+      "title": "Indeterminate progress"
+    },
+    {
+      "slug": "progress",
+      "id": "striped-progress",
+      "title": "Striped progress"
+    },
+    {
+      "slug": "result",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "result",
+      "id": "customized-content",
+      "title": "Customized content"
+    },
+    {
+      "slug": "segmented",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "segmented",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "segmented",
+      "id": "block",
+      "title": "Block segmented"
+    },
+    {
+      "slug": "segmented",
+      "id": "custom-content",
+      "title": "Custom content"
+    },
+    {
+      "slug": "segmented",
+      "id": "custom-direction",
+      "title": "Custom direction"
+    },
+    {
+      "slug": "segmented",
+      "id": "custom-style",
+      "title": "Custom style"
+    },
+    {
+      "slug": "segmented",
+      "id": "props",
+      "title": "Props"
+    },
+    {
+      "slug": "skeleton",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "skeleton",
+      "id": "configurable-rows",
+      "title": "Configurable rows"
+    },
+    {
+      "slug": "skeleton",
+      "id": "animation",
+      "title": "Animation"
+    },
+    {
+      "slug": "skeleton",
+      "id": "customized-template",
+      "title": "Customized template"
+    },
+    {
+      "slug": "skeleton",
+      "id": "loading-state",
+      "title": "Loading state"
+    },
+    {
+      "slug": "skeleton",
+      "id": "rendering-with-data",
+      "title": "Rendering with data"
+    },
+    {
+      "slug": "skeleton",
+      "id": "avoiding-rendering-bouncing",
+      "title": "Avoiding rendering bouncing"
+    },
+    {
+      "slug": "skeleton",
+      "id": "initial-rendering-loading",
+      "title": "Initial rendering loading"
+    },
+    {
+      "slug": "skeleton",
+      "id": "leading-trailing-without-bouncing",
+      "title": "Leading & trailing without bouncing"
+    },
+    {
+      "slug": "statistic",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "statistic",
+      "id": "countdown",
+      "title": "Countdown"
+    },
+    {
+      "slug": "statistic",
+      "id": "card",
+      "title": "Statistic card"
+    },
+    {
+      "slug": "statistic",
+      "id": "formatting",
+      "title": "Formatting"
+    },
+    {
+      "slug": "table",
+      "id": "basic",
+      "title": "Basic table"
+    },
+    {
+      "slug": "table",
+      "id": "striped",
+      "title": "Table with striped rows"
+    },
+    {
+      "slug": "table",
+      "id": "with-border",
+      "title": "Table with border"
+    },
+    {
+      "slug": "table",
+      "id": "with-status",
+      "title": "Table with status"
+    },
+    {
+      "slug": "table",
+      "id": "fixed-header",
+      "title": "Table with fixed header"
+    },
+    {
+      "slug": "table",
+      "id": "fixed-column",
+      "title": "Table with fixed column"
+    },
+    {
+      "slug": "table",
+      "id": "single-select",
+      "title": "Single select"
+    },
+    {
+      "slug": "table",
+      "id": "multi-select",
+      "title": "Multiple select"
+    },
+    {
+      "slug": "table",
+      "id": "sort",
+      "title": "Sorting"
+    },
+    {
+      "slug": "table",
+      "id": "filter",
+      "title": "Filter"
+    },
+    {
+      "slug": "table",
+      "id": "custom-column",
+      "title": "Custom column template"
+    },
+    {
+      "slug": "table",
+      "id": "expandable-row",
+      "title": "Expandable row"
+    },
+    {
+      "slug": "table",
+      "id": "summary",
+      "title": "Summary row"
+    },
+    {
+      "slug": "tag",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "tag",
+      "id": "removable",
+      "title": "Removable tag"
+    },
+    {
+      "slug": "tag",
+      "id": "editable",
+      "title": "Edit dynamically"
+    },
+    {
+      "slug": "tag",
+      "id": "theme",
+      "title": "Theme"
+    },
+    {
+      "slug": "tag",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "tag",
+      "id": "rounded",
+      "title": "Rounded"
+    },
+    {
+      "slug": "tag",
+      "id": "checkable",
+      "title": "Checkable tag"
+    },
+    {
+      "slug": "timeline",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "timeline",
+      "id": "custom-node",
+      "title": "Custom node"
+    },
+    {
+      "slug": "timeline",
+      "id": "custom-timestamp",
+      "title": "Custom timestamp"
+    },
+    {
+      "slug": "timeline",
+      "id": "center",
+      "title": "Centered"
+    },
+    {
+      "slug": "timeline",
+      "id": "mode",
+      "title": "Mode"
+    },
+    {
+      "slug": "timeline",
+      "id": "reverse",
+      "title": "Reverse"
+    },
+    {
+      "slug": "tour",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "tour",
+      "id": "non-modal",
+      "title": "Non-modal"
+    },
+    {
+      "slug": "tour",
+      "id": "placement",
+      "title": "Placement"
+    },
+    {
+      "slug": "tour",
+      "id": "mask",
+      "title": "Mask"
+    },
+    {
+      "slug": "tour",
+      "id": "indicator",
+      "title": "Indicator"
+    },
+    {
+      "slug": "tour",
+      "id": "target",
+      "title": "Target"
+    },
+    {
+      "slug": "tree",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "tree",
+      "id": "selectable",
+      "title": "Selectable"
+    },
+    {
+      "slug": "tree",
+      "id": "custom-leaf",
+      "title": "Custom leaf"
+    },
+    {
+      "slug": "tree",
+      "id": "multiple-times-load",
+      "title": "Multiple times load"
+    },
+    {
+      "slug": "tree",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "tree",
+      "id": "default-state",
+      "title": "Default expanded and default checked"
+    },
+    {
+      "slug": "tree",
+      "id": "checking-tree",
+      "title": "Checking tree"
+    },
+    {
+      "slug": "tree",
+      "id": "customized-node",
+      "title": "Customized node content"
+    },
+    {
+      "slug": "tree",
+      "id": "custom-node-class",
+      "title": "Custom node class"
+    },
+    {
+      "slug": "tree",
+      "id": "filtering",
+      "title": "Filtering"
+    },
+    {
+      "slug": "tree",
+      "id": "accordion",
+      "title": "Accordion"
+    },
+    {
+      "slug": "tree",
+      "id": "draggable",
+      "title": "Draggable"
     }
   ]
 }

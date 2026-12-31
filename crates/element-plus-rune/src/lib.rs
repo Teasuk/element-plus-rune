@@ -58,7 +58,6 @@ pub use basic::*;
 pub use configuration::*;
 pub use context::{FieldScope, UiCtx, WindowChromeState};
 #[cfg(feature = "data")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use data::*;
 pub use dnd::*;
 pub use drawer::DrawerPlacement;
