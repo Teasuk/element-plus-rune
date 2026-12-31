@@ -1,19 +1,38 @@
 //! Documentation pages and shared doc chrome helpers for `ep-gallery`.
 
+pub mod affix;
+pub mod alert;
+pub mod anchor;
+pub mod backtop;
 pub mod border;
+pub mod breadcrumb;
 pub mod button;
 pub mod color;
 pub mod config_provider;
 pub mod container;
+pub mod dialog;
 pub mod divider;
+pub mod drawer;
+pub mod dropdown;
 pub mod icon;
 pub mod layout;
 pub mod link;
+pub mod loading;
+pub mod menu;
+pub mod message;
+pub mod message_box;
+pub mod notification;
 pub mod overview;
+pub mod page_header;
+pub mod popconfirm;
+pub mod popover;
 pub mod scrollbar;
 pub mod space;
 pub mod splitter;
+pub mod steps;
+pub mod tabs;
 pub mod text;
+pub mod tooltip;
 pub mod typography;
 pub mod watermark;
 
@@ -130,11 +149,154 @@ pub const WAVE1_DEMOS: &[(&str, &str, &str)] = &[
     ("watermark", "custom", "Custom configuration"),
 ];
 
+/// Static list of Wave 2 interactive demos `(slug, demo_id, title)` for `--list-demos` & `--demo`.
+pub const WAVE2_DEMOS: &[(&str, &str, &str)] = &[
+    // Alert (7 official Element Plus 2.14.10 examples)
+    ("alert", "basic", "Basic usage"),
+    ("alert", "theme", "Theme"),
+    ("alert", "close-button", "Close button"),
+    ("alert", "icon", "With icon"),
+    ("alert", "center", "Centered text"),
+    ("alert", "description", "With description"),
+    ("alert", "icon-description", "With icon and description"),
+    // Dialog (12 official Element Plus 2.14.10 examples)
+    ("dialog", "basic-usage", "Basic usage"),
+    ("dialog", "customization-content", "Customized content"),
+    ("dialog", "customization-header", "Customized header"),
+    ("dialog", "nested-dialog", "Nested dialog"),
+    ("dialog", "centered-content", "Centered content"),
+    ("dialog", "align-center", "Align center"),
+    ("dialog", "destroy-on-close", "Destroy on close"),
+    ("dialog", "draggable-dialog", "Draggable dialog"),
+    ("dialog", "fullscreen", "Fullscreen"),
+    ("dialog", "modal", "Modal"),
+    ("dialog", "events", "Events"),
+    ("dialog", "custom-animation", "Custom animation"),
+    // Drawer (7 official Element Plus 2.14.10 examples)
+    ("drawer", "basic-usage", "Basic usage"),
+    ("drawer", "no-title", "No title"),
+    ("drawer", "nested-drawer", "Nested drawer"),
+    ("drawer", "customization-header", "Customized header"),
+    ("drawer", "customization-content", "Customized content"),
+    ("drawer", "modal", "Modal"),
+    ("drawer", "resizable", "Resizable"),
+    // Loading (3 official Element Plus 2.14.10 examples)
+    ("loading", "basic", "Basic usage"),
+    ("loading", "customization", "Customization"),
+    ("loading", "fullscreen", "Fullscreen"),
+    // Message (6 official + 1 extended demo)
+    ("message", "basic", "Basic usage"),
+    ("message", "types", "Different types"),
+    ("message", "closable", "Closable"),
+    ("message", "plain", "Plain"),
+    ("message", "grouping", "Grouping"),
+    ("message", "centered", "Centered text"),
+    ("message", "placement", "Placement"),
+    // MessageBox (5 official + 1 alias demo)
+    ("message-box", "alert", "Alert"),
+    ("message-box", "confirm", "Confirm"),
+    ("message-box", "prompt", "Prompt"),
+    ("message-box", "center", "Centered content"),
+    ("message-box", "draggable", "Draggable"),
+    ("message-box", "customized", "Customization"),
+    // Notification (5 official Element Plus 2.14.10 examples)
+    ("notification", "basic", "Basic usage"),
+    ("notification", "different-types", "Different types"),
+    ("notification", "positioning", "Global positioning"),
+    ("notification", "offsetting", "With offset"),
+    ("notification", "no-close", "Hide close button"),
+    // Popconfirm (4 official Element Plus 2.14.10 examples)
+    ("popconfirm", "basic-usage", "Basic usage"),
+    ("popconfirm", "customize", "Customize"),
+    ("popconfirm", "placement", "Placement"),
+    ("popconfirm", "trigger-event", "Trigger event"),
+    // Popover (6 official + 1 extended demo)
+    ("popover", "basic-usage", "Basic usage"),
+    ("popover", "placement", "Placement"),
+    ("popover", "virtual-triggering", "Virtual triggering"),
+    ("popover", "nested-information", "Nested information"),
+    ("popover", "nested-operation", "Nested operation"),
+    ("popover", "directive-usage", "Directive usage"),
+    ("popover", "effect", "Effect"),
+    // Tooltip (10 official Element Plus 2.14.10 examples)
+    ("tooltip", "basic", "Basic usage"),
+    ("tooltip", "theme", "Theme"),
+    ("tooltip", "rich-content", "Rich content"),
+    ("tooltip", "html-content", "HTML content"),
+    ("tooltip", "advanced-usage", "Advanced usage"),
+    ("tooltip", "controlled", "Controlled"),
+    ("tooltip", "animations", "Animations"),
+    ("tooltip", "append-to", "Append to"),
+    ("tooltip", "singleton", "Singleton"),
+    ("tooltip", "virtual-trigger", "Virtual trigger"),
+    // Affix (3 official Element Plus 2.14.10 examples)
+    ("affix", "basic", "Basic usage"),
+    ("affix", "fixed", "Fixed position"),
+    ("affix", "target", "Target container"),
+    // Anchor (6 official Element Plus 2.14.10 examples)
+    ("anchor", "basic", "Basic usage"),
+    ("anchor", "horizontal", "Horizontal mode"),
+    ("anchor", "scroll", "Scroll mode"),
+    ("anchor", "change", "Change event"),
+    ("anchor", "underline", "Underline mode"),
+    ("anchor", "affix", "Affix mode"),
+    // Backtop (3 official Element Plus 2.14.10 examples)
+    ("backtop", "basic", "Basic usage"),
+    ("backtop", "custom", "Customizations"),
+    ("backtop", "target-element", "Target element"),
+    // Breadcrumb (2 official Element Plus 2.14.10 examples)
+    ("breadcrumb", "basic", "Basic usage"),
+    ("breadcrumb", "icon", "Icon separator"),
+    // Dropdown (9 official Element Plus 2.14.10 examples)
+    ("dropdown", "basic-usage", "Basic usage"),
+    ("dropdown", "triggering-element", "Triggering element"),
+    ("dropdown", "how-to-trigger", "How to trigger"),
+    ("dropdown", "menu-hiding-behavior", "Menu hiding behavior"),
+    ("dropdown", "command-event", "Command event"),
+    ("dropdown", "dropdown-methods", "Dropdown methods"),
+    ("dropdown", "sizes", "Sizes"),
+    ("dropdown", "placements", "Placements"),
+    ("dropdown", "virtual-trigger", "Virtual trigger"),
+    // Menu (5 official Element Plus 2.14.10 examples)
+    ("menu", "basic", "Basic usage"),
+    ("menu", "left-and-right", "Left and right"),
+    ("menu", "vertical", "Vertical"),
+    ("menu", "collapse", "Collapse"),
+    ("menu", "popper-offset", "Popper offset"),
+    // PageHeader (7 official Element Plus 2.14.10 examples)
+    ("page-header", "basic", "Basic usage"),
+    ("page-header", "custom-icon", "Custom icon"),
+    ("page-header", "no-icon", "No icon"),
+    ("page-header", "breadcrumb", "Breadcrumb"),
+    ("page-header", "additional-sections", "Additional sections"),
+    ("page-header", "main-content", "Main content"),
+    ("page-header", "complete", "Complete example"),
+    // Steps (7 official Element Plus 2.14.10 examples)
+    ("steps", "basic", "Basic usage"),
+    ("steps", "with-status", "Step bar with status"),
+    ("steps", "centered", "Center"),
+    ("steps", "with-description", "With description"),
+    ("steps", "with-icon", "With icon"),
+    ("steps", "vertical", "Vertical step bar"),
+    ("steps", "simple", "Simple step bar"),
+    // Tabs (9 official Element Plus 2.14.10 examples)
+    ("tabs", "basic", "Basic usage"),
+    ("tabs", "card-style", "Card style"),
+    ("tabs", "border-card", "Border card"),
+    ("tabs", "tab-position", "Tab position"),
+    ("tabs", "custom-tab", "Custom tab"),
+    ("tabs", "dynamic-tabs", "Dynamic tabs"),
+    ("tabs", "customized-trigger", "Customized trigger"),
+    ("tabs", "customized-add-button-icon", "Customized add button icon"),
+    ("tabs", "default-value", "Default value"),
+];
+
 /// Returns all `(slug, id, title)` demo descriptors.
 pub fn collect_all_demos() -> Vec<(String, String, String)> {
     WAVE0_DEMOS
         .iter()
         .chain(WAVE1_DEMOS.iter())
+        .chain(WAVE2_DEMOS.iter())
         .map(|&(slug, id, title)| (slug.to_owned(), id.to_owned(), title.to_owned()))
         .collect()
 }
@@ -147,11 +309,12 @@ pub fn find_demo_slug(target_id: &str) -> Option<String> {
     WAVE0_DEMOS
         .iter()
         .chain(WAVE1_DEMOS.iter())
+        .chain(WAVE2_DEMOS.iter())
         .find(|&&(_, id, _)| id.eq_ignore_ascii_case(target_id))
         .map(|&(slug, _, _)| slug.to_owned())
 }
 
-/// Dispatches the active route to its interactive Wave 0/1 page or scheduled roadmap status card.
+/// Dispatches the active route to its interactive Wave 0/1/2 page or scheduled roadmap status card.
 pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
     let route = find_route(&s.active_route).unwrap_or(&crate::routes::ALL_ROUTES[0]);
     if let Some(target_id) = s.isolate_demo.as_deref() {
@@ -174,6 +337,25 @@ pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
         "watermark" => watermark::render(route, s, cx),
         "icon" => icon::render(route, s, cx),
         "config-provider" => config_provider::render(route, s, cx),
+        "alert" => alert::render(route, s, cx),
+        "dialog" => dialog::render(route, s, cx),
+        "drawer" => drawer::render(route, s, cx),
+        "loading" => loading::render(route, s, cx),
+        "message" => message::render(route, s, cx),
+        "message-box" => message_box::render(route, s, cx),
+        "notification" => notification::render(route, s, cx),
+        "popconfirm" => popconfirm::render(route, s, cx),
+        "popover" => popover::render(route, s, cx),
+        "tooltip" => tooltip::render(route, s, cx),
+        "affix" => affix::render(route, s, cx),
+        "anchor" => anchor::render(route, s, cx),
+        "backtop" => backtop::render(route, s, cx),
+        "breadcrumb" => breadcrumb::render(route, s, cx),
+        "dropdown" => dropdown::render(route, s, cx),
+        "menu" => menu::render(route, s, cx),
+        "page-header" => page_header::render(route, s, cx),
+        "steps" => steps::render(route, s, cx),
+        "tabs" => tabs::render(route, s, cx),
         _ => render_planned_page(route, cx),
     }
 }
@@ -196,6 +378,25 @@ fn render_isolated_demo(route: &RouteMeta, demo_id: &str, s: &GalleryState, cx: 
         "watermark" => watermark::render_demo(demo_id, s, cx),
         "icon" => icon::render_demo(demo_id, s, cx),
         "config-provider" => config_provider::render_demo(demo_id, s, cx),
+        "alert" => alert::render_demo(demo_id, s, cx),
+        "dialog" => dialog::render_demo(demo_id, s, cx),
+        "drawer" => drawer::render_demo(demo_id, s, cx),
+        "loading" => loading::render_demo(demo_id, s, cx),
+        "message" => message::render_demo(demo_id, s, cx),
+        "message-box" => message_box::render_demo(demo_id, s, cx),
+        "notification" => notification::render_demo(demo_id, s, cx),
+        "popconfirm" => popconfirm::render_demo(demo_id, s, cx),
+        "popover" => popover::render_demo(demo_id, s, cx),
+        "tooltip" => tooltip::render_demo(demo_id, s, cx),
+        "affix" => affix::render_demo(demo_id, s, cx),
+        "anchor" => anchor::render_demo(demo_id, s, cx),
+        "backtop" => backtop::render_demo(demo_id, s, cx),
+        "breadcrumb" => breadcrumb::render_demo(demo_id, s, cx),
+        "dropdown" => dropdown::render_demo(demo_id, s, cx),
+        "menu" => menu::render_demo(demo_id, s, cx),
+        "page-header" => page_header::render_demo(demo_id, s, cx),
+        "steps" => steps::render_demo(demo_id, s, cx),
+        "tabs" => tabs::render_demo(demo_id, s, cx),
         _ => None,
     }
     .unwrap_or_else(|| render_planned_page(route, cx));

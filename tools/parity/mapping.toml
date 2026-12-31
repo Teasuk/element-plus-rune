@@ -11,10 +11,41 @@
 #   `[tier2-desktop.<suite>]`
 #   `"demo" = { rune = "rune-id", verify = "headless+dx12", reason = "..." }`
 
+[affix]
+"basic" = "basic"
+"fixed" = "fixed"
+"target" = "target"
+
+[alert]
+"basic" = "basic"
+"center" = "center"
+"close-button" = "close-button"
+"description" = "description"
+"icon" = "icon"
+"icon-description" = "icon-description"
+"theme" = "theme"
+
+[anchor]
+"affix" = "affix"
+"basic" = "basic"
+"change" = "change"
+"horizontal" = "horizontal"
+"scroll" = "scroll"
+"underline" = "underline"
+
+[backtop]
+"basic" = "basic"
+"custom" = "custom"
+"target-element" = "target-element"
+
 [border]
 "border" = "border"
 "radius" = "radius"
 "shadow" = "shadow"
+
+[breadcrumb]
+"basic" = "basic"
+"icon" = "icon"
 
 [button]
 "basic" = "basic"
@@ -48,11 +79,45 @@
 "layout-hm" = "layout-hm"
 "layout-hmf" = "layout-hmf"
 
+[dialog]
+"align-center" = "align-center"
+"basic-usage" = "basic-usage"
+"centered-content" = "centered-content"
+"custom-animation" = "custom-animation"
+"customization-content" = "customization-content"
+"customization-header" = "customization-header"
+"destroy-on-close" = "destroy-on-close"
+"draggable-dialog" = "draggable-dialog"
+"events" = "events"
+"fullscreen" = "fullscreen"
+"modal" = "modal"
+"nested-dialog" = "nested-dialog"
+
 [divider]
 "basic-usage" = "basic-usage"
 "custom-content" = "custom-content"
 "line-dashed" = "line-dashed"
 "vertical-divider" = "vertical-divider"
+
+[drawer]
+"basic-usage" = "basic-usage"
+"customization-content" = "customization-content"
+"customization-header" = "customization-header"
+"modal" = "modal"
+"nested-drawer" = "nested-drawer"
+"no-title" = "no-title"
+"resizable" = "resizable"
+
+[dropdown]
+"basic-usage" = "basic-usage"
+"command-event" = "command-event"
+"dropdown-methods" = "dropdown-methods"
+"how-to-trigger" = "how-to-trigger"
+"menu-hiding-behavior" = "menu-hiding-behavior"
+"placements" = "placements"
+"sizes" = "sizes"
+"triggering-element" = "triggering-element"
+"virtual-trigger" = "virtual-trigger"
 
 [layout]
 "alignment" = "alignment"
@@ -67,6 +132,73 @@
 "disabled" = "disabled"
 "underline" = "underline"
 "with-icon" = "with-icon"
+
+[loading]
+"basic" = "basic"
+"customization" = "customization"
+"fullscreen" = "fullscreen"
+
+[menu]
+"basic" = "basic"
+"collapse" = "collapse"
+"left-and-right" = "left-and-right"
+"popper-offset" = "popper-offset"
+"vertical" = "vertical"
+
+[message]
+"basic" = "basic"
+"closable" = "closable"
+"different-types" = "types"
+"grouping" = "grouping"
+"placement" = "placement"
+"plain" = "plain"
+"raw-html" = { missing = true }
+
+[message-box]
+"alert" = "alert"
+"centered-content" = "center"
+"confirm" = "confirm"
+"customization" = "customized"
+"customized-icon" = { missing = true }
+"distinguishable-close-cancel" = { missing = true }
+"draggable" = "draggable"
+"prompt" = "prompt"
+"use-html" = { missing = true }
+"use-vnode" = { missing = true }
+"use-vnode-with-action-handlers" = { missing = true }
+
+[notification]
+"basic" = "basic"
+"different-types" = "different-types"
+"no-close" = "no-close"
+"offsetting" = "offsetting"
+"positioning" = "positioning"
+"progress-bar" = { missing = true }
+"raw-html" = { missing = true }
+"use-vnode" = { missing = true }
+
+[page-header]
+"additional-sections" = "additional-sections"
+"basic" = "basic"
+"breadcrumb" = "breadcrumb"
+"complete" = "complete"
+"custom-icon" = "custom-icon"
+"main-content" = "main-content"
+"no-icon" = "no-icon"
+
+[popconfirm]
+"basic-usage" = "basic-usage"
+"customize" = "customize"
+"placement" = "placement"
+"trigger-event" = "trigger-event"
+
+[popover]
+"basic-usage" = "basic-usage"
+"directive-usage" = "directive-usage"
+"nested-information" = "nested-information"
+"nested-operation" = "nested-operation"
+"placement" = "placement"
+"virtual-triggering" = "virtual-triggering"
 
 [scrollbar]
 "basic-usage" = "basic-usage"
@@ -96,12 +228,44 @@
 "size" = "size"
 "vertical" = "vertical"
 
+[steps]
+"basic" = "basic"
+"centered" = "centered"
+"simple" = "simple"
+"vertical" = "vertical"
+"with-description" = "with-description"
+"with-icon" = "with-icon"
+"with-status" = "with-status"
+
+[tabs]
+"basic" = "basic"
+"border-card" = "border-card"
+"card-style" = "card-style"
+"custom-tab" = "custom-tab"
+"customized-add-button-icon" = "customized-add-button-icon"
+"customized-trigger" = "customized-trigger"
+"default-value" = "default-value"
+"dynamic-tabs" = "dynamic-tabs"
+"tab-position" = "tab-position"
+
 [text]
 "basic" = "basic"
 "mixed" = "mixed"
 "override" = "override"
 "sizes" = "sizes"
 "truncated" = "truncated"
+
+[tooltip]
+"advanced-usage" = "advanced-usage"
+"animations" = "animations"
+"append-to" = "append-to"
+"basic" = "basic"
+"controlled" = "controlled"
+"html-content" = "html-content"
+"rich-content" = "rich-content"
+"singleton" = "singleton"
+"theme" = "theme"
+"virtual-trigger" = "virtual-trigger"
 
 [typography]
 "convention" = "convention"

@@ -23,11 +23,11 @@
 
 ## Wave 2 — Feedback & Navigation (19 Docs Pages)
 
-- [ ] 2.1 Build shared `Popper` positioning/arrow engine over `PopperFrame`, then implement `Tooltip`, `Popover`, and `Popconfirm` (hover delay bridge, Escape dismiss, focus return, lazy locale copy).
-- [ ] 2.2 Implement `Alert`, `Dialog`, `Drawer`, `Loading` (fullscreen/directive-style overlay with `CircularArc`), `Message`, `MessageBox`, and `Notification` (4-tier z-order draining).
-- [ ] 2.3 Implement `Affix`, `Anchor` (`AnchorLink`, `scroll_to_glide` + bidirectional scroll-spy), `Backtop`, `Breadcrumb` (`BreadcrumbItem`), and `PageHeader`.
-- [ ] 2.4 Implement `Dropdown` (`DropdownMenu`/`DropdownItem`), `Menu` (`MenuItem`/`MenuItemGroup`/`SubMenu`, collapse mode, `Anim::INSTANT` hover), `Steps` (`Step`), and `Tabs` (`TabPane`, fixed-topology sliding ink bar, editable/closable tabs).
-- [ ] 2.5 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests (multi-frame hold/Escape/hover sweep/0-FPS idle), DX12 `--snap`/`--strip` captures, and `tools/parity` baselines for Wave 2.
+- [x] 2.1 Build shared `Popper` positioning/arrow engine over `PopperFrame`, then implement `Tooltip`, `Popover`, and `Popconfirm` (hover delay bridge, Escape dismiss, focus return, lazy locale copy).
+- [x] 2.2 Implement `Alert`, `Dialog`, `Drawer`, `Loading` (fullscreen/directive-style overlay with `CircularArc`), `Message`, `MessageBox`, and `Notification` (4-tier z-order draining).
+- [x] 2.3 Implement `Affix`, `Anchor` (`AnchorLink`, `scroll_to_glide` + bidirectional scroll-spy), `Backtop`, `Breadcrumb` (`BreadcrumbItem`), and `PageHeader`.
+- [x] 2.4 Implement `Dropdown` (`DropdownMenu`/`DropdownItem`), `Menu` (`MenuItem`/`MenuItemGroup`/`SubMenu`, collapse mode, `Anim::INSTANT` hover), `Steps` (`Step`), and `Tabs` (`TabPane`, fixed-topology sliding ink bar, editable/closable tabs).
+- [x] 2.5 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests (multi-frame hold/Escape/hover sweep/0-FPS idle), DX12 `--snap`/`--strip` captures, and `tools/parity` baselines for Wave 2.
 
 ## Wave 3 — Form Core (16 Docs Pages)
 

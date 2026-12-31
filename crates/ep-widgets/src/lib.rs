@@ -52,7 +52,6 @@ pub use context::{FieldScope, UiCtx, WindowChromeState};
 #[allow(unused_imports)] // Empty until Waves 1–5
 pub use data::*;
 #[cfg(feature = "feedback")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use feedback::*;
 #[cfg(feature = "form")]
 #[allow(unused_imports)] // Empty until Waves 1–5
@@ -66,8 +65,9 @@ pub use icons::{DEFAULT_STROKE_WIDTH, ElIcon, IconSizePreset};
 pub use locale::{CustomLocale, ElLocale, LocaleExtensions, is_zh_cn_tag};
 pub use motion::{SLIDE_DURATION, SLIDE_EASING, slide_anim};
 #[cfg(feature = "navigation")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use navigation::*;
+#[cfg(feature = "navigation")]
+pub use navigation::menu;
 #[cfg(feature = "others")]
 pub use others::*;
 pub use overlay::{OverlayCollector, OverlayLayer, OverlaySink, OverlaySlice, OverlayTier};
@@ -103,7 +103,6 @@ pub mod prelude {
     #[allow(unused_imports)] // Empty until Waves 1–5
     pub use crate::data::*;
     #[cfg(feature = "feedback")]
-    #[allow(unused_imports)] // Empty until Waves 1–5
     pub use crate::feedback::*;
     #[cfg(feature = "form")]
     #[allow(unused_imports)] // Empty until Waves 1–5
@@ -117,8 +116,9 @@ pub mod prelude {
     pub use crate::locale::{CustomLocale, ElLocale, LocaleExtensions, is_zh_cn_tag};
     pub use crate::motion::{SLIDE_DURATION, SLIDE_EASING, slide_anim};
     #[cfg(feature = "navigation")]
-    #[allow(unused_imports)] // Empty until Waves 1–5
     pub use crate::navigation::*;
+    #[cfg(feature = "navigation")]
+    pub use crate::navigation::menu;
     #[cfg(feature = "others")]
     pub use crate::others::*;
     pub use crate::overlay::{

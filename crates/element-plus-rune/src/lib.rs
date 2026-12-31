@@ -64,7 +64,6 @@ pub use dnd::*;
 pub use drawer::DrawerPlacement;
 pub use ep_tokens::{Breakpoint, CalendarDate, ScreenMap, TimeValue, active_breakpoints};
 #[cfg(feature = "feedback")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use feedback::*;
 #[cfg(feature = "form")]
 #[allow(unused_imports)] // Empty until Waves 1–5
@@ -86,8 +85,9 @@ pub use ime::{
 pub use locale::{CustomLocale, ElLocale, LocaleExtensions, is_zh_cn_tag};
 pub use motion::{SLIDE_DURATION, SLIDE_EASING, slide_anim};
 #[cfg(feature = "navigation")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use navigation::*;
+#[cfg(feature = "navigation")]
+pub use navigation::menu;
 #[cfg(feature = "others")]
 pub use others::*;
 pub use overlay::{OverlayCollector, OverlayLayer, OverlaySink, OverlaySlice, OverlayTier};
