@@ -27,7 +27,7 @@
   "official_total": 605,
   "official_visible": 605,
   "official_doc_referenced": 602,
-  "rune_total": 202,
+  "rune_total": 357,
   "official": [
     {
       "component": "affix",
@@ -7090,6 +7090,781 @@
       "slug": "tabs",
       "id": "default-value",
       "title": "Default value"
+    },
+    {
+      "slug": "autocomplete",
+      "id": "autocomplete",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "autocomplete",
+      "id": "autocomplete-template",
+      "title": "Custom template"
+    },
+    {
+      "slug": "autocomplete",
+      "id": "custom-header-footer",
+      "title": "Custom header and footer"
+    },
+    {
+      "slug": "autocomplete",
+      "id": "custom-loading",
+      "title": "Custom loading"
+    },
+    {
+      "slug": "autocomplete",
+      "id": "remote-search",
+      "title": "Remote search"
+    },
+    {
+      "slug": "cascader",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "cascader",
+      "id": "option-disabling",
+      "title": "Disabled option"
+    },
+    {
+      "slug": "cascader",
+      "id": "clearable",
+      "title": "Clearable"
+    },
+    {
+      "slug": "cascader",
+      "id": "last-level",
+      "title": "Display only the last level"
+    },
+    {
+      "slug": "cascader",
+      "id": "multiple-selection",
+      "title": "Multiple selection"
+    },
+    {
+      "slug": "cascader",
+      "id": "any-level",
+      "title": "Select any level of options"
+    },
+    {
+      "slug": "cascader",
+      "id": "filterable",
+      "title": "Filterable"
+    },
+    {
+      "slug": "cascader",
+      "id": "custom-content",
+      "title": "Custom option content"
+    },
+    {
+      "slug": "cascader",
+      "id": "panel",
+      "title": "Cascader panel"
+    },
+    {
+      "slug": "cascader",
+      "id": "clear-icon",
+      "title": "Custom clear icon"
+    },
+    {
+      "slug": "cascader",
+      "id": "show-checked-strategy",
+      "title": "Show checked strategy"
+    },
+    {
+      "slug": "cascader",
+      "id": "check-on-click-node",
+      "title": "Check on click node"
+    },
+    {
+      "slug": "cascader",
+      "id": "custom-header-footer",
+      "title": "Custom header and footer"
+    },
+    {
+      "slug": "cascader",
+      "id": "fit-input-width",
+      "title": "Fit input width"
+    },
+    {
+      "slug": "checkbox",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "checkbox",
+      "id": "disabled",
+      "title": "Disabled state"
+    },
+    {
+      "slug": "checkbox",
+      "id": "grouping",
+      "title": "Checkbox group"
+    },
+    {
+      "slug": "checkbox",
+      "id": "intermediate",
+      "title": "Indeterminate"
+    },
+    {
+      "slug": "checkbox",
+      "id": "limitation",
+      "title": "Minimum / Maximum items checked"
+    },
+    {
+      "slug": "checkbox",
+      "id": "button-style",
+      "title": "Button style"
+    },
+    {
+      "slug": "checkbox",
+      "id": "with-border",
+      "title": "With borders"
+    },
+    {
+      "slug": "checkbox",
+      "id": "options",
+      "title": "Options prop"
+    },
+    {
+      "slug": "form",
+      "id": "basic-form",
+      "title": "Basic form"
+    },
+    {
+      "slug": "form",
+      "id": "inline-form",
+      "title": "Inline form"
+    },
+    {
+      "slug": "form",
+      "id": "alignment",
+      "title": "Alignment"
+    },
+    {
+      "slug": "form",
+      "id": "size-control",
+      "title": "Size control"
+    },
+    {
+      "slug": "form",
+      "id": "validation",
+      "title": "Validation"
+    },
+    {
+      "slug": "form",
+      "id": "custom-validation",
+      "title": "Custom validation rules"
+    },
+    {
+      "slug": "form",
+      "id": "form-items",
+      "title": "Delete or add form items dynamically"
+    },
+    {
+      "slug": "form",
+      "id": "number-validate",
+      "title": "Number validate"
+    },
+    {
+      "slug": "form",
+      "id": "accessibility",
+      "title": "Accessibility"
+    },
+    {
+      "slug": "input",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "input",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "input",
+      "id": "clearable",
+      "title": "Clearable"
+    },
+    {
+      "slug": "input",
+      "id": "clear-icon",
+      "title": "Custom clear icon"
+    },
+    {
+      "slug": "input",
+      "id": "formatter",
+      "title": "Formatter"
+    },
+    {
+      "slug": "input",
+      "id": "password",
+      "title": "Password box"
+    },
+    {
+      "slug": "input",
+      "id": "with-icon",
+      "title": "Input with icon"
+    },
+    {
+      "slug": "input",
+      "id": "textarea",
+      "title": "Textarea"
+    },
+    {
+      "slug": "input",
+      "id": "auto-sizing-textarea",
+      "title": "Autosize textarea"
+    },
+    {
+      "slug": "input",
+      "id": "mixed-input",
+      "title": "Mixed input"
+    },
+    {
+      "slug": "input",
+      "id": "various-size",
+      "title": "Sizes"
+    },
+    {
+      "slug": "input",
+      "id": "length-limiting",
+      "title": "Limit length"
+    },
+    {
+      "slug": "input",
+      "id": "count-graphemes",
+      "title": "Count graphemes"
+    },
+    {
+      "slug": "input-number",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "input-number",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "input-number",
+      "id": "steps",
+      "title": "Steps"
+    },
+    {
+      "slug": "input-number",
+      "id": "step-strictly",
+      "title": "Step strictly"
+    },
+    {
+      "slug": "input-number",
+      "id": "precision",
+      "title": "Precision"
+    },
+    {
+      "slug": "input-number",
+      "id": "size",
+      "title": "Size"
+    },
+    {
+      "slug": "input-number",
+      "id": "controlled",
+      "title": "Controls position"
+    },
+    {
+      "slug": "input-number",
+      "id": "custom",
+      "title": "Custom icons"
+    },
+    {
+      "slug": "input-number",
+      "id": "formatter",
+      "title": "Formatter"
+    },
+    {
+      "slug": "input-number",
+      "id": "with-prefix-suffix",
+      "title": "With prefix and suffix"
+    },
+    {
+      "slug": "input-otp",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "input-otp",
+      "id": "custom-length",
+      "title": "Custom length"
+    },
+    {
+      "slug": "input-otp",
+      "id": "types",
+      "title": "Types"
+    },
+    {
+      "slug": "input-otp",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "input-otp",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "input-otp",
+      "id": "mask",
+      "title": "Mask"
+    },
+    {
+      "slug": "input-otp",
+      "id": "separator",
+      "title": "Separator"
+    },
+    {
+      "slug": "input-otp",
+      "id": "validator",
+      "title": "Validator"
+    },
+    {
+      "slug": "input-tag",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "input-tag",
+      "id": "max",
+      "title": "Maximum tags"
+    },
+    {
+      "slug": "input-tag",
+      "id": "tag",
+      "title": "Custom tag"
+    },
+    {
+      "slug": "input-tag",
+      "id": "draggable",
+      "title": "Draggable"
+    },
+    {
+      "slug": "input-tag",
+      "id": "delimiter",
+      "title": "Delimiter"
+    },
+    {
+      "slug": "input-tag",
+      "id": "trigger",
+      "title": "Trigger"
+    },
+    {
+      "slug": "input-tag",
+      "id": "size",
+      "title": "Size"
+    },
+    {
+      "slug": "input-tag",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "input-tag",
+      "id": "clearable",
+      "title": "Clearable"
+    },
+    {
+      "slug": "input-tag",
+      "id": "clear-icon",
+      "title": "Custom clear icon"
+    },
+    {
+      "slug": "input-tag",
+      "id": "prefix-suffix",
+      "title": "Prefix and suffix"
+    },
+    {
+      "slug": "input-tag",
+      "id": "collapse",
+      "title": "Collapse tags"
+    },
+    {
+      "slug": "mention",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "mention",
+      "id": "textarea",
+      "title": "Textarea"
+    },
+    {
+      "slug": "mention",
+      "id": "prefix",
+      "title": "Custom trigger prefix"
+    },
+    {
+      "slug": "mention",
+      "id": "whole",
+      "title": "Whole"
+    },
+    {
+      "slug": "mention",
+      "id": "label",
+      "title": "Custom label"
+    },
+    {
+      "slug": "mention",
+      "id": "loading",
+      "title": "Loading"
+    },
+    {
+      "slug": "mention",
+      "id": "form",
+      "title": "Form"
+    },
+    {
+      "slug": "mention",
+      "id": "props",
+      "title": "Props"
+    },
+    {
+      "slug": "radio",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "radio",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "radio",
+      "id": "radio-group",
+      "title": "Radio button group"
+    },
+    {
+      "slug": "radio",
+      "id": "radio-button",
+      "title": "Button style"
+    },
+    {
+      "slug": "radio",
+      "id": "with-borders",
+      "title": "With borders"
+    },
+    {
+      "slug": "radio",
+      "id": "options",
+      "title": "Options prop"
+    },
+    {
+      "slug": "rate",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "rate",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "rate",
+      "id": "allow-half",
+      "title": "Allow half"
+    },
+    {
+      "slug": "rate",
+      "id": "text",
+      "title": "With text"
+    },
+    {
+      "slug": "rate",
+      "id": "clearable",
+      "title": "Clearable"
+    },
+    {
+      "slug": "rate",
+      "id": "more-icons",
+      "title": "More icons"
+    },
+    {
+      "slug": "rate",
+      "id": "readonly",
+      "title": "Read-only"
+    },
+    {
+      "slug": "select",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "select",
+      "id": "disabled-option",
+      "title": "Disabled option"
+    },
+    {
+      "slug": "select",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "select",
+      "id": "clearable",
+      "title": "Clearable"
+    },
+    {
+      "slug": "select",
+      "id": "multiple",
+      "title": "Multiple"
+    },
+    {
+      "slug": "select",
+      "id": "custom-template",
+      "title": "Custom template"
+    },
+    {
+      "slug": "select",
+      "id": "custom-header",
+      "title": "Custom header"
+    },
+    {
+      "slug": "select",
+      "id": "custom-footer",
+      "title": "Custom footer"
+    },
+    {
+      "slug": "select",
+      "id": "grouping",
+      "title": "Grouping"
+    },
+    {
+      "slug": "select",
+      "id": "filterable",
+      "title": "Filterable"
+    },
+    {
+      "slug": "select",
+      "id": "allow-create",
+      "title": "Allow create"
+    },
+    {
+      "slug": "select",
+      "id": "remote-search",
+      "title": "Remote search"
+    },
+    {
+      "slug": "select",
+      "id": "custom-loading",
+      "title": "Custom loading"
+    },
+    {
+      "slug": "select",
+      "id": "custom-tag",
+      "title": "Custom tag"
+    },
+    {
+      "slug": "select",
+      "id": "custom-label",
+      "title": "Custom label"
+    },
+    {
+      "slug": "select",
+      "id": "empty-values",
+      "title": "Empty values"
+    },
+    {
+      "slug": "select",
+      "id": "value-key",
+      "title": "Value key"
+    },
+    {
+      "slug": "select",
+      "id": "size",
+      "title": "Size"
+    },
+    {
+      "slug": "select",
+      "id": "options",
+      "title": "Options prop"
+    },
+    {
+      "slug": "slider",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "slider",
+      "id": "discrete-values",
+      "title": "Discrete values"
+    },
+    {
+      "slug": "slider",
+      "id": "slider-with-input-box",
+      "title": "Slider with input box"
+    },
+    {
+      "slug": "slider",
+      "id": "range-selection",
+      "title": "Range selection"
+    },
+    {
+      "slug": "slider",
+      "id": "vertical-mode",
+      "title": "Vertical mode"
+    },
+    {
+      "slug": "slider",
+      "id": "show-marks",
+      "title": "Show marks"
+    },
+    {
+      "slug": "slider",
+      "id": "placement",
+      "title": "Tooltip placement"
+    },
+    {
+      "slug": "slider",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "slider",
+      "id": "restrict-value",
+      "title": "Restrict value"
+    },
+    {
+      "slug": "switch",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "switch",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "switch",
+      "id": "text-description",
+      "title": "Text description"
+    },
+    {
+      "slug": "switch",
+      "id": "custom-icons",
+      "title": "Custom icons"
+    },
+    {
+      "slug": "switch",
+      "id": "extended-value-types",
+      "title": "Extended value types"
+    },
+    {
+      "slug": "switch",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "switch",
+      "id": "loading",
+      "title": "Loading"
+    },
+    {
+      "slug": "switch",
+      "id": "prevent-switching",
+      "title": "Prevent switching"
+    },
+    {
+      "slug": "switch",
+      "id": "custom-action-icon",
+      "title": "Custom action icon"
+    },
+    {
+      "slug": "switch",
+      "id": "custom-action-slot",
+      "title": "Custom action slot"
+    },
+    {
+      "slug": "transfer",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "transfer",
+      "id": "filterable",
+      "title": "Filterable"
+    },
+    {
+      "slug": "transfer",
+      "id": "customizable",
+      "title": "Customizable"
+    },
+    {
+      "slug": "transfer",
+      "id": "empty-content",
+      "title": "Empty content"
+    },
+    {
+      "slug": "transfer",
+      "id": "prop-alias",
+      "title": "Prop alias"
+    },
+    {
+      "slug": "transfer",
+      "id": "target-order",
+      "title": "Target order"
+    },
+    {
+      "slug": "transfer",
+      "id": "virtual-scroll",
+      "title": "Virtual scroll"
+    },
+    {
+      "slug": "upload",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "upload",
+      "id": "limit-cover",
+      "title": "Limit and cover"
+    },
+    {
+      "slug": "upload",
+      "id": "avatar",
+      "title": "Avatar"
+    },
+    {
+      "slug": "upload",
+      "id": "photo-wall",
+      "title": "Photo wall"
+    },
+    {
+      "slug": "upload",
+      "id": "custom-thumbnail",
+      "title": "Custom thumbnail"
+    },
+    {
+      "slug": "upload",
+      "id": "file-list-with-thumbnail",
+      "title": "File list with thumbnail"
+    },
+    {
+      "slug": "upload",
+      "id": "file-list",
+      "title": "File list"
+    },
+    {
+      "slug": "upload",
+      "id": "drag-and-drop",
+      "title": "Drag and drop"
+    },
+    {
+      "slug": "upload",
+      "id": "manual",
+      "title": "Manual upload"
+    },
+    {
+      "slug": "upload",
+      "id": "directory",
+      "title": "Directory upload"
     }
   ]
 }

@@ -3,10 +3,13 @@
 pub mod affix;
 pub mod alert;
 pub mod anchor;
+pub mod autocomplete;
 pub mod backtop;
 pub mod border;
 pub mod breadcrumb;
 pub mod button;
+pub mod cascader;
+pub mod checkbox;
 pub mod color;
 pub mod config_provider;
 pub mod container;
@@ -14,10 +17,16 @@ pub mod dialog;
 pub mod divider;
 pub mod drawer;
 pub mod dropdown;
+pub mod form;
 pub mod icon;
+pub mod input;
+pub mod input_number;
+pub mod input_otp;
+pub mod input_tag;
 pub mod layout;
 pub mod link;
 pub mod loading;
+pub mod mention;
 pub mod menu;
 pub mod message;
 pub mod message_box;
@@ -26,14 +35,21 @@ pub mod overview;
 pub mod page_header;
 pub mod popconfirm;
 pub mod popover;
+pub mod radio;
+pub mod rate;
 pub mod scrollbar;
+pub mod select;
+pub mod slider;
 pub mod space;
 pub mod splitter;
 pub mod steps;
+pub mod switch;
 pub mod tabs;
 pub mod text;
 pub mod tooltip;
+pub mod transfer;
 pub mod typography;
+pub mod upload;
 pub mod watermark;
 
 use element_plus_rune::basic::Button;
@@ -291,12 +307,188 @@ pub const WAVE2_DEMOS: &[(&str, &str, &str)] = &[
     ("tabs", "default-value", "Default value"),
 ];
 
+/// Static list of Wave 3 interactive demos `(slug, demo_id, title)` for `--list-demos` & `--demo`.
+pub const WAVE3_DEMOS: &[(&str, &str, &str)] = &[
+    // Autocomplete (5 official Element Plus 2.14.10 examples)
+    ("autocomplete", "autocomplete", "Basic usage"),
+    ("autocomplete", "autocomplete-template", "Custom template"),
+    ("autocomplete", "custom-header-footer", "Custom header and footer"),
+    ("autocomplete", "custom-loading", "Custom loading"),
+    ("autocomplete", "remote-search", "Remote search"),
+    // Cascader (14 official Element Plus 2.14.10 examples; 4 missing)
+    ("cascader", "basic", "Basic usage"),
+    ("cascader", "option-disabling", "Disabled option"),
+    ("cascader", "clearable", "Clearable"),
+    ("cascader", "last-level", "Display only the last level"),
+    ("cascader", "multiple-selection", "Multiple selection"),
+    ("cascader", "any-level", "Select any level of options"),
+    ("cascader", "filterable", "Filterable"),
+    ("cascader", "custom-content", "Custom option content"),
+    ("cascader", "panel", "Cascader panel"),
+    ("cascader", "clear-icon", "Custom clear icon"),
+    ("cascader", "show-checked-strategy", "Show checked strategy"),
+    ("cascader", "check-on-click-node", "Check on click node"),
+    ("cascader", "custom-header-footer", "Custom header and footer"),
+    ("cascader", "fit-input-width", "Fit input width"),
+    // Checkbox (8 official Element Plus 2.14.10 examples)
+    ("checkbox", "basic", "Basic usage"),
+    ("checkbox", "disabled", "Disabled state"),
+    ("checkbox", "grouping", "Checkbox group"),
+    ("checkbox", "intermediate", "Indeterminate"),
+    ("checkbox", "limitation", "Minimum / Maximum items checked"),
+    ("checkbox", "button-style", "Button style"),
+    ("checkbox", "with-border", "With borders"),
+    ("checkbox", "options", "Options prop"),
+    // Form (9 official Element Plus 2.14.10 examples)
+    ("form", "basic-form", "Basic form"),
+    ("form", "inline-form", "Inline form"),
+    ("form", "alignment", "Alignment"),
+    ("form", "size-control", "Size control"),
+    ("form", "validation", "Validation"),
+    ("form", "custom-validation", "Custom validation rules"),
+    ("form", "form-items", "Delete or add form items dynamically"),
+    ("form", "number-validate", "Number validate"),
+    ("form", "accessibility", "Accessibility"),
+    // Input (13 official Element Plus 2.14.10 examples)
+    ("input", "basic", "Basic usage"),
+    ("input", "disabled", "Disabled"),
+    ("input", "clearable", "Clearable"),
+    ("input", "clear-icon", "Custom clear icon"),
+    ("input", "formatter", "Formatter"),
+    ("input", "password", "Password box"),
+    ("input", "with-icon", "Input with icon"),
+    ("input", "textarea", "Textarea"),
+    ("input", "auto-sizing-textarea", "Autosize textarea"),
+    ("input", "mixed-input", "Mixed input"),
+    ("input", "various-size", "Sizes"),
+    ("input", "length-limiting", "Limit length"),
+    ("input", "count-graphemes", "Count graphemes"),
+    // InputNumber (10 official Element Plus 2.14.10 examples)
+    ("input-number", "basic", "Basic usage"),
+    ("input-number", "disabled", "Disabled"),
+    ("input-number", "steps", "Steps"),
+    ("input-number", "step-strictly", "Step strictly"),
+    ("input-number", "precision", "Precision"),
+    ("input-number", "size", "Size"),
+    ("input-number", "controlled", "Controls position"),
+    ("input-number", "custom", "Custom icons"),
+    ("input-number", "formatter", "Formatter"),
+    ("input-number", "with-prefix-suffix", "With prefix and suffix"),
+    // InputOtp (8 official Element Plus 2.14.10 examples)
+    ("input-otp", "basic", "Basic usage"),
+    ("input-otp", "custom-length", "Custom length"),
+    ("input-otp", "types", "Types"),
+    ("input-otp", "sizes", "Sizes"),
+    ("input-otp", "disabled", "Disabled"),
+    ("input-otp", "mask", "Mask"),
+    ("input-otp", "separator", "Separator"),
+    ("input-otp", "validator", "Validator"),
+    // InputTag (12 official Element Plus 2.14.10 examples)
+    ("input-tag", "basic", "Basic usage"),
+    ("input-tag", "max", "Maximum tags"),
+    ("input-tag", "tag", "Custom tag"),
+    ("input-tag", "draggable", "Draggable"),
+    ("input-tag", "delimiter", "Delimiter"),
+    ("input-tag", "trigger", "Trigger"),
+    ("input-tag", "size", "Size"),
+    ("input-tag", "disabled", "Disabled"),
+    ("input-tag", "clearable", "Clearable"),
+    ("input-tag", "clear-icon", "Custom clear icon"),
+    ("input-tag", "prefix-suffix", "Prefix and suffix"),
+    ("input-tag", "collapse", "Collapse tags"),
+    // Mention (8 official Element Plus 2.14.10 examples)
+    ("mention", "basic", "Basic usage"),
+    ("mention", "textarea", "Textarea"),
+    ("mention", "prefix", "Custom trigger prefix"),
+    ("mention", "whole", "Whole"),
+    ("mention", "label", "Custom label"),
+    ("mention", "loading", "Loading"),
+    ("mention", "form", "Form"),
+    ("mention", "props", "Props"),
+    // Radio (6 official Element Plus 2.14.10 examples)
+    ("radio", "basic-usage", "Basic usage"),
+    ("radio", "disabled", "Disabled"),
+    ("radio", "radio-group", "Radio button group"),
+    ("radio", "radio-button", "Button style"),
+    ("radio", "with-borders", "With borders"),
+    ("radio", "options", "Options prop"),
+    // Rate (7 official Element Plus 2.14.10 examples)
+    ("rate", "basic-usage", "Basic usage"),
+    ("rate", "sizes", "Sizes"),
+    ("rate", "allow-half", "Allow half"),
+    ("rate", "text", "With text"),
+    ("rate", "clearable", "Clearable"),
+    ("rate", "more-icons", "More icons"),
+    ("rate", "readonly", "Read-only"),
+    // Select (19 official Element Plus 2.14.10 examples)
+    ("select", "basic-usage", "Basic usage"),
+    ("select", "disabled-option", "Disabled option"),
+    ("select", "disabled", "Disabled"),
+    ("select", "clearable", "Clearable"),
+    ("select", "multiple", "Multiple"),
+    ("select", "custom-template", "Custom template"),
+    ("select", "custom-header", "Custom header"),
+    ("select", "custom-footer", "Custom footer"),
+    ("select", "grouping", "Grouping"),
+    ("select", "filterable", "Filterable"),
+    ("select", "allow-create", "Allow create"),
+    ("select", "remote-search", "Remote search"),
+    ("select", "custom-loading", "Custom loading"),
+    ("select", "custom-tag", "Custom tag"),
+    ("select", "custom-label", "Custom label"),
+    ("select", "empty-values", "Empty values"),
+    ("select", "value-key", "Value key"),
+    ("select", "size", "Size"),
+    ("select", "options", "Options prop"),
+    // Slider (9 official Element Plus 2.14.10 examples)
+    ("slider", "basic-usage", "Basic usage"),
+    ("slider", "discrete-values", "Discrete values"),
+    ("slider", "slider-with-input-box", "Slider with input box"),
+    ("slider", "range-selection", "Range selection"),
+    ("slider", "vertical-mode", "Vertical mode"),
+    ("slider", "show-marks", "Show marks"),
+    ("slider", "placement", "Tooltip placement"),
+    ("slider", "sizes", "Sizes"),
+    ("slider", "restrict-value", "Restrict value"),
+    // Switch (10 official Element Plus 2.14.10 examples)
+    ("switch", "basic", "Basic usage"),
+    ("switch", "sizes", "Sizes"),
+    ("switch", "text-description", "Text description"),
+    ("switch", "custom-icons", "Custom icons"),
+    ("switch", "extended-value-types", "Extended value types"),
+    ("switch", "disabled", "Disabled"),
+    ("switch", "loading", "Loading"),
+    ("switch", "prevent-switching", "Prevent switching"),
+    ("switch", "custom-action-icon", "Custom action icon"),
+    ("switch", "custom-action-slot", "Custom action slot"),
+    // Transfer (6 official + 1 extended demo)
+    ("transfer", "basic", "Basic usage"),
+    ("transfer", "filterable", "Filterable"),
+    ("transfer", "customizable", "Customizable"),
+    ("transfer", "empty-content", "Empty content"),
+    ("transfer", "prop-alias", "Prop alias"),
+    ("transfer", "target-order", "Target order"),
+    ("transfer", "virtual-scroll", "Virtual scroll"),
+    // Upload (10 official Element Plus 2.14.10 examples)
+    ("upload", "basic", "Basic usage"),
+    ("upload", "limit-cover", "Limit and cover"),
+    ("upload", "avatar", "Avatar"),
+    ("upload", "photo-wall", "Photo wall"),
+    ("upload", "custom-thumbnail", "Custom thumbnail"),
+    ("upload", "file-list-with-thumbnail", "File list with thumbnail"),
+    ("upload", "file-list", "File list"),
+    ("upload", "drag-and-drop", "Drag and drop"),
+    ("upload", "manual", "Manual upload"),
+    ("upload", "directory", "Directory upload"),
+];
+
 /// Returns all `(slug, id, title)` demo descriptors.
 pub fn collect_all_demos() -> Vec<(String, String, String)> {
     WAVE0_DEMOS
         .iter()
         .chain(WAVE1_DEMOS.iter())
         .chain(WAVE2_DEMOS.iter())
+        .chain(WAVE3_DEMOS.iter())
         .map(|&(slug, id, title)| (slug.to_owned(), id.to_owned(), title.to_owned()))
         .collect()
 }
@@ -310,11 +502,12 @@ pub fn find_demo_slug(target_id: &str) -> Option<String> {
         .iter()
         .chain(WAVE1_DEMOS.iter())
         .chain(WAVE2_DEMOS.iter())
+        .chain(WAVE3_DEMOS.iter())
         .find(|&&(_, id, _)| id.eq_ignore_ascii_case(target_id))
         .map(|&(slug, _, _)| slug.to_owned())
 }
 
-/// Dispatches the active route to its interactive Wave 0/1/2 page or scheduled roadmap status card.
+/// Dispatches the active route to its interactive Wave 0–3 page or scheduled roadmap status card.
 pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
     let route = find_route(&s.active_route).unwrap_or(&crate::routes::ALL_ROUTES[0]);
     if let Some(target_id) = s.isolate_demo.as_deref() {
@@ -356,6 +549,22 @@ pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
         "page-header" => page_header::render(route, s, cx),
         "steps" => steps::render(route, s, cx),
         "tabs" => tabs::render(route, s, cx),
+        "autocomplete" => autocomplete::render(route, s, cx),
+        "cascader" => cascader::render(route, s, cx),
+        "checkbox" => checkbox::render(route, s, cx),
+        "form" => form::render(route, s, cx),
+        "input" => input::render(route, s, cx),
+        "input-number" => input_number::render(route, s, cx),
+        "input-tag" => input_tag::render(route, s, cx),
+        "input-otp" => input_otp::render(route, s, cx),
+        "mention" => mention::render(route, s, cx),
+        "radio" => radio::render(route, s, cx),
+        "rate" => rate::render(route, s, cx),
+        "select" => select::render(route, s, cx),
+        "slider" => slider::render(route, s, cx),
+        "switch" => switch::render(route, s, cx),
+        "transfer" => transfer::render(route, s, cx),
+        "upload" => upload::render(route, s, cx),
         _ => render_planned_page(route, cx),
     }
 }
@@ -397,6 +606,22 @@ fn render_isolated_demo(route: &RouteMeta, demo_id: &str, s: &GalleryState, cx: 
         "page-header" => page_header::render_demo(demo_id, s, cx),
         "steps" => steps::render_demo(demo_id, s, cx),
         "tabs" => tabs::render_demo(demo_id, s, cx),
+        "autocomplete" => autocomplete::render_demo(demo_id, s, cx),
+        "cascader" => cascader::render_demo(demo_id, s, cx),
+        "checkbox" => checkbox::render_demo(demo_id, s, cx),
+        "form" => form::render_demo(demo_id, s, cx),
+        "input" => input::render_demo(demo_id, s, cx),
+        "input-number" => input_number::render_demo(demo_id, s, cx),
+        "input-tag" => input_tag::render_demo(demo_id, s, cx),
+        "input-otp" => input_otp::render_demo(demo_id, s, cx),
+        "mention" => mention::render_demo(demo_id, s, cx),
+        "radio" => radio::render_demo(demo_id, s, cx),
+        "rate" => rate::render_demo(demo_id, s, cx),
+        "select" => select::render_demo(demo_id, s, cx),
+        "slider" => slider::render_demo(demo_id, s, cx),
+        "switch" => switch::render_demo(demo_id, s, cx),
+        "transfer" => transfer::render_demo(demo_id, s, cx),
+        "upload" => upload::render_demo(demo_id, s, cx),
         _ => None,
     }
     .unwrap_or_else(|| render_planned_page(route, cx));

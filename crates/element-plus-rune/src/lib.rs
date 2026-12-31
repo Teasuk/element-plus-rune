@@ -66,7 +66,6 @@ pub use ep_tokens::{Breakpoint, CalendarDate, ScreenMap, TimeValue, active_break
 #[cfg(feature = "feedback")]
 pub use feedback::*;
 #[cfg(feature = "form")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use form::*;
 #[cfg(feature = "native-host")]
 pub use host::native::{NativeHost, RuneNativeHost};

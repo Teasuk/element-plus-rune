@@ -54,7 +54,6 @@ pub use data::*;
 #[cfg(feature = "feedback")]
 pub use feedback::*;
 #[cfg(feature = "form")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use form::*;
 pub use host::{
     ClipboardData, ClipboardProvider, DesktopHost, FileDialogOptions, FileDialogProvider,
@@ -105,7 +104,6 @@ pub mod prelude {
     #[cfg(feature = "feedback")]
     pub use crate::feedback::*;
     #[cfg(feature = "form")]
-    #[allow(unused_imports)] // Empty until Waves 1–5
     pub use crate::form::*;
     pub use crate::host::{
         ClipboardData, ClipboardProvider, DesktopHost, FileDialogOptions, FileDialogProvider,

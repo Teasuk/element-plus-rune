@@ -87,15 +87,15 @@ impl Wave {
 
     pub const fn status_text(self, is_zh: bool) -> &'static str {
         match (self, is_zh) {
-            (Self::Wave0 | Self::Wave1 | Self::Wave2, true) => "已完成",
-            (Self::Wave0 | Self::Wave1 | Self::Wave2, false) => "Available",
+            (Self::Wave0 | Self::Wave1 | Self::Wave2 | Self::Wave3, true) => "已完成",
+            (Self::Wave0 | Self::Wave1 | Self::Wave2 | Self::Wave3, false) => "Available",
             (_, true) => "规划中",
             (_, false) => "Planned",
         }
     }
 
     pub const fn is_available(self) -> bool {
-        matches!(self, Self::Wave0 | Self::Wave1 | Self::Wave2)
+        matches!(self, Self::Wave0 | Self::Wave1 | Self::Wave2 | Self::Wave3)
     }
 }
 
@@ -155,6 +155,22 @@ impl RouteMeta {
                     | "page-header"
                     | "steps"
                     | "tabs"
+                    | "autocomplete"
+                    | "cascader"
+                    | "checkbox"
+                    | "form"
+                    | "input"
+                    | "input-number"
+                    | "input-tag"
+                    | "input-otp"
+                    | "mention"
+                    | "radio"
+                    | "rate"
+                    | "select"
+                    | "slider"
+                    | "switch"
+                    | "transfer"
+                    | "upload"
             )
     }
 
@@ -215,34 +231,34 @@ pub const ALL_ROUTES: &[RouteMeta] = &[
     RouteMeta { slug: "switch", en: "Switch", zh: "开关", category: Category::Form, wave: Wave::Wave3, since: None },
     RouteMeta { slug: "time-picker", en: "Time Picker", zh: "时间选择器", category: Category::Form, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "time-select", en: "Time Select", zh: "时间选择", category: Category::Form, wave: Wave::Wave4, since: None },
-    RouteMeta { slug: "transfer", en: "Transfer", zh: "穿梭框", category: Category::Form, wave: Wave::Wave4, since: None },
+    RouteMeta { slug: "transfer", en: "Transfer", zh: "穿梭框", category: Category::Form, wave: Wave::Wave3, since: None },
     RouteMeta { slug: "tree-select", en: "TreeSelect", zh: "树形选择", category: Category::Form, wave: Wave::Wave5, since: Some("2.1.8") },
-    RouteMeta { slug: "upload", en: "Upload", zh: "上传", category: Category::Form, wave: Wave::Wave4, since: None },
+    RouteMeta { slug: "upload", en: "Upload", zh: "上传", category: Category::Form, wave: Wave::Wave3, since: None },
 
     // Data (23)
-    RouteMeta { slug: "avatar", en: "Avatar", zh: "头像", category: Category::Data, wave: Wave::Wave3, since: None },
-    RouteMeta { slug: "badge", en: "Badge", zh: "徽章", category: Category::Data, wave: Wave::Wave3, since: None },
+    RouteMeta { slug: "avatar", en: "Avatar", zh: "头像", category: Category::Data, wave: Wave::Wave4, since: None },
+    RouteMeta { slug: "badge", en: "Badge", zh: "徽章", category: Category::Data, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "calendar", en: "Calendar", zh: "日历", category: Category::Data, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "card", en: "Card", zh: "卡片", category: Category::Data, wave: Wave::Wave1, since: None },
     RouteMeta { slug: "carousel", en: "Carousel", zh: "走马灯", category: Category::Data, wave: Wave::Wave4, since: None },
-    RouteMeta { slug: "collapse", en: "Collapse", zh: "折叠面板", category: Category::Data, wave: Wave::Wave3, since: None },
-    RouteMeta { slug: "descriptions", en: "Descriptions", zh: "描述列表", category: Category::Data, wave: Wave::Wave3, since: None },
+    RouteMeta { slug: "collapse", en: "Collapse", zh: "折叠面板", category: Category::Data, wave: Wave::Wave4, since: None },
+    RouteMeta { slug: "descriptions", en: "Descriptions", zh: "描述列表", category: Category::Data, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "empty", en: "Empty", zh: "空状态", category: Category::Data, wave: Wave::Wave1, since: None },
     RouteMeta { slug: "image", en: "Image", zh: "图片", category: Category::Data, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "infinite-scroll", en: "Infinite Scroll", zh: "无限滚动", category: Category::Data, wave: Wave::Wave5, since: None },
-    RouteMeta { slug: "pagination", en: "Pagination", zh: "分页", category: Category::Data, wave: Wave::Wave3, since: None },
-    RouteMeta { slug: "progress", en: "Progress", zh: "进度条", category: Category::Data, wave: Wave::Wave3, since: None },
+    RouteMeta { slug: "pagination", en: "Pagination", zh: "分页", category: Category::Data, wave: Wave::Wave4, since: None },
+    RouteMeta { slug: "progress", en: "Progress", zh: "进度条", category: Category::Data, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "result", en: "Result", zh: "结果", category: Category::Data, wave: Wave::Wave1, since: None },
-    RouteMeta { slug: "skeleton", en: "Skeleton", zh: "骨架屏", category: Category::Data, wave: Wave::Wave3, since: None },
+    RouteMeta { slug: "skeleton", en: "Skeleton", zh: "骨架屏", category: Category::Data, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "table", en: "Table", zh: "表格", category: Category::Data, wave: Wave::Wave5, since: None },
     RouteMeta { slug: "table-v2", en: "Virtualized Table", zh: "虚拟化表格", category: Category::Data, wave: Wave::Wave5, since: Some("2.2.0") },
     RouteMeta { slug: "tag", en: "Tag", zh: "标签", category: Category::Data, wave: Wave::Wave1, since: None },
-    RouteMeta { slug: "timeline", en: "Timeline", zh: "时间线", category: Category::Data, wave: Wave::Wave3, since: None },
+    RouteMeta { slug: "timeline", en: "Timeline", zh: "时间线", category: Category::Data, wave: Wave::Wave4, since: None },
     RouteMeta { slug: "tour", en: "Tour", zh: "漫游式引导", category: Category::Data, wave: Wave::Wave5, since: Some("2.5.0") },
     RouteMeta { slug: "tree", en: "Tree", zh: "树形控件", category: Category::Data, wave: Wave::Wave5, since: None },
     RouteMeta { slug: "tree-v2", en: "Virtualized Tree", zh: "虚拟化树形控件", category: Category::Data, wave: Wave::Wave5, since: None },
-    RouteMeta { slug: "statistic", en: "Statistic", zh: "统计数值", category: Category::Data, wave: Wave::Wave3, since: Some("2.2.30") },
-    RouteMeta { slug: "segmented", en: "Segmented", zh: "分段控制器", category: Category::Data, wave: Wave::Wave3, since: Some("2.7.0") },
+    RouteMeta { slug: "statistic", en: "Statistic", zh: "统计数值", category: Category::Data, wave: Wave::Wave4, since: Some("2.2.30") },
+    RouteMeta { slug: "segmented", en: "Segmented", zh: "分段控制器", category: Category::Data, wave: Wave::Wave4, since: Some("2.7.0") },
 
     // Navigation (9)
     RouteMeta { slug: "affix", en: "Affix", zh: "固钉", category: Category::Navigation, wave: Wave::Wave2, since: None },
@@ -373,6 +389,28 @@ mod tests {
             assert_eq!(route.wave, Wave::Wave2);
             assert!(route.is_live());
         }
-        assert_eq!(available_route_count(), 35);
+        for slug in [
+            "autocomplete",
+            "cascader",
+            "checkbox",
+            "form",
+            "input",
+            "input-number",
+            "input-tag",
+            "input-otp",
+            "mention",
+            "radio",
+            "rate",
+            "select",
+            "slider",
+            "switch",
+            "transfer",
+            "upload",
+        ] {
+            let route = find_route(slug).expect("wave 3 route must exist");
+            assert_eq!(route.wave, Wave::Wave3);
+            assert!(route.is_live());
+        }
+        assert_eq!(available_route_count(), 51);
     }
 }

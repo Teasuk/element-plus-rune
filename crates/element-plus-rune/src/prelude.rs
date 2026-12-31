@@ -14,7 +14,6 @@ pub use crate::drawer::DrawerPlacement;
 #[cfg(feature = "feedback")]
 pub use crate::feedback::*;
 #[cfg(feature = "form")]
-#[allow(unused_imports)] // Empty until Waves 1–5
 pub use crate::form::*;
 #[cfg(feature = "native-host")]
 pub use crate::host::native::{NativeHost, RuneNativeHost};

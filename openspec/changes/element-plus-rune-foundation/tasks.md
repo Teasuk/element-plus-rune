@@ -31,11 +31,11 @@
 
 ## Wave 3 — Form Core (16 Docs Pages)
 
-- [ ] 3.1 Implement `Input` (textarea/autosize/password/clearable/count/`EditLens`/`PartModifiers`), `InputNumber`, `InputTag`, and `InputOtp` (focused-cell-only highlight).
-- [ ] 3.2 Implement `Checkbox` (`CheckboxGroup`/`CheckboxButton`), `Radio` (`RadioGroup`/`RadioButton`, concentric borderless rings), `Switch` (fixed-topology thumb motion), `Slider` (zero-drift drag + range + stops), and `Rate`.
-- [ ] 3.3 Implement `Select` (`Option`/`OptionGroup`, filterable/multiple/clearable/`Anim::INSTANT` listbox), `Autocomplete`, and `Mention`.
-- [ ] 3.4 Implement `Form` (`FormItem`, validation rules, label positions, inline/size inheritance), `Upload` (wired through `DesktopHost::pick_files` + drag-and-drop), `Transfer` (lazy locale, search, selection), and `Cascader` (+ `CascaderPanel`).
-- [ ] 3.5 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests (form validation, Escape drag rollback, controlled clearable, focus retention), DX12 captures, and `tools/parity` baselines for Wave 3.
+- [x] 3.1 Implement `Input` (textarea/autosize/password/clearable/count/`EditLens`/`PartModifiers`), `InputNumber`, `InputTag`, and `InputOtp` (focused-cell-only highlight).
+- [x] 3.2 Implement `Checkbox` (`CheckboxGroup`/`CheckboxButton`), `Radio` (`RadioGroup`/`RadioButton`, concentric borderless rings), `Switch` (fixed-topology thumb motion), `Slider` (zero-drift drag + range + stops), and `Rate`.
+- [x] 3.3 Implement `Select` (`Option`/`OptionGroup`, filterable/multiple/clearable/`Anim::INSTANT` listbox), `Autocomplete`, and `Mention`.
+- [x] 3.4 Implement `Form` (`FormItem`, validation rules, label positions, inline/size inheritance), `Upload` (wired through `DesktopHost::pick_files` + drag-and-drop), `Transfer` (lazy locale, search, selection), and `Cascader` (+ `CascaderPanel`).
+- [x] 3.5 Wire interactive `ep-gallery` pages, `RuneTestHarness` tests (form validation, Escape drag rollback, controlled clearable, focus retention), DX12 captures, and `tools/parity` baselines for Wave 3.
 
 ## Wave 4 — Data Core (20 Docs Pages)
 
