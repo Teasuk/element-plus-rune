@@ -346,23 +346,25 @@ fn build_countdown(cx: &UiCtx) -> El {
                             .build(cx),
                     )
                     .child(
-                        Button::new("Reset")
-                            .key("stat-cd-reset-btn")
-                            .primary()
-                            .size(ComponentSize::Small)
-                            .on_press_any(move |_| {
-                                st_reset.update_in_place(
-                                    &sc_reset,
-                                    COUNTDOWN_STATE_KEY,
-                                    CountdownDemoState::default,
-                                    |d| {
-                                        d.vip_ms = VIP_INITIAL_MS;
-                                        d.running = false;
-                                        d.last_event = "reset".to_owned();
-                                    },
-                                );
-                            })
-                            .build(cx),
+                        row().w_full().justify_center().child(
+                            Button::new("Reset")
+                                .key("stat-cd-reset-btn")
+                                .primary()
+                                .size(ComponentSize::Small)
+                                .on_press_any(move |_| {
+                                    st_reset.update_in_place(
+                                        &sc_reset,
+                                        COUNTDOWN_STATE_KEY,
+                                        CountdownDemoState::default,
+                                        |d| {
+                                            d.vip_ms = VIP_INITIAL_MS;
+                                            d.running = false;
+                                            d.last_event = "reset".to_owned();
+                                        },
+                                    );
+                                })
+                                .build(cx),
+                        ),
                     ),
             ),
         )

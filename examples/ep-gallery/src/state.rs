@@ -132,7 +132,7 @@ impl CustomLocale for GalleryShellLocale {
                 wave_matrix_heading: "官方 7 大分类 · 82 个文档页面",
                 light_label: "亮色",
                 dark_label: "暗色",
-                wave0_badge: "Wave 0 可交互",
+                wave0_badge: "已上线",
             }
         } else {
             Self {
@@ -149,7 +149,7 @@ impl CustomLocale for GalleryShellLocale {
                 wave_matrix_heading: "7 Official Categories · 82 Component Docs",
                 light_label: "Light",
                 dark_label: "Dark",
-                wave0_badge: "Wave 0 Live",
+                wave0_badge: "Live",
             }
         }
     }

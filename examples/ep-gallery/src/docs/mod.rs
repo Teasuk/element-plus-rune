@@ -10,14 +10,20 @@ pub mod badge;
 pub mod border;
 pub mod breadcrumb;
 pub mod button;
+pub mod calendar;
 pub mod card;
 pub mod carousel;
 pub mod cascader;
 pub mod checkbox;
 pub mod collapse;
 pub mod color;
+pub mod color_picker;
+pub mod color_picker_panel;
 pub mod config_provider;
 pub mod container;
+pub mod date_picker;
+pub mod date_picker_panel;
+pub mod datetime_picker;
 pub mod descriptions;
 pub mod dialog;
 pub mod divider;
@@ -52,6 +58,7 @@ pub mod result;
 pub mod scrollbar;
 pub mod segmented;
 pub mod select;
+pub mod select_v2;
 pub mod skeleton;
 pub mod slider;
 pub mod space;
@@ -60,14 +67,19 @@ pub mod statistic;
 pub mod steps;
 pub mod switch;
 pub mod table;
+pub mod table_v2;
 pub mod tabs;
 pub mod tag;
 pub mod text;
+pub mod time_picker;
+pub mod time_select;
 pub mod timeline;
 pub mod tooltip;
 pub mod tour;
 pub mod transfer;
 pub mod tree;
+pub mod tree_select;
+pub mod tree_v2;
 pub mod typography;
 pub mod upload;
 pub mod watermark;
@@ -653,6 +665,125 @@ pub const WAVE4_DEMOS: &[(&str, &str, &str)] = &[
     ("tree", "draggable", "Draggable"),
 ];
 
+/// Static list of Wave 5 interactive demos `(slug, demo_id, title)` for `--list-demos` & `--demo`.
+pub const WAVE5_DEMOS: &[(&str, &str, &str)] = &[
+    // Calendar (5 official Element Plus 2.14.10 examples)
+    ("calendar", "basic", "Basic"),
+    ("calendar", "customize", "Custom Content"),
+    ("calendar", "range", "Range"),
+    ("calendar", "header", "Custom Header"),
+    ("calendar", "controller-type", "Controller Type"),
+    // ColorPickerPanel (5 official Element Plus 2.14.10 examples)
+    ("color-picker-panel", "basic", "Basic usage"),
+    ("color-picker-panel", "alpha", "Alpha"),
+    ("color-picker-panel", "predefined-color", "Predefined colors"),
+    ("color-picker-panel", "disabled", "Disabled"),
+    ("color-picker-panel", "border", "No border"),
+    // ColorPicker (4 official Element Plus 2.14.10 examples)
+    ("color-picker", "basic", "Basic usage"),
+    ("color-picker", "alpha", "Alpha"),
+    ("color-picker", "predefined-color", "Predefined colors"),
+    ("color-picker", "sizes", "Sizes"),
+    // DatePickerPanel (4 official Element Plus 2.14.10 examples)
+    ("date-picker-panel", "basic", "Basic usage"),
+    ("date-picker-panel", "all-types", "All types"),
+    ("date-picker-panel", "border", "No border"),
+    ("date-picker-panel", "disabled", "Disabled"),
+    // DatePicker (13 official Element Plus 2.14.10 examples)
+    ("date-picker", "enter-date", "Enter Date"),
+    ("date-picker", "other-measurements", "Other measurements"),
+    ("date-picker", "date-range", "Date Range"),
+    ("date-picker", "single-panel", "Single panel"),
+    ("date-picker", "month-range", "Month Range"),
+    ("date-picker", "quarter-range", "Quarter Range"),
+    ("date-picker", "year-range", "Year Range"),
+    ("date-picker", "default-value", "Default Value"),
+    ("date-picker", "date-formats", "Date Formats"),
+    ("date-picker", "custom-content", "Custom content"),
+    ("date-picker", "default-time", "Default Time"),
+    ("date-picker", "custom-prefix-icon", "Custom prefix icon"),
+    ("date-picker", "custom-icon", "Custom icon"),
+    // DateTimePicker (7 official Element Plus 2.14.10 examples)
+    ("datetime-picker", "date-and-time", "Date and time"),
+    ("datetime-picker", "date-and-time-range", "Date and time range"),
+    ("datetime-picker", "single-panel", "Single panel"),
+    ("datetime-picker", "default-time", "Default time"),
+    ("datetime-picker", "date-and-time-formats", "Date and time formats"),
+    ("datetime-picker", "date-and-time-formats-panel", "Date and time formats panel"),
+    ("datetime-picker", "custom-icon", "Custom icon"),
+    // SelectV2 (20 official Element Plus 2.14.10 examples)
+    ("select-v2", "basic-usage", "Basic usage"),
+    ("select-v2", "disabled", "Disabled"),
+    ("select-v2", "clearable", "Clearable"),
+    ("select-v2", "multiple", "Multiple"),
+    ("select-v2", "hide-extra-tags", "Hide extra tags"),
+    ("select-v2", "grouping", "Grouping"),
+    ("select-v2", "filterable", "Filterable"),
+    ("select-v2", "allow-create", "Allow create"),
+    ("select-v2", "remote-search", "Remote search"),
+    ("select-v2", "customized-option", "Customized option"),
+    ("select-v2", "custom-header", "Custom header"),
+    ("select-v2", "custom-footer", "Custom footer"),
+    ("select-v2", "custom-loading", "Custom loading"),
+    ("select-v2", "custom-tag", "Custom tag"),
+    ("select-v2", "custom-label", "Custom label"),
+    ("select-v2", "custom-width", "Custom width"),
+    ("select-v2", "empty-values", "Empty values"),
+    ("select-v2", "props", "Props"),
+    ("select-v2", "size", "Size"),
+    ("select-v2", "use-valueKey", "Use valueKey"),
+    // TableV2 (23 official Element Plus 2.14.10 examples)
+    ("table-v2", "basic", "Basic"),
+    ("table-v2", "auto-resizer", "AutoResizer"),
+    ("table-v2", "fixed-columns", "Fixed columns"),
+    ("table-v2", "grouping-header", "Grouping header"),
+    ("table-v2", "filter", "Filter"),
+    ("table-v2", "sort", "Sort"),
+    ("table-v2", "controlled-sort", "Controlled sort"),
+    ("table-v2", "selection", "Selection"),
+    ("table-v2", "inline-editing", "Inline editing"),
+    ("table-v2", "cell-templating", "Cell templating"),
+    ("table-v2", "row-class", "Row class"),
+    ("table-v2", "colspan", "Colspan"),
+    ("table-v2", "rowspan", "Rowspan"),
+    ("table-v2", "spans", "Spans"),
+    ("table-v2", "sticky-rows", "Sticky rows"),
+    ("table-v2", "tree-data", "Tree data"),
+    ("table-v2", "detailed-view", "Detailed view"),
+    ("table-v2", "dynamic-height", "Dynamic height"),
+    ("table-v2", "footer", "Footer"),
+    ("table-v2", "empty", "Empty"),
+    ("table-v2", "overlay", "Overlay"),
+    ("table-v2", "manual-scroll", "Manual scroll"),
+    ("table-v2", "cross-hovering", "Cross hovering"),
+    // TimePicker (3 official Element Plus 2.14.10 examples)
+    ("time-picker", "basic", "Arbitrary time picker"),
+    ("time-picker", "limit-range", "Limit the time range"),
+    ("time-picker", "range", "Arbitrary time range"),
+    // TimeSelect (3 official Element Plus 2.14.10 examples)
+    ("time-select", "basic", "Time select"),
+    ("time-select", "time-formats", "Time formats"),
+    ("time-select", "time-range", "Time range"),
+    // TreeSelect (8 official Element Plus 2.14.10 examples)
+    ("tree-select", "basic", "Basic usage"),
+    ("tree-select", "check-strictly", "Check strictly"),
+    ("tree-select", "disabled", "Disabled"),
+    ("tree-select", "filterable", "Filterable"),
+    ("tree-select", "lazy", "Lazy"),
+    ("tree-select", "multiple", "Multiple"),
+    ("tree-select", "node-key", "Node key"),
+    ("tree-select", "slots", "Slots"),
+    // TreeV2 (8 official Element Plus 2.14.10 examples)
+    ("tree-v2", "basic", "Basic usage"),
+    ("tree-v2", "selectable", "Selectable"),
+    ("tree-v2", "disabled", "Disabled"),
+    ("tree-v2", "default-state", "Default state"),
+    ("tree-v2", "custom-node", "Custom node"),
+    ("tree-v2", "custom-icon", "Custom icon"),
+    ("tree-v2", "custom-node-class", "Custom node class"),
+    ("tree-v2", "filter", "Filter"),
+];
+
 /// Returns all `(slug, id, title)` demo descriptors.
 pub fn collect_all_demos() -> Vec<(String, String, String)> {
     WAVE0_DEMOS
@@ -661,6 +792,7 @@ pub fn collect_all_demos() -> Vec<(String, String, String)> {
         .chain(WAVE2_DEMOS.iter())
         .chain(WAVE3_DEMOS.iter())
         .chain(WAVE4_DEMOS.iter())
+        .chain(WAVE5_DEMOS.iter())
         .map(|&(slug, id, title)| (slug.to_owned(), id.to_owned(), title.to_owned()))
         .collect()
 }
@@ -676,11 +808,12 @@ pub fn find_demo_slug(target_id: &str) -> Option<String> {
         .chain(WAVE2_DEMOS.iter())
         .chain(WAVE3_DEMOS.iter())
         .chain(WAVE4_DEMOS.iter())
+        .chain(WAVE5_DEMOS.iter())
         .find(|&&(_, id, _)| id.eq_ignore_ascii_case(target_id))
         .map(|&(slug, _, _)| slug.to_owned())
 }
 
-/// Dispatches the active route to its interactive Wave 0–4 page or scheduled roadmap status card.
+/// Dispatches the active route to its interactive Wave 0–5 page or scheduled roadmap status card.
 pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
     let route = find_route(&s.active_route).unwrap_or(&crate::routes::ALL_ROUTES[0]);
     if let Some(target_id) = s.isolate_demo.as_deref() {
@@ -758,6 +891,18 @@ pub fn render_route(s: &GalleryState, cx: &UiCtx) -> El {
         "timeline" => timeline::render(route, s, cx),
         "tour" => tour::render(route, s, cx),
         "tree" => tree::render(route, s, cx),
+        "calendar" => calendar::page(cx),
+        "color-picker" => color_picker::page(cx),
+        "color-picker-panel" => color_picker_panel::page(cx),
+        "date-picker" => date_picker::page(cx),
+        "date-picker-panel" => date_picker_panel::render(route, s, cx),
+        "datetime-picker" => datetime_picker::page(cx),
+        "select-v2" => select_v2::page(cx),
+        "table-v2" => table_v2::page(cx),
+        "time-picker" => time_picker::page(cx),
+        "time-select" => time_select::page(cx),
+        "tree-select" => tree_select::page(cx),
+        "tree-v2" => tree_v2::page(cx),
         _ => render_planned_page(route, cx),
     }
 }
@@ -835,6 +980,18 @@ fn render_isolated_demo(route: &RouteMeta, demo_id: &str, s: &GalleryState, cx: 
         "timeline" => timeline::render_demo(demo_id, s, cx),
         "tour" => tour::render_demo(demo_id, s, cx),
         "tree" => tree::render_demo(demo_id, s, cx),
+        "calendar" => calendar::render_demo(demo_id, cx),
+        "color-picker" => color_picker::render_demo(demo_id, cx),
+        "color-picker-panel" => color_picker_panel::render_demo(demo_id, cx),
+        "date-picker" => date_picker::render_demo(demo_id, cx),
+        "date-picker-panel" => date_picker_panel::render_demo(demo_id, s, cx),
+        "datetime-picker" => datetime_picker::render_demo(demo_id, cx),
+        "select-v2" => select_v2::render_demo(demo_id, cx),
+        "table-v2" => table_v2::render_demo(demo_id, cx),
+        "time-picker" => time_picker::render_demo(demo_id, cx),
+        "time-select" => time_select::render_demo(demo_id, cx),
+        "tree-select" => tree_select::render_demo(demo_id, cx),
+        "tree-v2" => tree_v2::render_demo(demo_id, cx),
         _ => None,
     }
     .unwrap_or_else(|| render_planned_page(route, cx));
@@ -1035,7 +1192,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
         .fill(theme.fill_color_light)
         .border_sides([0.0, 0.0, 1.0, 0.0], theme.border_color_lighter)
         .child(
-            el().w(120.0).shrink_by(0.0).child(
+            el().w(188.0).shrink_by(0.0).child(
                 rune_text(headers[0])
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
@@ -1049,7 +1206,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
             ),
         )
         .child(
-            el().w(140.0).shrink_by(0.0).child(
+            el().w(176.0).shrink_by(0.0).child(
                 rune_text(headers[2])
                     .font(theme.font_strong())
                     .color(theme.text_color_regular),
@@ -1074,10 +1231,13 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
             .fill(theme.bg_color)
             .border_sides([0.0, 0.0, 1.0, 0.0], theme.border_color_lighter)
             .child(
-                el().w(120.0).shrink_by(0.0).child(
+                el().w(188.0).shrink_by(0.0).child(
                     rune_text(r.name)
+                        .w_full()
+                        .min_w(0.0)
                         .font(code_style)
                         .color(theme.text_color_primary)
+                        .wrap()
                         .selectable(true)
                         .selection_color(sel_tint),
                 ),
@@ -1095,7 +1255,7 @@ pub fn api_table(title: &str, rows: &[ApiRow], cx: &UiCtx) -> El {
                 ),
             )
             .child(
-                el().w(140.0).shrink_by(0.0).child(
+                el().w(176.0).shrink_by(0.0).child(
                     rune_text(r.ty)
                         .w_full()
                         .min_w(0.0)

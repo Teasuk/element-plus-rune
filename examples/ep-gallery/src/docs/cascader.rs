@@ -291,6 +291,7 @@ fn build_clearable(cx: &UiCtx) -> El {
     Cascader::new("doc-cas-clearable")
         .options(element_plus_options(false))
         .default_value(vec!["guide".into(), "disciplines".into(), "consistency".into()])
+        .width(280.0)
         .clearable(true)
         .on_change_any(make_single_cb(cx))
         .build(cx)

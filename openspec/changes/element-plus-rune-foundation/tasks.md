@@ -46,8 +46,8 @@
 
 ## Wave 5 — Advanced Pickers, Virtualized V2 & Release Gate (12 Docs Pages)
 
-- [ ] 5.1 Implement `ColorPickerPanel` and `ColorPicker` (2D SV layer without double-gamma crush, hue/alpha sliders, presets, formats).
-- [ ] 5.2 Implement `TimeSelect`, `TimePicker`, `DatePickerPanel`, `DatePicker` (single/range/month/year/shortcuts), `DateTimePicker`, and `Calendar` (respecting `ElLocale` weekday/month/`first_day_of_week`).
-- [ ] 5.3 Implement `TreeSelect` and official virtualized components: `SelectV2`, `TreeV2`, and `TableV2` (`AutoResizer`, `O(visible rows)` virtualization, dual-axis `OverlayScrollbar`, `0-FPS` idle).
-- [ ] 5.4 Complete all 83 `ep-gallery` routes with full interactive demos, API & Token tables, and `mapping.toml` accounting across all 81 `.ref/element-plus/docs/examples/` dirs (`605` `.vue` demos).
-- [ ] 5.5 Full workspace release gate: `cargo check --workspace --all-targets`, all `element-plus-rune` Cargo feature subsets (0 warnings), `cargo test --workspace`, 8-way matrix + `WidgetStore` GC sweep across all 83 routes (`Non-idle static pages == 0`), WASM/WebGPU check (`cargo check -p ep-gallery --target wasm32-unknown-unknown` if target installed), DX12 visual audit, and `tools/parity check` exiting `0`.
+- [x] 5.1 Implement `ColorPickerPanel` and `ColorPicker` (2D SV layer without double-gamma crush, hue/alpha sliders, presets, formats).
+- [x] 5.2 Implement `TimeSelect`, `TimePicker`, `DatePickerPanel`, `DatePicker` (single/range/month/year/shortcuts), `DateTimePicker`, and `Calendar` (respecting `ElLocale` weekday/month/`first_day_of_week`).
+- [x] 5.3 Implement `TreeSelect` and official virtualized components: `SelectV2`, `TreeV2`, and `TableV2` (`AutoResizer`, `O(visible rows)` virtualization, dual-axis `OverlayScrollbar`, `0-FPS` idle).
+- [x] 5.4 Complete all 83 `ep-gallery` routes with full interactive demos, API & Token tables, and `mapping.toml` accounting across all 81 `.ref/element-plus/docs/examples/` dirs (`605` `.vue` demos).
+- [x] 5.5 Full workspace release gate: `cargo check --workspace --all-targets`, all `element-plus-rune` Cargo feature subsets (0 warnings), `cargo test --workspace`, 8-way matrix + `WidgetStore` GC sweep across all 83 routes (`Non-idle static pages == 0`), WASM/WebGPU check (`cargo check -p ep-gallery --target wasm32-unknown-unknown` if target installed), DX12 visual audit, and `tools/parity check` exiting `0`.

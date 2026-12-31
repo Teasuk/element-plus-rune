@@ -1,8 +1,8 @@
 # Official Element Plus 2.14.10 Demo Coverage (`coverage.md`)
 
 - **Wave 0 (2 components)**: Official visible `18`, Mapped `12`, Missing `6`, Skipped `0`, Coverage **`66.7%`** *(excl. skipped)*
-- **P0 Batch (17 components)**: Official visible `144`, Mapped `134`, Missing `10`, Skipped `0`, Coverage **`93.1%`** *(excl. skipped)*
-- **All Components (81 official dirs)**: Official visible `605`, Mapped `467`, Missing `138`, Skipped `0`, Coverage **`77.2%`** *(excl. skipped)*
+- **P0 Batch (17 components)**: Official visible `144`, Mapped `138`, Missing `6`, Skipped `0`, Coverage **`95.8%`** *(excl. skipped)*
+- **All Components (81 official dirs)**: Official visible `605`, Mapped `570`, Missing `35`, Skipped `0`, Coverage **`94.2%`** *(excl. skipped)*
 
 ## P0 Components
 
@@ -11,7 +11,7 @@
 | `anchor` | 6 | 6 | 6 | 0 | 0 | 100.0% | - |
 | `button` | 10 | 10 | 10 | 0 | 0 | 100.0% | - |
 | `checkbox` | 8 | 8 | 8 | 0 | 0 | 100.0% | - |
-| `color-picker` | 4 | 0 | 0 | 4 | 0 | 0.0% | - |
+| `color-picker` | 4 | 4 | 4 | 0 | 0 | 100.0% | - |
 | `config-provider` | 8 | 4 | 2 | 6 | 0 | 25.0% | - |
 | `dialog` | 12 | 12 | 12 | 0 | 0 | 100.0% | - |
 | `dropdown` | 9 | 9 | 9 | 0 | 0 | 100.0% | - |
@@ -40,19 +40,19 @@
 | `border` | - | 3 | 3 | 3 | 0 | 0 | 100.0% |
 | `breadcrumb` | - | 2 | 2 | 2 | 0 | 0 | 100.0% |
 | `button` | Wave 0 | 10 | 10 | 10 | 0 | 0 | 100.0% |
-| `calendar` | - | 5 | 0 | 0 | 5 | 0 | 0.0% |
+| `calendar` | - | 5 | 5 | 5 | 0 | 0 | 100.0% |
 | `card` | - | 4 | 4 | 4 | 0 | 0 | 100.0% |
 | `carousel` | - | 7 | 7 | 7 | 0 | 0 | 100.0% |
 | `cascader` | - | 18 | 14 | 14 | 4 | 0 | 77.8% |
 | `checkbox` | P0 | 8 | 8 | 8 | 0 | 0 | 100.0% |
 | `collapse` | - | 6 | 6 | 6 | 0 | 0 | 100.0% |
-| `color-picker` | P0 | 4 | 0 | 0 | 4 | 0 | 0.0% |
-| `color-picker-panel` | - | 5 | 0 | 0 | 5 | 0 | 0.0% |
+| `color-picker` | P0 | 4 | 4 | 4 | 0 | 0 | 100.0% |
+| `color-picker-panel` | - | 5 | 5 | 5 | 0 | 0 | 100.0% |
 | `config-provider` | Wave 0 | 8 | 4 | 2 | 6 | 0 | 25.0% |
 | `container` | - | 8 | 8 | 8 | 0 | 0 | 100.0% |
-| `date-picker` | - | 13 | 0 | 0 | 13 | 0 | 0.0% |
-| `date-picker-panel` | - | 4 | 0 | 0 | 4 | 0 | 0.0% |
-| `datetime-picker` | - | 7 | 0 | 0 | 7 | 0 | 0.0% |
+| `date-picker` | - | 13 | 13 | 13 | 0 | 0 | 100.0% |
+| `date-picker-panel` | - | 4 | 4 | 4 | 0 | 0 | 100.0% |
+| `datetime-picker` | - | 7 | 7 | 7 | 0 | 0 | 100.0% |
 | `descriptions` | - | 5 | 5 | 5 | 0 | 0 | 100.0% |
 | `dialog` | P0 | 12 | 12 | 12 | 0 | 0 | 100.0% |
 | `divider` | - | 4 | 4 | 4 | 0 | 0 | 100.0% |
@@ -85,7 +85,7 @@
 | `scrollbar` | - | 6 | 7 | 6 | 0 | 0 | 100.0% |
 | `segmented` | - | 7 | 7 | 7 | 0 | 0 | 100.0% |
 | `select` | P0 | 19 | 19 | 19 | 0 | 0 | 100.0% |
-| `select-v2` | - | 20 | 0 | 0 | 20 | 0 | 0.0% |
+| `select-v2` | - | 20 | 20 | 20 | 0 | 0 | 100.0% |
 | `skeleton` | - | 9 | 9 | 9 | 0 | 0 | 100.0% |
 | `slider` | - | 9 | 9 | 9 | 0 | 0 | 100.0% |
 | `space` | - | 10 | 10 | 10 | 0 | 0 | 100.0% |
@@ -94,20 +94,20 @@
 | `steps` | - | 7 | 7 | 7 | 0 | 0 | 100.0% |
 | `switch` | P0 | 10 | 10 | 10 | 0 | 0 | 100.0% |
 | `table` | - | 25 | 13 | 13 | 12 | 0 | 52.0% |
-| `table-v2` | - | 23 | 0 | 0 | 23 | 0 | 0.0% |
+| `table-v2` | - | 23 | 23 | 23 | 0 | 0 | 100.0% |
 | `tabs` | P0 | 9 | 9 | 9 | 0 | 0 | 100.0% |
 | `tag` | - | 7 | 7 | 7 | 0 | 0 | 100.0% |
 | `text` | - | 5 | 6 | 5 | 0 | 0 | 100.0% |
-| `time-picker` | - | 3 | 0 | 0 | 3 | 0 | 0.0% |
-| `time-select` | - | 3 | 0 | 0 | 3 | 0 | 0.0% |
+| `time-picker` | - | 3 | 3 | 3 | 0 | 0 | 100.0% |
+| `time-select` | - | 3 | 3 | 3 | 0 | 0 | 100.0% |
 | `timeline` | - | 6 | 6 | 6 | 0 | 0 | 100.0% |
 | `tooltip` | P0 | 10 | 10 | 10 | 0 | 0 | 100.0% |
 | `tour` | - | 6 | 6 | 6 | 0 | 0 | 100.0% |
 | `transfer` | - | 6 | 7 | 6 | 0 | 0 | 100.0% |
 | `transitions` | - | 3 | 0 | 0 | 3 | 0 | 0.0% |
 | `tree` | - | 12 | 12 | 12 | 0 | 0 | 100.0% |
-| `tree-select` | - | 8 | 0 | 0 | 8 | 0 | 0.0% |
-| `tree-v2` | - | 8 | 0 | 0 | 8 | 0 | 0.0% |
+| `tree-select` | - | 8 | 8 | 8 | 0 | 0 | 100.0% |
+| `tree-v2` | - | 8 | 8 | 8 | 0 | 0 | 100.0% |
 | `typography` | - | 3 | 6 | 3 | 0 | 0 | 100.0% |
 | `upload` | - | 10 | 10 | 10 | 0 | 0 | 100.0% |
 | `watermark` | - | 4 | 3 | 3 | 1 | 0 | 75.0% |

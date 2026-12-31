@@ -27,7 +27,7 @@
   "official_total": 605,
   "official_visible": 605,
   "official_doc_referenced": 602,
-  "rune_total": 484,
+  "rune_total": 587,
   "official": [
     {
       "component": "affix",
@@ -8500,6 +8500,521 @@
       "slug": "tree",
       "id": "draggable",
       "title": "Draggable"
+    },
+    {
+      "slug": "calendar",
+      "id": "basic",
+      "title": "Basic"
+    },
+    {
+      "slug": "calendar",
+      "id": "customize",
+      "title": "Custom Content"
+    },
+    {
+      "slug": "calendar",
+      "id": "range",
+      "title": "Range"
+    },
+    {
+      "slug": "calendar",
+      "id": "header",
+      "title": "Custom Header"
+    },
+    {
+      "slug": "calendar",
+      "id": "controller-type",
+      "title": "Controller Type"
+    },
+    {
+      "slug": "color-picker-panel",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "color-picker-panel",
+      "id": "alpha",
+      "title": "Alpha"
+    },
+    {
+      "slug": "color-picker-panel",
+      "id": "predefined-color",
+      "title": "Predefined colors"
+    },
+    {
+      "slug": "color-picker-panel",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "color-picker-panel",
+      "id": "border",
+      "title": "No border"
+    },
+    {
+      "slug": "color-picker",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "color-picker",
+      "id": "alpha",
+      "title": "Alpha"
+    },
+    {
+      "slug": "color-picker",
+      "id": "predefined-color",
+      "title": "Predefined colors"
+    },
+    {
+      "slug": "color-picker",
+      "id": "sizes",
+      "title": "Sizes"
+    },
+    {
+      "slug": "date-picker-panel",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "date-picker-panel",
+      "id": "all-types",
+      "title": "All types"
+    },
+    {
+      "slug": "date-picker-panel",
+      "id": "border",
+      "title": "No border"
+    },
+    {
+      "slug": "date-picker-panel",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "date-picker",
+      "id": "enter-date",
+      "title": "Enter Date"
+    },
+    {
+      "slug": "date-picker",
+      "id": "other-measurements",
+      "title": "Other measurements"
+    },
+    {
+      "slug": "date-picker",
+      "id": "date-range",
+      "title": "Date Range"
+    },
+    {
+      "slug": "date-picker",
+      "id": "single-panel",
+      "title": "Single panel"
+    },
+    {
+      "slug": "date-picker",
+      "id": "month-range",
+      "title": "Month Range"
+    },
+    {
+      "slug": "date-picker",
+      "id": "quarter-range",
+      "title": "Quarter Range"
+    },
+    {
+      "slug": "date-picker",
+      "id": "year-range",
+      "title": "Year Range"
+    },
+    {
+      "slug": "date-picker",
+      "id": "default-value",
+      "title": "Default Value"
+    },
+    {
+      "slug": "date-picker",
+      "id": "date-formats",
+      "title": "Date Formats"
+    },
+    {
+      "slug": "date-picker",
+      "id": "custom-content",
+      "title": "Custom content"
+    },
+    {
+      "slug": "date-picker",
+      "id": "default-time",
+      "title": "Default Time"
+    },
+    {
+      "slug": "date-picker",
+      "id": "custom-prefix-icon",
+      "title": "Custom prefix icon"
+    },
+    {
+      "slug": "date-picker",
+      "id": "custom-icon",
+      "title": "Custom icon"
+    },
+    {
+      "slug": "datetime-picker",
+      "id": "date-and-time",
+      "title": "Date and time"
+    },
+    {
+      "slug": "datetime-picker",
+      "id": "date-and-time-range",
+      "title": "Date and time range"
+    },
+    {
+      "slug": "datetime-picker",
+      "id": "single-panel",
+      "title": "Single panel"
+    },
+    {
+      "slug": "datetime-picker",
+      "id": "default-time",
+      "title": "Default time"
+    },
+    {
+      "slug": "datetime-picker",
+      "id": "date-and-time-formats",
+      "title": "Date and time formats"
+    },
+    {
+      "slug": "datetime-picker",
+      "id": "date-and-time-formats-panel",
+      "title": "Date and time formats panel"
+    },
+    {
+      "slug": "datetime-picker",
+      "id": "custom-icon",
+      "title": "Custom icon"
+    },
+    {
+      "slug": "select-v2",
+      "id": "basic-usage",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "select-v2",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "select-v2",
+      "id": "clearable",
+      "title": "Clearable"
+    },
+    {
+      "slug": "select-v2",
+      "id": "multiple",
+      "title": "Multiple"
+    },
+    {
+      "slug": "select-v2",
+      "id": "hide-extra-tags",
+      "title": "Hide extra tags"
+    },
+    {
+      "slug": "select-v2",
+      "id": "grouping",
+      "title": "Grouping"
+    },
+    {
+      "slug": "select-v2",
+      "id": "filterable",
+      "title": "Filterable"
+    },
+    {
+      "slug": "select-v2",
+      "id": "allow-create",
+      "title": "Allow create"
+    },
+    {
+      "slug": "select-v2",
+      "id": "remote-search",
+      "title": "Remote search"
+    },
+    {
+      "slug": "select-v2",
+      "id": "customized-option",
+      "title": "Customized option"
+    },
+    {
+      "slug": "select-v2",
+      "id": "custom-header",
+      "title": "Custom header"
+    },
+    {
+      "slug": "select-v2",
+      "id": "custom-footer",
+      "title": "Custom footer"
+    },
+    {
+      "slug": "select-v2",
+      "id": "custom-loading",
+      "title": "Custom loading"
+    },
+    {
+      "slug": "select-v2",
+      "id": "custom-tag",
+      "title": "Custom tag"
+    },
+    {
+      "slug": "select-v2",
+      "id": "custom-label",
+      "title": "Custom label"
+    },
+    {
+      "slug": "select-v2",
+      "id": "custom-width",
+      "title": "Custom width"
+    },
+    {
+      "slug": "select-v2",
+      "id": "empty-values",
+      "title": "Empty values"
+    },
+    {
+      "slug": "select-v2",
+      "id": "props",
+      "title": "Props"
+    },
+    {
+      "slug": "select-v2",
+      "id": "size",
+      "title": "Size"
+    },
+    {
+      "slug": "select-v2",
+      "id": "use-valueKey",
+      "title": "Use valueKey"
+    },
+    {
+      "slug": "table-v2",
+      "id": "basic",
+      "title": "Basic"
+    },
+    {
+      "slug": "table-v2",
+      "id": "auto-resizer",
+      "title": "AutoResizer"
+    },
+    {
+      "slug": "table-v2",
+      "id": "fixed-columns",
+      "title": "Fixed columns"
+    },
+    {
+      "slug": "table-v2",
+      "id": "grouping-header",
+      "title": "Grouping header"
+    },
+    {
+      "slug": "table-v2",
+      "id": "filter",
+      "title": "Filter"
+    },
+    {
+      "slug": "table-v2",
+      "id": "sort",
+      "title": "Sort"
+    },
+    {
+      "slug": "table-v2",
+      "id": "controlled-sort",
+      "title": "Controlled sort"
+    },
+    {
+      "slug": "table-v2",
+      "id": "selection",
+      "title": "Selection"
+    },
+    {
+      "slug": "table-v2",
+      "id": "inline-editing",
+      "title": "Inline editing"
+    },
+    {
+      "slug": "table-v2",
+      "id": "cell-templating",
+      "title": "Cell templating"
+    },
+    {
+      "slug": "table-v2",
+      "id": "row-class",
+      "title": "Row class"
+    },
+    {
+      "slug": "table-v2",
+      "id": "colspan",
+      "title": "Colspan"
+    },
+    {
+      "slug": "table-v2",
+      "id": "rowspan",
+      "title": "Rowspan"
+    },
+    {
+      "slug": "table-v2",
+      "id": "spans",
+      "title": "Spans"
+    },
+    {
+      "slug": "table-v2",
+      "id": "sticky-rows",
+      "title": "Sticky rows"
+    },
+    {
+      "slug": "table-v2",
+      "id": "tree-data",
+      "title": "Tree data"
+    },
+    {
+      "slug": "table-v2",
+      "id": "detailed-view",
+      "title": "Detailed view"
+    },
+    {
+      "slug": "table-v2",
+      "id": "dynamic-height",
+      "title": "Dynamic height"
+    },
+    {
+      "slug": "table-v2",
+      "id": "footer",
+      "title": "Footer"
+    },
+    {
+      "slug": "table-v2",
+      "id": "empty",
+      "title": "Empty"
+    },
+    {
+      "slug": "table-v2",
+      "id": "overlay",
+      "title": "Overlay"
+    },
+    {
+      "slug": "table-v2",
+      "id": "manual-scroll",
+      "title": "Manual scroll"
+    },
+    {
+      "slug": "table-v2",
+      "id": "cross-hovering",
+      "title": "Cross hovering"
+    },
+    {
+      "slug": "time-picker",
+      "id": "basic",
+      "title": "Arbitrary time picker"
+    },
+    {
+      "slug": "time-picker",
+      "id": "limit-range",
+      "title": "Limit the time range"
+    },
+    {
+      "slug": "time-picker",
+      "id": "range",
+      "title": "Arbitrary time range"
+    },
+    {
+      "slug": "time-select",
+      "id": "basic",
+      "title": "Time select"
+    },
+    {
+      "slug": "time-select",
+      "id": "time-formats",
+      "title": "Time formats"
+    },
+    {
+      "slug": "time-select",
+      "id": "time-range",
+      "title": "Time range"
+    },
+    {
+      "slug": "tree-select",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "tree-select",
+      "id": "check-strictly",
+      "title": "Check strictly"
+    },
+    {
+      "slug": "tree-select",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "tree-select",
+      "id": "filterable",
+      "title": "Filterable"
+    },
+    {
+      "slug": "tree-select",
+      "id": "lazy",
+      "title": "Lazy"
+    },
+    {
+      "slug": "tree-select",
+      "id": "multiple",
+      "title": "Multiple"
+    },
+    {
+      "slug": "tree-select",
+      "id": "node-key",
+      "title": "Node key"
+    },
+    {
+      "slug": "tree-select",
+      "id": "slots",
+      "title": "Slots"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "basic",
+      "title": "Basic usage"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "selectable",
+      "title": "Selectable"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "disabled",
+      "title": "Disabled"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "default-state",
+      "title": "Default state"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "custom-node",
+      "title": "Custom node"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "custom-icon",
+      "title": "Custom icon"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "custom-node-class",
+      "title": "Custom node class"
+    },
+    {
+      "slug": "tree-v2",
+      "id": "filter",
+      "title": "Filter"
     }
   ]
 }

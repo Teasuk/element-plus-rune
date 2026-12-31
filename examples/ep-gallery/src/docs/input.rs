@@ -168,7 +168,7 @@ fn build_clearable(cx: &UiCtx) -> El {
         .min_w(0.0)
         .flex_wrap()
         .gap(16.0)
-        .center_y()
+        .items_start()
         .child(
             Input::new("ep-input-clearable-text")
                 .width(240.0)

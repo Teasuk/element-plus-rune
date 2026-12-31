@@ -88,22 +88,30 @@ impl Wave {
     pub const fn status_text(self, is_zh: bool) -> &'static str {
         match (self, is_zh) {
             (
-                Self::Wave0 | Self::Wave1 | Self::Wave2 | Self::Wave3 | Self::Wave4,
+                Self::Wave0
+                | Self::Wave1
+                | Self::Wave2
+                | Self::Wave3
+                | Self::Wave4
+                | Self::Wave5,
                 true,
             ) => "已完成",
             (
-                Self::Wave0 | Self::Wave1 | Self::Wave2 | Self::Wave3 | Self::Wave4,
+                Self::Wave0
+                | Self::Wave1
+                | Self::Wave2
+                | Self::Wave3
+                | Self::Wave4
+                | Self::Wave5,
                 false,
             ) => "Available",
-            (_, true) => "规划中",
-            (_, false) => "Planned",
         }
     }
 
     pub const fn is_available(self) -> bool {
         matches!(
             self,
-            Self::Wave0 | Self::Wave1 | Self::Wave2 | Self::Wave3 | Self::Wave4
+            Self::Wave0 | Self::Wave1 | Self::Wave2 | Self::Wave3 | Self::Wave4 | Self::Wave5
         )
     }
 }
@@ -200,6 +208,18 @@ impl RouteMeta {
                     | "timeline"
                     | "tour"
                     | "tree"
+                    | "calendar"
+                    | "color-picker"
+                    | "color-picker-panel"
+                    | "date-picker"
+                    | "date-picker-panel"
+                    | "datetime-picker"
+                    | "select-v2"
+                    | "table-v2"
+                    | "time-picker"
+                    | "time-select"
+                    | "tree-select"
+                    | "tree-v2"
             )
     }
 
@@ -482,8 +502,8 @@ mod tests {
         ] {
             let route = find_route(slug).expect("wave 5 route must exist");
             assert_eq!(route.wave, Wave::Wave5);
-            assert!(!route.is_live());
+            assert!(route.is_live());
         }
-        assert_eq!(available_route_count(), 71);
+        assert_eq!(available_route_count(), 83);
     }
 }

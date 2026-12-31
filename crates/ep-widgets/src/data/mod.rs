@@ -1,9 +1,8 @@
-//! Element Plus `Data` category widgets (Wave 4: 20 interactive data display components).
-//!
-//! `calendar`, `table-v2`, and `tree-v2` are scheduled for Wave 5.
+//! Element Plus `Data` category widgets (Wave 4 + Wave 5: all 23 interactive data display components).
 
 pub mod avatar;
 pub mod badge;
+pub mod calendar;
 pub mod card;
 pub mod carousel;
 pub mod collapse;
@@ -18,10 +17,12 @@ pub mod segmented;
 pub mod skeleton;
 pub mod statistic;
 pub mod table;
+pub mod table_v2;
 pub mod tag;
 pub mod timeline;
 pub mod tour;
 pub mod tree;
+pub mod tree_v2;
 
 pub use avatar::{
     AVATAR_GROUP_COLLAPSE_ITEM_GAP, AVATAR_GROUP_ITEM_GAP, AVATAR_ICON_SIZE, AVATAR_SIZE_DEFAULT,
@@ -32,6 +33,12 @@ pub use badge::{
     BADGE_BORDER_WIDTH, BADGE_DOT_FIXED_RIGHT, BADGE_DOT_OUTER_SIZE, BADGE_DOT_SIZE,
     BADGE_FIXED_RIGHT, BADGE_FONT_SIZE, BADGE_LINE_HEIGHT, BADGE_PADDING_X, BADGE_RADIUS,
     BADGE_SIZE, Badge, BadgeType, BadgeValue,
+};
+pub use calendar::{
+    CALENDAR_CELL_HEIGHT, Calendar, CalendarCellFn, CalendarCellType, CalendarChangeFn,
+    CalendarControllerType, CalendarDateCellData, CalendarDateType, CalendarFormatterFn,
+    CalendarFormatterType, CalendarHeaderCtx, CalendarHeaderFn, CalendarPart,
+    compute_validated_range,
 };
 pub use card::{Card, CardPart, CardShadow};
 pub use carousel::{
@@ -98,6 +105,23 @@ pub use table::{
     TableIndexFn, TableNumericFn, TablePart, TableRowBgFn, TableRowExpandableFn, TableRowKeyFn,
     TableSelectableFn, TableSortCmpFn, TableSortOrder, TableSummaryFn,
 };
+// `table_v2::{compute_virtual_window_fixed, compute_prefix_sums, compute_virtual_window_prefix}`
+// stay module-scoped under `data::table_v2`.
+pub use table_v2::{
+    AutoResizer, TABLE_V2_DEFAULT_COL_WIDTH, TABLE_V2_DEFAULT_EXPAND_INDENT,
+    TABLE_V2_DEFAULT_EXPAND_ROW_HEIGHT, TABLE_V2_DEFAULT_HEADER_HEIGHT,
+    TABLE_V2_DEFAULT_MIN_COL_WIDTH, TABLE_V2_DEFAULT_OVERSCAN, TABLE_V2_DEFAULT_ROW_HEIGHT,
+    TABLE_V2_DEFAULT_SELECTION_WIDTH, TableV2, TableV2Align, TableV2CellRenderFn,
+    TableV2CellTextFn, TableV2ChildrenFn, TableV2Column, TableV2DetailPredFn,
+    TableV2ExpandRenderFn, TableV2ExpandedRowsChangeFn, TableV2FilterChangeFn,
+    TableV2FilterMatchFn, TableV2FilterOption, TableV2FixedDir, TableV2Handle, TableV2HeaderGroup,
+    TableV2HeaderRenderFn, TableV2HeaderStyleFn, TableV2Part, TableV2RowBgFn, TableV2RowClassFn,
+    TableV2RowClassStyleFn, TableV2RowClickFn, TableV2RowEvent, TableV2RowExpandFn,
+    TableV2RowExpandableFn, TableV2RowHeightFn, TableV2RowKeyFn, TableV2ScrollEvent,
+    TableV2ScrollFn, TableV2ScrollTarget, TableV2SelectableFn, TableV2SelectionChangeFn,
+    TableV2Size, TableV2SortBy, TableV2SortChangeFn, TableV2SortCmpFn, TableV2SortOrder,
+    TableV2SortStateChangeFn, TableV2SpanBgFn, TableV2SpanFn, TableV2Window,
+};
 pub use tag::{CheckTag, CheckTagChangeFn, Tag, TagEffect, TagType};
 pub use timeline::{
     Timeline, TimelineItem, TimelineMode, TimelineNodeSize, TimelineNodeType, TimelinePlacement,
@@ -114,4 +138,12 @@ pub use tree::{
     TreeAllowDropFn, TreeCheckChangeFn, TreeCheckFn, TreeCheckedInfo, TreeCurrentChangeFn,
     TreeDropFn, TreeDropType, TreeExpandChangeFn, TreeFilterMethodFn, TreeInlineChildrenFn,
     TreeLabelColorFn, TreeLoadFn, TreeNode, TreeNodeClickFn, TreeNodeContext, TreeRenderContentFn,
+};
+pub use tree_v2::{
+    DEFAULT_TREE_V2_EXPAND_ICON_SIZE, DEFAULT_TREE_V2_HEIGHT, DEFAULT_TREE_V2_INDENT,
+    DEFAULT_TREE_V2_ITEM_SIZE, DEFAULT_TREE_V2_OVERSCAN, TreeV2, TreeV2CheckChangeFn,
+    TreeV2CheckFn, TreeV2CheckedInfo, TreeV2CurrentChangeFn, TreeV2ExpandChangeFn,
+    TreeV2FilterMethodFn, TreeV2FlatNode, TreeV2LabelColorFn, TreeV2Node, TreeV2NodeClassFn,
+    TreeV2NodeClickFn, TreeV2NodeContext, TreeV2Props, TreeV2RenderContentFn,
+    TreeV2ScrollAlignment, TreeV2Window, compute_tree_v2_window,
 };

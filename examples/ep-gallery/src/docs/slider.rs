@@ -4,7 +4,7 @@
 
 use element_plus_rune::form::{Slider, SliderMark};
 use element_plus_rune::prelude::*;
-use rune::{El, col, row, text};
+use rune::{El, col, el, row, text};
 
 use crate::docs::{ApiRow, api_table, demo_card, doc_header};
 use crate::routes::RouteMeta;
@@ -122,11 +122,11 @@ fn demo_labeled_row(label: &str, slider: El, cx: &UiCtx) -> El {
         .gap(12.0)
         .center_y()
         .child(
-            text(label.to_owned())
-                .w(170.0)
-                .shrink_by(0.0)
-                .font(theme.font_base())
-                .color(theme.text_color_secondary),
+            el().w(196.0).shrink_by(0.0).child(
+                text(label.to_owned())
+                    .font(theme.font_base())
+                    .color(theme.text_color_secondary),
+            ),
         )
         .child(row().grow(1.0).min_w(160.0).child(slider))
 }

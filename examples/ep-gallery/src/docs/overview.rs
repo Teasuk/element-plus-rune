@@ -109,7 +109,7 @@ pub fn render(s: &GalleryState, cx: &UiCtx) -> El {
                     cx,
                 ))
                 .child(stat_chip(
-                    if is_zh { "Wave 0 可交互" } else { "Wave 0 Live" },
+                    if is_zh { "已上线" } else { "Live" },
                     &format!("{live_count}"),
                     theme.success.base,
                     cx,
@@ -171,15 +171,15 @@ pub fn render(s: &GalleryState, cx: &UiCtx) -> El {
                 } else {
                     theme.text_color_secondary
                 };
-                let card_w = if is_mobile { 196.0 } else { 220.0 };
+                let card_w = if is_mobile { 196.0 } else { 232.0 };
                 col()
                     .key(format!("ep-ov-card-{slug}"))
                     .role("button")
                     .label(route.title(is_zh))
                     .w(card_w)
-                    .min_w(160.0)
+                    .min_w(if is_mobile { 160.0 } else { 228.0 })
                     .grow(1.0)
-                    .max_w(if is_mobile { 480.0 } else { 280.0 })
+                    .max_w(if is_mobile { 480.0 } else { 290.0 })
                     .padding(14.0)
                     .gap(8.0)
                     .radius(theme.border_radius_base)
