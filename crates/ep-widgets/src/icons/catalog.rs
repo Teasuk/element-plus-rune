@@ -2,6 +2,10 @@
 //!
 //! Auto-generated from `.ref/element-plus-icons/packages/svg/`
 //! (`@element-plus/icons-svg` v2.3.2) via `tools/sync_ep_icons.py`.
+//!
+//! Source license: MIT License — Copyright (c) 2020-PRESENT Element Plus
+//! (<https://github.com/element-plus/element-plus-icons>).
+//! See `THIRD_PARTY_NOTICES.md` in the repository root for full license text.
 
 use rune::Icon;
 

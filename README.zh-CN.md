@@ -29,7 +29,7 @@
   <a href="#-零安装在线试玩浏览器直连-webgpu--wasm">在线试玩</a> ·
   <a href="#-对比官方-element-plus-21410vue-3">对比原版</a> ·
   <a href="#-一套代码跨平台交叉编译与原生-gpu-渲染">跨平台</a> ·
-  <a href="#-完整组件矩阵v010">组件矩阵</a> ·
+  <a href="#-完整组件矩阵v011">组件矩阵</a> ·
   <a href="#-性能与内存亮点">性能摘要</a> ·
   <a href="#-应用与主题实机预览">实机预览</a> ·
   <a href="#-全部-82-个官方组件与设计令牌页快照">82 个组件</a> ·
@@ -38,7 +38,7 @@
   <a href="CHANGELOG.md">更新日志</a>
 </p>
 
-> 库与应用界面展示的版本号统一来自 `env!("CARGO_PKG_VERSION")`（`0.1.1`）；上游 **Element Plus `2.14.10`** 与 **`@element-plus/icons-vue` `v2.3.2`** 仅作为设计与行为对标基准。
+> **非官方社区实现与商标免责声明：** **Element Plus Rune** 是基于 Rust / Rune 的独立社区实现，**与 Element Plus 团队及其维护者无任何隶属、赞助或官方背书关系**；"Element Plus" 及相关名称均为各自所有者的商标。库与应用界面展示的版本号统一来自 `env!("CARGO_PKG_VERSION")`（`0.1.1`），上游 **Element Plus `2.14.10`** 与 **`@element-plus/icons-vue` `v2.3.2`** 仅作为设计与行为对标基准。上游 MIT 版权与完整许可原文见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 
@@ -1036,6 +1036,7 @@ cargo build --profile test-quick -p ep-gallery --features dev-knobs; if ($LASTEX
 ## 📄 开源协议、参与贡献与致谢
 
 - 本项目基于 [MIT License](LICENSE) 开源。
+- 第三方上游版权声明与完整许可原文（`Element Plus`、`@element-plus/icons-vue`、`Rune`）详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。本项目为独立非官方实现，与 Element Plus 团队无隶属或背书关系，文中涉及的商标均归各自所有者所有。
 - 欢迎提交 Issue 与 Pull Request — 详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - 设计语言、SCSS 令牌公式与官方 SVG 图标对齐 [Element Plus `2.14.10`](https://element-plus.org) 与 [`@element-plus/icons-vue` `v2.3.2`](https://github.com/element-plus/element-plus-icons)；原生 WGPU 渲染与运行时由 [Rune](https://github.com/anomalyco/rune) 驱动。
 - 如果 `element-plus-rune` 对你有帮助，欢迎点亮一个 **Star**！

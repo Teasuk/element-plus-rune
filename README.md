@@ -29,7 +29,7 @@
   <a href="#-try-it-live-in-your-browser-zero-install">Try Live</a> ·
   <a href="#-element-plus-rune-vs-official-element-plus-21410-vue-3">vs Official Vue</a> ·
   <a href="#-cross-platform-compilation--native-gpu-backends">Cross-Platform</a> ·
-  <a href="#-complete-component-matrix-v010">Component Matrix</a> ·
+  <a href="#-complete-component-matrix-v011">Component Matrix</a> ·
   <a href="#-performance--memory-highlights">Performance</a> ·
   <a href="#-live-app-previews">Previews</a> ·
   <a href="#-all-82-official-components--design-tokens-showcase">All 82 Components</a> ·
@@ -38,7 +38,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-> Crate version (`0.1.1`) comes strictly from `env!("CARGO_PKG_VERSION")`. Official **Element Plus `2.14.10`** and **`@element-plus/icons-vue` `v2.3.2`** are the design, token, and behavior parity targets.
+> **Unofficial Community Port &amp; Disclaimer:** **Element Plus Rune** is an independent Rust/Rune implementation and is **not affiliated with, sponsored by, or endorsed by** Element Plus or its maintainers. "Element Plus" and related names belong to their respective owners. Crate version (`0.1.1`) comes strictly from `env!("CARGO_PKG_VERSION")`; upstream **Element Plus `2.14.10`** and **`@element-plus/icons-vue` `v2.3.2`** serve as design/behavior parity targets. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream MIT notices and full license texts.
 
 ---
 
@@ -1036,6 +1036,7 @@ cargo build --profile test-quick -p ep-gallery --features dev-knobs; if ($LASTEX
 ## 📄 License, Contributing & Acknowledgments
 
 - Released under the [MIT License](LICENSE).
+- Third-party upstream copyright notices and full license texts (`Element Plus`, `@element-plus/icons-vue`, `Rune`) are provided in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is an independent, unofficial implementation not affiliated with or endorsed by Element Plus; all referenced trademarks belong to their respective owners.
 - Contributions, bug reports, and ideas are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Design language, SCSS token formulas, and official SVG icons are aligned with [Element Plus `2.14.10`](https://element-plus.org) and [`@element-plus/icons-vue` `v2.3.2`](https://github.com/element-plus/element-plus-icons); native WGPU rendering and runtime are powered by [Rune](https://github.com/anomalyco/rune).
 - If `element-plus-rune` is useful to you, consider giving it a **Star**!
